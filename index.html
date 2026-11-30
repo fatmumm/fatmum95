@@ -2476,9 +2476,12 @@ async function snLoad() {
   catch (e) { SN = null; snErr = e.message || String(e); }
   finally { snBusy = false; const top = stack[stack.length - 1]; if (top && top.kind === "snail") render(); }
 }
+const snAddr = (p) => snZip(p.zip) + "|" + snZip(p.a1).slice(0, 8);   // 30 Nov audit: same postcode + start of first line = same address
 function snPeople() {
-  const st = SN.state, gone = st.removes || [];
-  const all = SN.people.concat(st.adds || []).filter((p) => !gone.includes(p.key));
+  const st = SN.state, gone = st.removes || [], paid = SN.people.filter((p) => !gone.includes(p.key));
+  const paidAt = {}; paid.forEach((p) => { paidAt[snAddr(p)] = p; });
+  SN.dropped = (st.adds || []).filter((a) => paidAt[snAddr(a)]);   // added by hand, has now paid at that address: the hand-add isn't needed
+  const all = paid.concat((st.adds || []).filter((a) => !paidAt[snAddr(a)] && !gone.includes(a.key)));
   const name = (a, b) => String(a.name).localeCompare(String(b.name), "en");
   return all.filter((p) => p.cc === "GB").sort(name).concat(all.filter((p) => p.cc !== "GB").sort(name));   // international prints last
 }
@@ -2491,12 +2494,19 @@ const snDay = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric
 const SN_MAKE = { spare: 10, items: [{ n: "Stickers", t: [1, 2, 3] }, { n: "Prints", t: [2, 3] }, { n: "Letters", t: [3] }, { n: "Postcards", t: [3] }, { n: "Bookmarks", t: [3] }, { n: "Envelopes", t: [1, 2, 3] }, { n: "Address labels", t: [1, 2, 3] }] };
 const snMake = () => { const M = store.get("snmake", null) || JSON.parse(JSON.stringify(SN_MAKE)); if (!M.noPrompts) { M.items = M.items.filter((x) => x.n !== "Prompts"); M.noPrompts = 1; } if (!M.ftAdded) { if (!M.items.some((x) => x.newOnly)) M.items.splice(2, 0, { n: "First timer print", t: [1, 2, 3], newOnly: 1 }); M.ftAdded = 1; } if (!M.envAdded) { ["Envelopes", "Address labels"].forEach((n) => { if (!M.items.some((x) => x.n === n)) M.items.push({ n: n, t: [1, 2, 3] }); }); M.envAdded = 1; } return M; };   // prompts go on the back of the prints   // what goes in which tier, his to change
 const snMonthNow = () => new Date().toISOString().slice(0, 7);
-const snDone = (M) => (M.doneMonth === snMonthNow() && M.done) ? Object.assign({}, M.done) : {};   // printed-so-far counts reset each month
+const snCycle = () => SN && SN.state ? String(SN.state.since) : "";   // 30 Nov audit: counts belong to a label round, not a calendar month
+function snDone(M) {                          // printed-so-far counts, reset only when you Mark as printed
+  const c = snCycle();
+  if (c && !M.doneCycle && M.done && (M.at || 0) > Date.parse(c)) { M.doneCycle = c; delete M.doneMonth; store.set("snmake", M); }   // counts from before this change
+  if (!M.done || !M.doneCycle) return {};
+  return !c || M.doneCycle === c ? Object.assign({}, M.done) : {};
+}
 function snMakeAct(a, arg) {
   const num = (id) => { const n = parseFloat(String($(id).value)); return isNaN(n) ? null : n; };
   const M = snMake(), save = () => { M.at = Date.now(); store.set("snmake", M); tSyncSoon(); setTimeout(render, 0); };
   if (a === "snmkspare") return dialog('<label class="field">Spare for mistakes (%)</label><input class="inp" id="snsp" inputmode="numeric" value="' + M.spare + '">',
     [["Save", () => { const n = num("snsp"); if (n == null || n < 0 || n > 100) return false; M.spare = Math.round(n); save(); }, 1], ["Cancel"]], "💌", { title: "Spares" });
+  if (!SN) return toast("One moment, the list is still loading");
   const it = arg === "new" ? { n: "", t: [3] } : M.items[Number(arg)];
   if (!it) return;
   const box = (t) => '<label style="display:inline-flex;gap:4px;margin-right:12px"><input type="checkbox" id="snt' + t + '"' + (it.t.includes(t) ? " checked" : "") + "> T" + t + "</label>";
@@ -2506,7 +2516,7 @@ function snMakeAct(a, arg) {
     [["Save", () => { const n = $("snmn").value.trim(), t = [1, 2, 3].filter((x) => $("snt" + x).checked); if (!n || !t.length) return false;
       const d = num("snmd"); if (d != null && d < 0) return false;
       if (it.n !== n.slice(0, 40)) delete D[it.n];
-      it.n = n.slice(0, 40); it.t = t; if (d) D[it.n] = Math.round(d); else delete D[it.n]; M.done = D; M.doneMonth = snMonthNow(); if (arg === "new") M.items.push(it); save(); }, 1]].concat(arg === "new" ? [] : [["Remove", () => { M.items.splice(Number(arg), 1); save(); }]]).concat([["Cancel"]]), "💌", { title: arg === "new" ? "Add a thing" : "Change it" });
+      it.n = n.slice(0, 40); it.t = t; if (d) D[it.n] = Math.round(d); else delete D[it.n]; M.done = D; M.doneCycle = snCycle(); delete M.doneMonth; if (arg === "new") M.items.push(it); save(); }, 1]].concat(arg === "new" ? [] : [["Remove", () => { M.items.splice(Number(arg), 1); save(); }]]).concat([["Cancel"]]), "💌", { title: arg === "new" ? "Add a thing" : "Change it" });
 }
 // Appstle export read on the device only. Just the counts are kept, never names or addresses.
 function snCsvParse(txt) {
@@ -2577,7 +2587,7 @@ function snMakeCard(countAll, countNew) {
     '</div><div class="sn-acts"><button class="btn raised" data-a="snmkedit" data-arg="new">＋ Add a thing</button><button class="btn raised" data-a="snmkspare">Spares: ' + MK.spare + "%</button></div>";
 }
 // 30 Nov: packing checklist, how many envelopes of each tier are packed. Resets each month like the printed counts
-const snPack = () => { const P = store.get("snpack", null); return P && P.m === snMonthNow() ? Object.assign({}, P.t) : {}; };
+const snPack = () => (SN && SN.state && SN.state.pack) ? Object.assign({}, SN.state.pack) : {};   // 30 Nov audit: kept in the office, same on every device, resets on Mark as printed
 function snPackCard(countFor) {
   const P = snPack(), all = [1, 2, 3].reduce((a, t) => a + countFor([t]), 0), done = [1, 2, 3].reduce((a, t) => a + (P[t] || 0), 0);
   const rows = [1, 2, 3].map((t) => {
@@ -2601,24 +2611,35 @@ function snIncomeCard(I, C) {                  // 30 Nov: what snail mail makes,
   return h + '<div class="sn-note">What subscribers paid, before Shopify fees, postage and printing.' + (C && C.gbp ? " The monthly figure comes from your Appstle export." : "") + "</div>";
 }
 function snPackAct(arg) {
-  const save = (t) => { store.set("snpack", { m: snMonthNow(), t: t }); render(); };
-  if (arg === "reset") return ask("Set every packing count back to 0?", () => save({}));
+  if (!SN) return;
+  const send = async (op, local) => { SN.state.pack = local; render();
+    try { const r = await call("snailSave", KEY, op); if (r && r.pack && SN) { SN.state.pack = r.pack; render(); } }
+    catch (e) { toast("⚠ Packing didn't save: " + (e.message || e)); SN = null; render(); snLoad(); } };
+  if (arg === "reset") return ask("Set every packing count back to 0?", () => send({ do: "pack", reset: 1 }, {}));
   const [t, by] = String(arg).split("|").map(Number), P = snPack();
-  P[t] = Math.max(0, (P[t] || 0) + by); save(P);
+  P[t] = Math.max(0, (P[t] || 0) + by); send({ do: "pack", t: t, by: by }, P);
+}
+function snPackMove() {                       // packing counted on this device before 30 Nov goes to the office once
+  const L = store.get("snpack", null); if (!SN || !L || !L.t) return;
+  store.set("snpack", null);
+  if (!SN.state.pack && Object.values(L.t).some((n) => n > 0)) { SN.state.pack = L.t; call("snailSave", KEY, { do: "pack", set: L.t }).catch(() => {}); }
 }
 // 30 Nov: one list of who gets post this month, so What to print, Packing and the labels always agree.
 // = everyone on the labels + everyone active in the export who hasn't paid yet. Errs towards one extra, never one short
 const snZip = (z) => String(z || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 function snMonthList(list, C) {
   const rows = (C && C.rows) || [], cid = (p) => String(p.key).split("|")[0];
-  if (!rows.length) return { all: list, unpaid: [], cancelled: [], doubles: [], rowsOk: false };
+  if (!rows.length) return { all: list, unpaid: [], cancelled: [], doubles: [], sameAddr: [], rowsOk: false };
   const paid = list.filter((p) => !p.added), adds = list.filter((p) => p.added);
   const covered = (r) => list.some((p) => snZip(p.zip) === r[1] && (p.added || cid(p) === r[0]));
+  const nm = (SN && SN.names) || {};
   const unpaid = rows.filter((r) => !covered(r)).map((r) => { const same = paid.find((p) => cid(p) === r[0]);
-    return { key: "csv" + r[0] + r[1], tiers: [r[2]], fromCsv: true, name: same ? same.name + " (their other address)" : "", zip: r[1] }; });
+    return { key: "csv" + r[0] + r[1], tiers: [r[2]], fromCsv: true, name: same ? same.name + " (their other address)" : (nm[r[0]] || ""), zip: r[1] }; });
+  const seen = {}, sameAddr = [];   // two subscriptions to one address = one label
+  rows.forEach((r) => { const k = r[0] + "|" + r[1]; if (seen[k]) sameAddr.push({ name: nm[r[0]] || (paid.find((p) => cid(p) === r[0]) || {}).name || "", zip: r[1], tiers: [seen[k], r[2]] }); else seen[k] = r[2]; });
   const cancelled = paid.filter((p) => !rows.some((r) => r[0] === cid(p)));
   const doubles = adds.filter((a) => paid.some((p) => snZip(p.zip) === snZip(a.zip)));
-  return { all: list.concat(unpaid), unpaid: unpaid, cancelled: cancelled, doubles: doubles, rowsOk: true };
+  return { all: list.concat(unpaid), unpaid: unpaid, cancelled: cancelled, doubles: doubles, sameAddr: sameAddr, rowsOk: true };
 }
 function snMonthCheck(ML, CSV, count) {
   const small = (a, k, t) => '<button class="btn raised sn-sm" data-a="' + a + '" data-arg="' + esc(k) + '">' + t + "</button>";
@@ -2627,7 +2648,11 @@ function snMonthCheck(ML, CSV, count) {
   if (CSV && !ML.rowsOk) rows.push(row("⚠ Load your Appstle export again", null, "This one only has totals, so the app can't check who's paid against it."));
   ML.cancelled.forEach((p) => rows.push(row(esc(p.name || "Someone"), esc(snTierCode(p)), "Paid, then cancelled. Still gets this month's")));
   ML.unpaid.forEach((p) => rows.push(row(esc(p.name || "Postcode " + p.zip), "T" + p.tiers[0], "In your export, hasn't paid yet. Counted below, joins the labels when they pay")));
-  ML.doubles.forEach((p) => rows.push(row(esc(p.name || "Someone") + " ⚠", small("snunadd", p.key, "Remove"), "Added by you and has now paid, so they'd get 2 labels")));
+  ML.doubles.forEach((p) => rows.push(row(esc(p.name || "Someone") + " ⚠", small("snunadd", p.key, "Remove"), "Added by you, and someone at that postcode has paid. Check it isn't them twice")));
+  ML.sameAddr.forEach((p) => rows.push(row(esc(p.name || "Postcode " + p.zip) + " ⚠", "T" + p.tiers.join("+T"), "2 subscriptions, 1 address, so 1 label. Add one by hand if they should get 2")));
+  ((SN && SN.dropped) || []).forEach((p) => rows.push(row("✓ " + esc(p.name || "Someone"), null, "Has paid now, so the one you added by hand is no longer needed")));
+  if (CSV && CSV.at && Date.now() - CSV.at > 14 * 864e5) rows.push(row("⚠ Your Appstle export is " + Math.floor((Date.now() - CSV.at) / 864e5) + " days old", null, "Load a fresh one so the counts are right"));
+  if (SN && SN.names && SN.names._error) rows.push(row("⚠ Couldn't look up some names", null, esc(SN.names._error)));
   if (!rows.length) return "";
   return '<div class="h">Check before you print</div><div class="lv sunk">' + rows.join("") + '</div><div class="sn-note">What to print and Packing count everyone getting post this month: <b>' + n + "</b>.</div>";
 }
@@ -2661,9 +2686,9 @@ function winSnail() {
   h += snMakeCard(mlCount,
     (ts) => newbies.filter((p) => !(st.removes || []).includes(p.key) && (p.tiers || []).some((t) => ts.includes(t))).length) + snCsvCard(joined);   // first timers this month
   h += snIncomeCard(SN.income, CSV);
-  h += snPackCard(mlCount);   // 30 Nov: same list as What to print
+  snPackMove(); h += snPackCard(mlCount);   // 30 Nov: same list as What to print
   if ((SN.waiting || []).length) h += sec("Ordered, payment not through yet", SN.waiting.map((w) => row(esc(w.name || "No name"), esc(w.order))), "Not counted until it says paid. Add them by hand if you want to send theirs anyway.");
-  const lastNames = st.names || {}, notYet = keys.filter((k) => !list.some((p) => p.key === k) && !(st.removes || []).includes(k));
+  const lastNames = Object.assign({}, SN.names || {}, st.names || {}), notYet = keys.filter((k) => !list.some((p) => p.key === k) && !(st.removes || []).includes(k));
   if (st.printedAt && notYet.length) h += sec("On your last labels, no new payment yet (" + notYet.length + ")", notYet.map((k) => row(esc(lastNames[k] || "Someone"), null)), "Normal early in the month, most just haven't reached their payment date. Worth a look just before you print.");
   const art = store.get("snart", null), sample = list.find((p) => p.cc !== "GB") || list[0];
   h += '<div class="h">Art on the labels</div><div class="card sunk"><div class="sn-note">🏷️ Labels are <b>89 × 36 mm</b> direct thermal, on the Munbyn P130B.</div>' + (snArtC ? (snArtInk > 0.35 ? '<div class="sn-note">⚠ This is ' + Math.round(snArtInk * 100) + "% black, which can make the Munbyn crawl or stall. A lighter picture is safer.</div>" : "") +
@@ -2677,7 +2702,7 @@ function winSnail() {
   h += sec("Who's on the list (" + list.length + ")", list.map((p) => row((p.isNew ? "🆕 " : "") + esc(p.name || "No name") + (p.a1 && p.zip ? "" : " ⚠"), small(p.added ? "snunadd" : "snrm", p.key, "Remove"),
     esc(snTierCode(p) || "No tier") + " · " + (p.added ? "added by you" : "paid " + esc(snDay(p.paid))) + " · " + (p.cc === "GB" ? "UK" : esc(p.cc || "?")))));
   const goneKeys = st.removes || [], gone = goneKeys.map((k) => SN.people.find((p) => p.key === k) || { key: k, name: lastNames[k] || "", unpaid: true });   // 26 Nov: removed people who haven't paid yet show too
-  if (gone.length) h += sec("Removed this time (" + gone.length + ")", gone.map((p) => row(esc(p.name || "Not paid yet this month"), small("snunrm", p.key, "Put back"), p.unpaid ? "Hasn't paid since your last print" : "")), "They won't get labels this month. This resets when you mark the next labels as printed.");
+  if (gone.length) h += sec("Removed this time (" + gone.length + ")", gone.map((p) => row(esc(p.name || "Name not found"), small("snunrm", p.key, "Put back"), p.unpaid ? "Hasn't paid since your last print" : "")), "They won't get labels this month. This resets when you mark the next labels as printed.");
   h += acts(['<button class="btn raised" data-a="snadd">＋ Add someone</button>', '<button class="btn raised" data-a="snrefresh">↻ Refresh</button>'].concat(st.canUndo ? ['<button class="btn raised" data-a="snundo">↩ Undo</button>'] : []));
   h += '<div class="h">Count payments from</div><div class="sn-acts"><input id="snsince" type="date" value="' + esc(String(st.since).slice(0, 10)) + '"><button class="btn raised" data-a="snsince">Set</button></div>';
   return h;
@@ -2798,7 +2823,9 @@ async function snAct(a, arg) {
   if (a === "snartoff") { store.set("snart", null); await snArtReady(); render(); return; }
   if (a === "snprinted") {
     const inFile = store.get("snpdfkeys", null), left = inFile ? list.filter((p) => !inFile.includes(p.key)) : list;
-    const warn = !inFile ? "<b>⚠ You haven't made a labels file for this list yet.</b><br><br>" : left.length ? "<b>⚠ Not in your last labels file: " + left.map((p) => esc(p.name)).join(", ") + ".</b> Make a new file so they get a label.<br><br>" : "";
+    const P = snPack(), packed = [1, 2, 3].reduce((x, t) => x + (P[t] || 0), 0);
+    const warn = (!inFile ? "<b>⚠ You haven't made a labels file for this list yet.</b><br><br>" : left.length ? "<b>⚠ Not in your last labels file: " + left.map((p) => esc(p.name)).join(", ") + ".</b> Make a new file so they get a label.<br><br>" : "") +
+      (packed !== list.length ? "<b>⚠ " + packed + " packed, " + list.length + " labels.</b> Packing starts again from 0 after this.<br><br>" : "");   // 30 Nov audit
     const names = {}; list.forEach((p) => { names[p.key] = p.name; });
     return dialog(warn + "Mark these " + list.length + " as printed?<br><br>Anything paid after this list was loaded counts towards your next labels. You can undo this.", [["Mark as printed", () => { store.set("snpdfkeys", null); snSave({ do: "printed", at: SN.at, keys: list.map((p) => p.key), names: names }); }, 1], ["Not yet"]], "💌");
   }
@@ -6216,7 +6243,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("54d5e69cc7") ? "app 54d5e69cc7" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("68482272f2") ? "app 68482272f2" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
