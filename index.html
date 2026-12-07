@@ -5665,9 +5665,10 @@ function mzRecs() {
 }
 function mzGetting() {
   const q = (MZ.queue || []).slice().reverse();
-  if (!q.length) return '<div class="card sunk">Nothing yet. Tap ⬇ Get on a rec and the server Mac downloads it. It then goes to Navidrome, your phones, the MF and the iPod folder by itself.</div>';
+  const kept = MZ.pruned ? '<div class="dim" style="margin-bottom:var(--s2)">💿 Kept to full albums: ' + MZ.pruned + " singles and bits left off the server. Your Mac and iPod still have them.</div>" : "";
+  if (!q.length) return kept + '<div class="card sunk">Nothing yet. Tap ⬇ Get on a rec and the server Mac downloads it. It then goes to Navidrome, your phones, the MF and the iPod folder by itself.</div>';
   const lab = { wait: "⏳ Waiting", get: "⬇ Downloading", done: "✅ Done", fail: "⚠ Didn't work" };
-  return '<div class="lv sunk">' + q.map((x) => '<div class="li"><span class="ico">' + (lab[x.state] || "").split(" ")[0] + '</span><span class="lab"><b>' + esc(x.album || "Album " + x.id) + "</b>" + (x.artist ? " · " + esc(x.artist) : "") +
+  return kept + '<div class="lv sunk">' + q.map((x) => '<div class="li"><span class="ico">' + (lab[x.state] || "").split(" ")[0] + '</span><span class="lab"><b>' + esc(x.album || "Album " + x.id) + "</b>" + (x.artist ? " · " + esc(x.artist) : "") +
     '<div class="dim">' + esc((lab[x.state] || x.state).replace(/^\S+ /, "")) + (x.state === "get" && x.total ? " " + x.done + " of " + x.total : "") + (x.note ? " · " + esc(x.note) : "") + "</div></span>" +
     (x.state === "fail" ? '<button class="btn raised" data-a="mzretry" data-arg="' + esc(x.id) + '">Try again</button>' : "") + "</div>").join("") + "</div>";
 }
@@ -5675,7 +5676,7 @@ function mzSearchTab() {
   const box = '<div style="display:flex;gap:6px;margin-bottom:var(--s2)"><input class="nt-search" id="mzq" placeholder="🔎 Artist or album" value="' + esc(mzQ) + '" autocomplete="off" autocapitalize="off" enterkeyhint="search" style="flex:1;min-width:0">' +
     '<button class="btn raised" data-a="mzsearch">Search</button></div>';
   if (mzFinding) return box + '<div class="card sunk">Searching…</div>';
-  if (!mzRes) return box + '<div class="dim">Find any album, listen to clips, and tap ⬇ Get to have the server Mac download it.</div>';
+  if (!mzRes) return box + '<div class="dim">Find any album, listen to clips, and tap ⬇ Get to have the server Mac download it. Full albums only, no singles or EPs.</div>';
   if (!mzRes.length) return box + '<div class="card sunk">Nothing found for that. Try fewer words.</div>';
   return box + mzRes.map(mzCard).join("");
 }
@@ -6588,7 +6589,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("2c292dfef7") ? "app 2c292dfef7" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("b202082fdb") ? "app b202082fdb" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
