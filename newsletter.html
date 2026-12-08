@@ -1606,6 +1606,25 @@ update();
 .nlpick img{width:100%;aspect-ratio:1;object-fit:contain;background:#eee;cursor:pointer;display:block}
 .nlpick .on{outline:3px solid #14140F;outline-offset:-3px;opacity:.45}
 .nltog{display:none}
+html.nlth body{background:var(--paper);color:var(--ink)}
+html.nlth fieldset,html.nlth input,html.nlth textarea,html.nlth select,html.nlth button.ghost,html.nlth button.danger,html.nlth .recrow,html.nlth .petrow,html.nlth .petrow img,html.nlth .thumb,html.nlth .thumb img,html.nlth .thumb .bar button,html.nlth .colr input[type=color],html.nlth .nlpick{background:var(--fbg)!important;color:var(--ink)}
+html.nlth fieldset,html.nlth input,html.nlth textarea,html.nlth select{border-color:var(--line)}
+html.nlth input:focus,html.nlth textarea:focus,html.nlth select:focus{outline:2px solid var(--sel);outline-offset:-2px;border-color:var(--sel)}
+html.nlth ::placeholder{color:var(--muted);opacity:.7}
+html.nlth legend,html.nlth .thumb .idx,html.nlth .pv-bar,html.nlth .nltog{background:var(--sel)!important;color:var(--seltx)!important}
+html.nlth button{background:var(--grey);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+html.nlth button:hover:not(:disabled),html.nlth button:active:not(:disabled),html.nlth .thumb .bar button:hover:not(:disabled){background:var(--sel)!important;color:var(--seltx)!important;border-color:var(--sel)}
+html.nlth button.danger{color:var(--bad)!important;border-color:var(--bad);box-shadow:none}
+html.nlth #preview-pane{background:var(--grey);border-color:var(--line)}
+html.nlth .pv-foot{background:var(--paper);border-color:var(--line)}
+html.nlth .insline,html.nlth hr.rule{background:var(--line);border-color:var(--line)}
+html.nlth .nlpick .on{outline-color:var(--sel)}
+html.nlmf *{font-family:Monaco,Menlo,"DejaVu Sans Mono","Droid Sans Mono","Roboto Mono",monospace!important}
+html.nlmf button{box-shadow:none!important;text-transform:uppercase;letter-spacing:.06em}
+html.nlmf fieldset{border-width:2px;border-color:var(--ink)}
+html.nlmf legend{text-transform:uppercase;letter-spacing:.1em}
+html.nlmf h1.app::before{content:"> "}
+html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
 @media (max-width:900px){
   #preview-pane{position:static}
   body:not(.nlpv) #preview-pane{display:none}
@@ -1705,6 +1724,16 @@ update();
       S.sections = S.sections.map((x) => Object.assign(newSection(), x));
       loaded = true; fillTopLevel(); renderSections(); update();
       if (m.dark) document.documentElement.style.colorScheme = "light";
+    }
+    if (m.t === "theme" && m.v) {
+      const key = JSON.stringify(m);
+      if (key !== window.__nlth) {
+        window.__nlth = key;
+        const r = document.documentElement;
+        r.classList.add("nlth"); r.classList.toggle("nlmf", !!m.mf);
+        for (const k in m.v) if (m.v[k]) r.style.setProperty("--" + k, m.v[k]);
+        r.style.colorScheme = m.dark ? "dark" : "light";
+      }
     }
     if (m.t === "uploaded" && waiting[m.id]) { waiting[m.id](m); delete waiting[m.id]; }
     if (m.t === "files") { lib = m.r || { error: "no answer" }; if (picks) renderSections(); }

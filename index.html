@@ -41,7 +41,7 @@ html{-webkit-text-size-adjust:100%}
 .nt-pop{position:sticky;bottom:40px;z-index:6;display:flex;gap:var(--s2);flex-wrap:wrap;background:var(--face);padding:var(--s2) var(--s2);border-top:1px solid var(--hl)}
 .nt-st-title{font-weight:700;font-size:var(--t3)}.nt-st-h{font-weight:700}
 .rf-chips{display:flex;gap:var(--s2);overflow-x:auto;padding:var(--s2);background:var(--panel2);border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-.nws{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--win);color:var(--tx);z-index:5}.nws-bar{display:flex;align-items:center;gap:var(--s2);padding:calc(6px + env(safe-area-inset-top)) var(--s3) 6px;background:var(--face);border-bottom:2px solid var(--dk);flex:none}.nws-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nws-bar .mp-x{cursor:pointer;font-size:20px;padding:0 var(--s2)}#nwsfr{flex:1;width:100%;border:0;background:#fff;display:block}.nws-in{overflow:auto;padding:var(--s3);flex:1;max-width:820px;width:100%;margin:0 auto;box-sizing:border-box}.nws .li .btn{flex:none;margin-left:var(--s1)}
+.nws{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--win);color:var(--tx);z-index:5}.nws-bar{display:flex;align-items:center;gap:var(--s2);padding:calc(6px + env(safe-area-inset-top)) var(--s3) 6px;background:var(--face);border-bottom:2px solid var(--dk);flex:none}.nws-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nws-bar .mp-x{cursor:pointer;font-size:20px;padding:0 var(--s2)}#nwsfr{flex:1;width:100%;border:0;background:#fff;display:block}.nws-in{overflow:auto;padding:var(--s3);flex:1;max-width:820px;width:100%;margin:0 auto;box-sizing:border-box}.nws .li .btn{flex:none;margin-left:var(--s1)}body.mf .nws{background:var(--mbg)}body.mf .nws-bar{background:var(--mbg);border-bottom:2px solid var(--tx);text-transform:uppercase;letter-spacing:.06em}body.mf .nws-bar .mp-x{font-size:16px}.nws-ic{font-style:normal}body.mf .nws-ic{display:none}.nws-sm{display:none}@media (max-width:520px){.nws-lg{display:none}.nws-sm{display:inline}}
 body.podfull{padding:0!important;background:var(--mbg);overflow:hidden;overscroll-behavior:none}
 body.podfull #tbar,body.podfull #bean,body.podfull .ptr,body.podfull #menu{display:none!important}
 body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}body.podfull .win>.title{display:none}body.podfull .win>.body{padding:0;margin:0;background:none;border:0}
@@ -6408,7 +6408,7 @@ async function nwsSync() {
 function nwsTouch(id) { if (!NWSQ.includes(id)) NWSQ.push(id); nwsSave(); clearTimeout(nwsTouch.t); nwsTouch.t = setTimeout(nwsSync, 2500); }
 function winNews(id) {
   const bar = (mid, right) => '<div class="nws-bar"><span class="mp-x" data-a="' + (id ? "nwslist" : "nwsclose") + '">' + (id ? "‹" : "✕") + "</span><b>" + mid + "</b>" + (right || "") + "</div>";
-  if (id) return '<div class="nws">' + bar('📰 &nbsp;<span id="nwst"></span>', '<button class="btn raised" data-a="nwscopy">Copy for Shopify</button>') + '<iframe id="nwsfr" src="newsletter.html" title="newsletter"></iframe></div>';
+  if (id) return '<div class="nws">' + bar('<i class="nws-ic">📰 &nbsp;</i><span id="nwst"></span>', '<button class="btn raised" data-a="nwscopy"><span class="nws-lg">Copy for Shopify</span><span class="nws-sm">Copy</span></button>') + '<iframe id="nwsfr" src="newsletter.html" title="newsletter"></iframe></div>';
   const list = Object.values(NWS).sort((a, b) => (b.at || 0) - (a.at || 0));
   const rows = list.map((r) => '<div class="li" data-a="nwsopen" data-arg="' + esc(r.id) + '"><div class="lab"><b>' + esc(r.title || "Untitled") + '</b><div class="dim">' + esc(r.at ? ago(r.at) : "") + (r.kb ? " · " + r.kb + " KB" : "") + (NWSQ.includes(r.id) ? " · not saved to the office yet" : "") + '</div></div><button class="btn raised" data-a="nwsdup" data-arg="' + esc(r.id) + '" title="Copy this issue">⧉</button><button class="btn raised" data-a="nwsdel" data-arg="' + esc(r.id) + '" title="Delete">🗑</button></div>').join("");
   return '<div class="nws nws-l">' + bar("📰 Newsletter") + '<div class="nws-in">' +
@@ -6418,9 +6418,15 @@ function winNews(id) {
     '<div class="dim" style="margin-top:var(--s3)">What you see in the preview is exactly what Shopify sends. Drafts save as you type and show on every device.</div></div></div>';
 }
 const id0 = () => { const w = stack[stack.length - 1]; return w && w.kind === "news" ? w.arg : ""; };
+function nwsThemeMsg() {
+  const cs = getComputedStyle(document.body), v = (k) => cs.getPropertyValue("--" + k).trim(), mf = MF();
+  return { t: "theme", mf: mf, dark: typeof thDark === "function" && thDark() && !!pref("theme") && pref("theme") !== "95",
+    v: { paper: mf ? v("mbg") : v("face"), ink: v("tx"), muted: v("dim"), line: v("line"), grey: mf ? v("mcard") : v("face"), fbg: mf ? v("mbg") : v("win"), sel: v("sel"), seltx: v("seltx"), bad: v("bad") } };
+}
 function nwsAfter() {
   const w = stack[stack.length - 1], fr = $("nwsfr"), t = $("nwst");
   if (t && w && NWS[w.arg]) t.textContent = NWS[w.arg].title || "Untitled";
+  if (fr && fr.contentWindow) fr.contentWindow.postMessage(nwsThemeMsg(), "*");
   const f = $("nwsfile");
   if (f && !f.dataset.on) { f.dataset.on = 1; f.onchange = () => { const x = f.files[0]; if (!x) return; const rd = new FileReader(); rd.onload = () => { try { const s = JSON.parse(rd.result); if (!s || !Array.isArray(s.sections)) throw new Error(); const id = nwsId(); NWS[id] = { id: id, title: s.title || x.name.replace(/\.json$/, ""), at: Date.now(), s: s }; nwsTouch(id); open_("news", id); } catch (e) { toast("⚠ That file isn't a saved newsletter issue."); } }; rd.readAsText(x); f.value = ""; }; }
   if (!id0()) { if (!nwsAfter.synced) { nwsAfter.synced = 1; nwsSync(); } } else nwsAfter.synced = 0;
@@ -6430,6 +6436,7 @@ window.addEventListener("message", async (e) => {
   if (!m.fmnl || !fr || e.source !== fr.contentWindow) return;
   const w = stack[stack.length - 1], id = w && w.kind === "news" ? w.arg : "";
   const reply = (x) => fr.contentWindow.postMessage(x, "*");
+  if (m.t === "ready") reply(nwsThemeMsg());
   if (m.t === "ready" && id) reply({ t: "load", s: (NWS[id] || {}).s || null });
   if (m.t === "state" && id && NWS[id]) {
     nwsHtml[id] = m.html;
@@ -7243,7 +7250,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("4af3f96b0b") ? "app 4af3f96b0b" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("0e53743a93") ? "app 0e53743a93" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
