@@ -54,7 +54,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 12px 24px;scrollbar-width:none}.mp-body::-webkit-scrollbar{display:none}
 .mp-back{color:var(--mdim);font-size:15px;padding:6px 0 10px;cursor:pointer}
 .mp-msg{color:var(--mdim);padding:18px 4px;font-size:14px;text-align:center}.mp-msg.dim,.mp .dim{color:var(--mdim)}
-.mp-room{padding:0 4px 10px;font-size:13px}.mtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.mtabs::-webkit-scrollbar{display:none}.mtabs span{flex:none;padding:6px 11px;cursor:pointer;border:1px solid var(--line);background:var(--win);color:var(--tx)}.mtabs span.on{background:var(--sel);color:var(--seltx);font-weight:700}.mtabs.mwrap{flex-wrap:wrap}.mtabs.mwrap span{flex:1 1 auto;text-align:center}.li.ml .lab>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li.ml .lab{min-width:0}.li.ml.unread .lab>div:first-of-type{font-weight:700}.mmsg{margin-bottom:var(--s2)}.li.gev{position:relative;padding-left:12px}.li.gev .gbar{position:absolute;left:0;top:4px;bottom:4px;width:5px;border-radius:2px}.li.gev .lab{min-width:0}.mtext{white-space:pre-wrap;margin-top:var(--s1);-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}.mp-h{font-size:13px;color:var(--mdim);text-transform:uppercase;letter-spacing:.08em;margin:14px 2px 8px}
+.mp-room{padding:0 4px 10px;font-size:13px}.mtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.mtabs::-webkit-scrollbar{display:none}.mtabs span{flex:none;padding:6px 11px;cursor:pointer;border:1px solid var(--line);background:var(--win);color:var(--tx)}.mtabs span.on{background:var(--sel);color:var(--seltx);font-weight:700}.mtabs.mwrap{flex-wrap:wrap}.ht-line{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.li.rx .lab{min-width:0}.rx-sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.8;margin-top:2px}.rx-bar{flex-wrap:wrap}.rx-read{max-width:40em;margin:var(--s3) auto;-webkit-user-select:text;user-select:text;overflow-wrap:break-word}.rx-read h1{font-size:1.45em;line-height:1.25;margin:0 0 6px}.rx-read h2{font-size:1.15em;margin:1.4em 0 .5em}.rx-read p{line-height:1.6;margin:0 0 1em}.rx-s0{font-size:15px}.rx-s1{font-size:17px}.rx-s2{font-size:20px}.rx-end{margin:1.5em 0}.rx-read>.dim:first-of-type{margin-bottom:1.3em}.rx-url{font-family:monospace;font-size:12px;word-break:break-all;margin:6px 0;-webkit-user-select:all;user-select:all}.mtabs.mwrap span{flex:1 1 auto;text-align:center}.li.ml .lab>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li.ml .lab{min-width:0}.li.ml.unread .lab>div:first-of-type{font-weight:700}.mmsg{margin-bottom:var(--s2)}.li.gev{position:relative;padding-left:12px}.li.gev .gbar{position:absolute;left:0;top:4px;bottom:4px;width:5px;border-radius:2px}.li.gev .lab{min-width:0}.mtext{white-space:pre-wrap;margin-top:var(--s1);-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}.mp-h{font-size:13px;color:var(--mdim);text-transform:uppercase;letter-spacing:.08em;margin:14px 2px 8px}
 .wr-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 4px}.wr-chips::-webkit-scrollbar{display:none}.wr-chips span{flex:none;font-size:13px;padding:6px 12px;border-radius:14px;background:var(--mcard);color:var(--mdim);cursor:pointer}.wr-chips span.on{background:var(--mpri);color:var(--mprit);font-weight:600}
 .wr-head{font-size:19px;font-weight:700;line-height:1.3;margin:14px 2px 12px;color:var(--mtx)}
 .wr-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wr-stat{background:var(--mcard);border-radius:10px;padding:10px 12px}.wr-stat b{display:block;font-size:22px;color:var(--mtx)}.wr-stat span{font-size:12px;color:var(--mdim)}
@@ -980,7 +980,7 @@ function startGone(r) {
 const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["music", "🎵", "Music"],
   ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]];
-APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
+APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"], ["reads", "📚", "Reads"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
 
 // ── ⚙️ Settings: looks + feel, saved on this phone ──
 const PREF_DEFAULTS = { hwidget: true, tstrip: true, server: "https://maxs-macbook-pro.tail8ab373.ts.net:8446", badge_admin: "red", badge_today: "red", badge_inbox: "red", badge_todo: "red", badge_bookings: "red", hide: [], bean: false, bean_morning: false, text: "normal" };
@@ -993,6 +993,7 @@ if (!store.get("iconsv2", 0)) {                 // home screen = the daily ones,
 }
 if (!store.get("prhide1", 0)) { if (!prefs.hide.includes("practices")) prefs.hide.push("practices"); store.set("prefs", prefs); store.set("prhide1", 1); }   // 📏 Post politely: Start menu only
 if (!store.get("musicone1", 0)) { if (!prefs.hide.includes("music")) prefs.hide = prefs.hide.filter((k) => k !== "ipod"); store.set("prefs", prefs); store.set("musicone1", 1); }   // 8 Dec: the old 🎵 Music is now inside 🎧 Music
+if (!store.get("readshide1", 0)) { if (!prefs.hide.includes("reads")) prefs.hide.push("reads"); store.set("prefs", prefs); store.set("readshide1", 1); }   // 📚 Reads: Start menu, tick it onto the home screen in Settings
 if (!store.get("instahide1", 0)) { if (!prefs.hide.includes("insta")) prefs.hide.push("insta"); store.set("prefs", prefs); store.set("instahide1", 1); }   // 📸 Insta week lives in the Start menu, not on the home screen
 let seenSeeded = store.get("seenclients1", 0);
 if (!store.get("redbadges1", false)) { Object.keys(prefs).forEach((k) => { if (k.indexOf("badge_") === 0 && prefs[k] !== "off") prefs[k] = "red"; }); store.set("prefs", prefs); store.set("redbadges1", true); }   // 5 Nov: he wants every badge red
@@ -6027,15 +6028,122 @@ async function mzListen(id) {
   } catch (e) { mzPlay = null; toast("⚠ Can't reach the home server right now."); render(); }
 }
 function mzAct(a, arg) {
-  const all = (MZ ? (MZ.picks || []).concat(MZ.claude || []) : []).concat(mzRes || []), c = all.find((x) => x.id === arg);
+  const all = (MZ ? (MZ.picks || []).concat(MZ.claude || []) : []).concat(mzRes || []).concat(htCards()), c = all.find((x) => x.id === arg);
   const send = (path, body, done) => nsrv(path, body).then((r) => { MZ = r; store.set("mzrecs", MZ); if (done) done(); render.noKeep = true; render(); }, () => toast("⚠ Can't reach the home server right now."));
   if (a === "mztab") { mzTab = arg; store.set("mztab", arg); render.noKeep = true; return render(); }
   if (a === "mzsearch") return mzSearch();
   if (a === "mzrefresh") return send("/musicrecs/refresh", {});
   if (a === "mzlisten") return mzListen(arg);
-  if (a === "mzget") { if (mzPlay && mzPlay.id === arg) mzStop(); return send("/musicrecs/get", c ? { id: arg, artist: c.artist, album: c.album, cover: c.cover } : { id: arg }, () => { if (c) c.asked = true; toast("⬇ " + (c ? c.album : "It") + " is on its way to the server Mac. See ⬇ Getting."); }); }
+  if (a === "mzget") { if (mzPlay && mzPlay.id === arg) mzStop(); return send("/musicrecs/get", c ? { id: arg, artist: c.artist, album: c.album, cover: c.cover } : { id: arg }, () => { if (c) c.asked = true; ((HT && HT.picks) || []).forEach((p) => { if (p.dz === arg) p.asked = true; }); toast("⬇ " + (c ? c.album : "It") + " is on its way to the server Mac. See ⬇ Getting."); }); }
   if (a === "mzskip") { if (mzPlay && mzPlay.id === arg) mzStop(); return send("/musicrecs/skip", { id: arg }); }
   if (a === "mzretry") return send("/musicrecs/retry", { id: arg });
+}
+
+// ── 🎧 Hearing Things (a Music tab) + 📚 Reads: both come from the newsletter Gmail, which the server Mac reads (reads.py) ──
+let HT = store.get("ht", null), htBusy = false, htErr = "";
+let RX = store.get("rx", null), rxBusy = false, rxErr = "", rxTab = store.get("rxtab", "new"), rxTexts = store.get("rxtexts", {}), rxPos = store.get("rxpos", {}), rxSize = store.get("rxsize", 1), rxGet = {};
+const rxWhy = (e) => e && /isn't on the server yet/.test(e.message || "") ? "This needs one step on the server Mac first (the reads prompt)." : e && e.message === "nope" ? "The server didn't accept this phone's key." : e && e.message && !(e instanceof TypeError) && e.name !== "AbortError" ? e.message : "Can't reach the home server right now.";
+async function htLoad(refresh) {
+  if (htBusy) return; htBusy = true;
+  try { HT = await nsrv(refresh ? "/reads/hearing/refresh" : "/reads/hearing", {}, 15000); store.set("ht", HT); htErr = ""; }
+  catch (e) { htErr = rxWhy(e); }
+  htBusy = false; podRender();
+  if (refresh && !htErr) setTimeout(() => htLoad(), 45000);     // the check takes a little while on the server
+}
+const htNorm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+function htLib(p) { if (!podAlb || !p.album) return null; const a = htNorm(p.artist), b = htNorm(p.album); return podAlb.find((x) => htNorm(x.name) === b && (!a || htNorm(x.artist) === a)) || null; }
+const htCard = (p) => p.dz ? { id: p.dz, artist: p.artist, album: p.album, cover: p.cover, tracks: p.tracks, have: p.have, asked: p.asked, part: p.part, found: true } : null;
+const htCards = () => ((HT && HT.picks) || []).map(htCard).filter(Boolean);
+function podHtScreen() {
+  if (!serverUrl()) return '<div class="mp-msg">Add the home server in ⚙️ Settings first.</div>';
+  if (!htBusy && (!HT ? !htErr : Date.now() - (podHtScreen.at || 0) > 300000)) { podHtScreen.at = Date.now(); htLoad(); }
+  const top = '<div class="mp-btns"><span class="mp-btn" data-a="podhtrefresh">' + (HT && HT.busy ? "⏳ Checking the emails…" : "↻ Check for new picks") + "</span></div>";
+  if (!HT) return top + '<div class="mp-msg">' + esc(htErr || "Loading…") + "</div>";
+  const warn = (htErr ? '<div class="mp-msg dim">⚠ ' + esc(htErr) + " Showing what this phone saw last.</div>" : "") + (!HT.setup ? '<div class="mp-msg">The server Mac needs your newsletter Gmail first (the reads prompt).</div>' : "");
+  if (!(HT.picks || []).length) return top + warn + '<div class="mp-msg">No Hearing Things picks yet. They show up here as the emails come in.</div>';
+  return top + warn + HT.picks.map((p, i) => {
+    const lib = htLib(p), c = htCard(p), playing = c && mzPlay && mzPlay.id === c.id;
+    const btns = (lib ? '<span class="mp-btn pri" data-a="podalbum" data-arg="' + esc(lib.path) + '">▶ Play</span>'
+        : c ? (c.asked ? '<span class="mp-btn on">⬇ Asked for</span>' : '<span class="mp-btn pri" data-a="mzget" data-arg="' + esc(c.id) + '">' + (c.part ? "⬇ Get the whole album" : "⬇ Get") + "</span>")
+        : '<span class="mp-btn" data-a="podhtfind" data-arg="' + i + '">🔎 Find it</span>') +
+      (c && !lib ? '<span class="mp-btn" data-a="mzlisten" data-arg="' + esc(c.id) + '">' + (playing ? "■ Stop" : "▶ Clips") + "</span>" : "") +
+      (p.link ? '<a class="mp-btn" href="' + esc(p.link) + '" target="_blank" rel="noopener">Open ↗</a>' : "");
+    return '<div class="mp-get">' + podImg(p.cover || (lib ? podCover(lib) : ""), "gc") + '<div class="mp-getx"><b>' + esc(p.album || p.subject) + "</b><span>" + esc(p.artist || "") + (p.date ? (p.artist ? " · " : "") + esc(niceDay(isoOf(new Date(p.date)))) : "") + "</span>" +
+      (p.line ? '<span class="dim ht-line">' + esc(p.line) + "</span>" : "") + (playing ? '<span class="dim">🔊 ' + esc(mzPlay.title || "Loading…") + "</span>" : "") +
+      '<div class="mp-btns">' + btns + "</div></div></div>";
+  }).join("");
+}
+function htFind(i) {                                        // no Deezer match: search for it in ＋ Get
+  const p = ((HT && HT.picks) || [])[Number(i)]; if (!p) return;
+  mzQ = ((p.artist || "") + " " + (p.album || String(p.subject || "").replace(/^[^:]{1,24}:\s*/, ""))).trim(); mzTab = "search"; mzRes = null;
+  podNav = [{ t: "get" }]; podRender(); mzSearch();
+}
+
+async function rxLoad(path, body, quiet) {
+  if (rxBusy && !body) return; rxBusy = true;
+  try { RX = await nsrv(path || "/reads/list", body || {}, 30000); store.set("rx", RX); rxErr = ""; }
+  catch (e) { rxErr = rxWhy(e); if (body && !quiet) toast("⚠ " + rxErr); rxBusy = false; render.noKeep = true; render(); return false; }
+  rxBusy = false; render.noKeep = true; render(); return true;
+}
+const rxItem = (id) => RX ? (RX.new || []).concat(RX.saved || []).find((x) => x.id === id) : null;
+const rxMins = (w) => w ? Math.max(1, Math.round(w / 230)) + " min" : "";
+function rxRow(it) {
+  const meta = [it.site || it.from, rxMins(it.words), it.date ? niceDay(isoOf(new Date(it.date))) : ""].filter(Boolean).join(" · ");
+  return '<div class="li rx" data-a="rxopen" data-arg="' + esc(it.id) + '"><span class="ico">' + (it.kindle ? "📤" : rxTexts[it.id] ? "📖" : "📄") + '</span><span class="lab"><b>' + esc(it.title) + '</b><div class="dim">' + esc(meta) + "</div>" +
+    (it.summary ? '<div class="rx-sum">' + esc(it.summary) + "</div>" : "") + "</span></div>";
+}
+function winReads() {
+  if (!STANDALONE || !serverUrl()) return '<div class="card sunk">Reads live on your home server. Add its address in ⚙️ Settings → Home server first.</div>';
+  if (!rxBusy && (!RX ? !rxErr : Date.now() - (winReads.at || 0) > 300000)) { winReads.at = Date.now(); rxLoad(); }
+  const n = RX ? (RX.new || []).length : 0, s = RX ? (RX.saved || []).length : 0;
+  let h = '<div class="mtabs mwrap">' + [["new", "New" + (n ? " · " + n : "")], ["saved", "Saved" + (s ? " · " + s : "")]].map((x) => '<span class="' + (rxTab === x[0] ? "on" : "") + '" data-a="rxtab" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" +
+    '<div class="row" style="margin-top:var(--s2)"><button class="btn raised" data-a="rxrefresh">' + (RX && RX.busy ? "⏳ Checking the emails…" : "↻ Check for new") + "</button></div>";
+  if (!RX) return h + '<div class="card sunk" style="margin-top:var(--s2)">' + esc(rxErr || "Loading…") + "</div>";
+  if (rxErr) h += '<div class="dim" style="margin-top:var(--s2)">⚠ ' + esc(rxErr) + " Showing what this phone saw last.</div>";
+  if (!RX.setup) h += '<div class="card sunk" style="margin-top:var(--s2)">The server Mac needs your newsletter Gmail first (the reads prompt).</div>';
+  const list = rxTab === "saved" ? RX.saved || [] : RX.new || [];
+  h += list.length ? '<div class="lv sunk" style="margin-top:var(--s2)">' + list.map(rxRow).join("") + "</div>"
+    : '<div class="dim" style="margin-top:var(--s2)">' + (rxTab === "saved" ? "Nothing saved. Tap ★ Save or 📤 Kindle on an essay and it waits here." : "No new essays. They come in from your newsletters every hour.") + "</div>";
+  if (rxTab === "saved" && RX.opds) h += '<div class="card sunk" style="margin-top:var(--s2)"><b>📤 On the Kindle</b><div class="dim">Essays you send go on a shelf for KOReader. Add it once on the Kindle, at home: Search, OPDS catalog, ＋, then this address:</div><div class="rx-url">http://192.168.0.67:8087' + esc(RX.opds) + '</div><button class="btn raised" data-a="rxcopy">Copy the address</button></div>';
+  return h + '<div class="dim" style="margin-top:var(--s2)">' + (RX.checked ? "Checked " + esc(ago(new Date(RX.checked * 1000).toISOString())) + ". " : "") + (RX.done ? RX.done + " done." : "") + "</div>";
+}
+async function rxOpen(id) {
+  if (rxGet[id]) return; rxGet[id] = { busy: true };
+  try {
+    const r = await nsrv("/reads/article", { id: id }, 60000);
+    rxTexts[id] = { title: r.title, site: r.site, author: r.author, paras: r.paras, words: r.words, url: r.url, from: r.from, at: Date.now() };
+    const keep = Object.keys(rxTexts).sort((a, b) => rxTexts[b].at - rxTexts[a].at).slice(15); keep.forEach((k) => delete rxTexts[k]);   // the last 15 opened read offline
+    store.set("rxtexts", rxTexts); delete rxGet[id];
+  } catch (e) { rxGet[id] = { err: rxWhy(e) }; }
+  render.noKeep = true; render();
+  rxRestore(id);
+}
+function rxRestore(id) { const p = rxPos[id]; if (p) setTimeout(() => { const top = stack[stack.length - 1]; if (top && top.kind === "read" && top.arg === id) window.scrollTo(0, p * (document.documentElement.scrollHeight - innerHeight)); }, 60); }
+function winRead(id) {
+  const t = rxTexts[id], it = rxItem(id) || {}, g = rxGet[id];
+  if (!t && !g) rxOpen(id);
+  const bar = '<div class="row rx-bar"><button class="btn raised" data-a="rxsize">Aa</button><button class="btn raised" data-a="rxkindle" data-arg="' + esc(id) + '">' + (it.kindle ? "📤 On the Kindle" : "📤 Kindle") + '</button>' +
+    (it.state === "saved" ? "" : '<button class="btn raised" data-a="rxsave" data-arg="' + esc(id) + '">★ Save</button>') + '<button class="btn raised" data-a="rxdone" data-arg="' + esc(id) + '">✓ Done</button></div>';
+  if (!t) return bar + '<div class="card sunk" style="margin-top:var(--s2)">' + (g && g.err ? "⚠ " + esc(g.err) + (it.url ? '<br><a class="link" href="' + esc(it.url) + '" target="_blank" rel="noopener">Open it on the web ↗</a>' : "") + '<br><button class="btn raised" data-a="rxretry" data-arg="' + esc(id) + '">Try again</button>' : "Getting the essay…") + "</div>";
+  const meta = [t.site, t.author, rxMins(t.words)].filter(Boolean).join(" · ");
+  return bar + '<article class="rx-read rx-s' + rxSize + '"><h1>' + esc(t.title || it.title) + '</h1><div class="dim">' + esc(meta) + "</div>" +
+    (t.paras || []).map((p) => p.indexOf("# ") === 0 ? "<h2>" + esc(p.slice(2)) + "</h2>" : "<p>" + esc(p) + "</p>").join("") +
+    '<div class="dim rx-end">' + (t.from && t.from !== "page" ? "Read from " + esc(t.from) + ". " : "") + '<a class="link" href="' + esc(t.url) + '" target="_blank" rel="noopener">The original ↗</a></div></article>' + bar;
+}
+window.addEventListener("scroll", () => {                   // remember where he got to in each essay
+  const top = stack[stack.length - 1]; if (!top || top.kind !== "read" || !rxTexts[top.arg]) return;
+  clearTimeout(rxPos.t); rxPos.t = setTimeout(() => { const max = document.documentElement.scrollHeight - innerHeight; if (max > 0) { rxPos[top.arg] = Math.round((scrollY / max) * 1000) / 1000; const o = Object.assign({}, rxPos); delete o.t; store.set("rxpos", o); } }, 400);
+}, { passive: true });
+function rxAct(a, arg) {
+  if (a === "rxtab") { rxTab = arg; store.set("rxtab", arg); render.noKeep = true; return render(); }
+  if (a === "rxrefresh") { rxLoad("/reads/refresh", {}).then((ok) => { if (ok) setTimeout(() => rxLoad(), 45000); }); return; }
+  if (a === "rxopen") { open_("read", arg); return rxRestore(arg); }
+  if (a === "rxretry") { delete rxGet[arg]; return rxOpen(arg); }
+  if (a === "rxsize") { rxSize = (rxSize + 1) % 3; store.set("rxsize", rxSize); render.noKeep = true; return render(); }
+  if (a === "rxsave") return rxLoad("/reads/mark", { id: arg, op: "save" }).then((ok) => { if (ok) toast("★ Saved. It waits in Saved."); });
+  if (a === "rxkindle") { toast("📤 Making the Kindle copy…"); return rxLoad("/reads/kindle", { id: arg }).then((ok) => { if (ok) toast(RX.sent ? "📤 On the Kindle shelf. Open Fat Mum Reads in KOReader at home." : "⚠ " + (RX.error || "Couldn't make the Kindle copy.")); }); }
+  if (a === "rxdone") return dialog("Done with this essay? It leaves your list.", [["Done", () => rxLoad("/reads/mark", { id: arg, op: "done" }).then((ok) => { if (ok) { delete rxTexts[arg]; store.set("rxtexts", rxTexts); back(); } }), 1], ["Cancel"]], "📚", { title: "Are you sure?" });
+  if (a === "rxcopy") { const u = "http://192.168.0.67:8087" + ((RX && RX.opds) || ""); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Copied."), () => toast(u)); }
 }
 
 // ── 🎧 Player: one music player on every device (Jelly: its native player, everywhere else: the web one) ──
@@ -6500,6 +6608,7 @@ function podGetScreen() {
 function podScreen() {
   const s = podNav[podNav.length - 1];
   if (s.t === "get") return podGetScreen();
+  if (s.t === "ht") return podHtScreen();
   const libMsg = () => '<div class="mp-msg">' + (!serverUrl() ? "Add the home server in ⚙️ Settings first." : podBusy === "lib" ? "Loading your music…" : "Can't reach the home server. Check Tailscale is on. Saved albums still play.") + "</div>";
   if (s.t === "albums") {
     if (!podAlb) { podLoadLib(); return libMsg() + (podSavedList().albums.length ? '<div class="mp-h">Saved</div><div class="mp-grid">' + podSavedList().albums.map((a) => podTile({ path: a.path, name: a.album, artist: a.artist, coverFile: a.coverFile })).join("") + "</div>" : ""); }
@@ -6594,7 +6703,7 @@ function podSheetHtml() {
 function winPod() {
   if (!podSt) { try { podSt = MP.state(); } catch (e) { podSt = {}; } }
   const s = podNav[podNav.length - 1], tab = podNav[0].t, t = (podSt || {}).track;
-  const tabs = [["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"], ["hearts", "Hearts"], ["saved", "Saved"], ["wrap", "🎁 Wrap"], ["get", "＋ Get"]];
+  const tabs = [["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"], ["hearts", "Hearts"], ["saved", "Saved"], ["wrap", "🎁 Wrap"], ["ht", "🎧 Hearing Things"], ["get", "＋ Get"]];
   const top = '<div class="mp-top"><span class="mp-x" data-a="podclose">✕</span><div class="mp-tabs">' + tabs.map((x) => '<span class="' + (tab === x[0] ? "on" : "") + '" data-a="podtab" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + '</div><span class="mp-x" data-a="podtab" data-arg="search">⌕</span></div>';
   const back = podNav.length > 1 ? '<div class="mp-back" data-a="podback">‹ Back</div>' : "";
   const mini = t ? '<div class="mp-mini" data-a="podnowopen">' + podImg(t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : t.cover || (!MPN ? webCover(podDir(t.path)) : ""), "xs") + "<div><b>" + esc(t.title) + "</b><span>" + esc(t.artist) + '</span></div><span class="mp-pp" data-a="podcmd" data-arg="toggle">' + ((podSt || {}).playing ? "❚❚" : "▶") + "</span></div>" : "";
@@ -6646,6 +6755,8 @@ async function podAct(a, arg) {
   if (a === "podartist") return podGo({ t: "artist", artist: arg });
   if (a === "podwrapp") { wrapP = arg; store.set("wrapp", arg); podRender(); return; }
   if (a === "podwrapsong") return wrapPlaySong(arg);
+  if (a === "podhtrefresh") return htLoad(true);
+  if (a === "podhtfind") return htFind(arg);
   if (a === "poddlall") return dlAllStart();
   if (a === "poddlstop") return dlAllStop();
   if (a === "podalbum") {
@@ -7096,6 +7207,7 @@ function winTitle(w) {
   if (w.kind === "photo") return "Photo";
   if (w.kind === "outbox") return "Outbox";
   if (w.kind === "thread") { const t = threadMeta(w.arg); return t ? (t.name || t.client) : "Email"; }
+  if (w.kind === "read") { const t = rxTexts[w.arg] || rxItem(w.arg); return (t && t.site) || "Reads"; }
   if (w.kind === "mthread") { const t = mailThreads[w.arg] || mailThreadMeta(w.arg); return t ? t.subject || t.from || "Email" : "Email"; }
   if (w.kind === "note") { const n = NOTES[w.arg]; return n ? (n.folder || "Notes") : "Note"; }
   if (w.kind === "ref") return "Refs";
@@ -7191,7 +7303,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
+    snail: winSnail, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -7797,7 +7909,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("732136ab1d") ? "app 732136ab1d" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("b2b471883d") ? "app b2b471883d" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -8691,6 +8803,7 @@ document.addEventListener("click", async (e) => {
   else if (a.startsWith("nws")) nwsAct(a, arg);
   else if (a.startsWith("pod")) podAct(a, arg);
   else if (a.startsWith("tv")) tvAct(a, arg);
+  else if (a.startsWith("rx")) rxAct(a, arg);
   else if (a.startsWith("soc")) socAct(a, arg, t);
   else if (["hooktab", "hknew", "hkcopy", "hktpl", "hksave", "hookuse", "hkopen", "hkc", "hkdup", "hkbin", "csbook", "csmode", "hkins"].includes(a)) hookAct(a, arg);
   else if (a === "hookcopy") { const h = hooksView().find((x) => x.id === arg); if (h) copyHook(h); }
