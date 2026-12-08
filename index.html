@@ -99,7 +99,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .tv-card{cursor:pointer;min-width:0}.tv-th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--mcard)}.tv-th img{width:100%;height:100%;object-fit:cover;display:block}
 .tv-th em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:12px;color:#fff;background:rgba(0,0,0,.8);padding:1px 5px;border-radius:4px}
 .tv-b{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.75);padding:2px 6px;border-radius:4px}.tv-b.ok{background:var(--mon);color:var(--montx)}
-.tv-vid{display:block;width:calc(100% + 24px);margin:0 -12px;aspect-ratio:16/9;background:#000}.tv-modes{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.tv-modes span{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--mcard);color:var(--mdim);cursor:pointer}.tv-modes span.on{background:var(--mpri);color:var(--mprit)}.tv-exit{display:none}.mp.tv.theatre .mp-top,.mp.tv.theatre .mp-back,.mp.tv.theatre .tv-info,.mp.tv.theatre .mp-btns,.mp.tv.theatre .tv-text,.mp.tv.theatre .tv-modes,.mp.tv.theatre .mp-mini{display:none!important}.mp.tv.theatre .mp-body{display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;height:100%;max-width:none}.mp.tv.theatre .tv-vid{width:100%!important;max-width:100%;max-height:100%!important;margin:0!important;aspect-ratio:16/9;object-fit:contain;background:transparent}.mp.tv.theatre .tv-exit{display:block;position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:6;font-size:12px;padding:5px 11px;border-radius:14px;background:var(--mcard);color:var(--mtx);opacity:0;pointer-events:none;transition:opacity .25s;cursor:pointer}.mp.tv.theatre.peek .tv-exit{opacity:.92;pointer-events:auto}
+.tv-vid{display:block;width:calc(100% + 24px);margin:0 -12px;aspect-ratio:16/9;background:#000}.tv-modes{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.tv-modes span{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--mcard);color:var(--mdim);cursor:pointer}.tv-modes span.on{background:var(--mpri);color:var(--mprit)}.tv-exit{display:none}.mp.tv.theatre .mp-top,.mp.tv.theatre .mp-back,.mp.tv.theatre .tv-info,.mp.tv.theatre .mp-btns,.mp.tv.theatre .tv-text,.mp.tv.theatre .tv-modes,.mp.tv.theatre .mp-mini{display:none!important}.mp.tv.theatre .tv-exit{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 6px;font-size:13px;color:var(--mdim);min-width:0}.mp.tv.theatre .tv-exit span{flex:none;padding:5px 11px;border-radius:14px;background:var(--mcard);color:var(--mtx);cursor:pointer}.mp.tv.theatre .tv-exit b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp.tv.theatre .mp-body{display:flex;align-items:center;justify-content:center;padding:0 12px 12px;overflow:hidden;flex:1;max-width:none}.mp.tv.theatre .tv-vid{width:min(100%,calc(80vh * 16 / 9),calc((100vh - 110px) * 16 / 9))!important;max-width:100%;max-height:calc(100vh - 110px)!important;margin:0 auto!important;aspect-ratio:16/9;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.25)}
 .tv-vid.wait{position:relative}.tv-vid.wait img{width:100%;height:100%;object-fit:cover;opacity:.35}.tv-vid.wait div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600}
 .tv-info{padding:12px 2px 0}.tv-info b{display:block;font-size:17px}.tv-info span{color:var(--mdim);font-size:13px}
 .tv .mp-btns{justify-content:flex-start}
@@ -5917,7 +5917,7 @@ const MKEY = (p) => "https://fm.local/m/" + encodeURI(p);         // where a sav
 let mzPlays = store.get("mzplays", []), mzPlaysOut = store.get("mzplaysout", []), wrapP = store.get("wrapp", "month"), dlAll = null, playsBusy = false;
 function playsKeep() { if (mzPlays.length > 12000) mzPlays = mzPlays.slice(-12000); store.set("mzplays", mzPlays); store.set("mzplaysout", mzPlaysOut); }
 function playAdd(p, fromServer) {                           // p: {id, at, path, title, artist, album, heard, dur, done, skip, dev}
-  if (!p || !p.id || !p.path) return false;
+  if (!p || !p.id || !p.path || String(p.path).indexOf("tube/") === 0) return false;
   if (!playAdd.ids) playAdd.ids = new Set(mzPlays.map((x) => x.id));
   if (playAdd.ids.has(p.id)) return false;
   playAdd.ids.add(p.id);
@@ -5994,7 +5994,7 @@ function wrapCalc(p) {
 }
 const wrapHrs = (s) => s >= 3600 ? (s / 3600).toFixed(s >= 36000 ? 0 : 1).replace(/\.0$/, "") + "h" : Math.round(s / 60) + " min";
 function wrapHtml() {
-  const chips = '<div class="wr-chips">' + WR_P.map((x) => '<span class="' + (wrapP === x[0] ? "on" : "") + '" data-a="wrapp" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>";
+  const chips = '<div class="wr-chips">' + WR_P.map((x) => '<span class="' + (wrapP === x[0] ? "on" : "") + '" data-a="podwrapp" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>";
   const w = wrapCalc(wrapP);
   if (!w) return chips + '<div class="mp-msg">' + (mzPlays.length ? "Nothing played " + WR_P.find((x) => x[0] === wrapP)[1].toLowerCase() + " yet." : "Play some music and your Wrap builds itself here. Every song you listen to counts, no hearts needed.") + "</div>";
   const TOD = ["in the morning", "in the afternoon", "in the evening", "at night"], TODN = ["Morning", "Afternoon", "Evening", "Night"], DAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
@@ -6003,7 +6003,7 @@ function wrapHtml() {
   const head = lead ? label + ": " + (wrapP === "all" ? "mostly " + lead.name : "your " + lead.name + " " + (wrapP === "week" ? "week" : wrapP === "month" ? "month" : "year")) + ". " + wrapHrs(w.secs) + ", mostly " + TOD[ti] + "." : label + ": " + wrapHrs(w.secs) + " of music.";
   const stat = (n, l) => '<div class="wr-stat"><b>' + n + "</b><span>" + l + "</span></div>";
   const artRow = (a, i, sub) => '<div class="mp-row" data-a="podartist" data-arg="' + esc(a.name) + '"><span class="wr-n">' + (i + 1) + "</span>" + podImg(podCover({ path: a.dir, cover: podMeta(a.dir).cover }), "sm") + "<div><b>" + esc(a.name) + "</b><span>" + sub + "</span></div></div>";
-  const songRow = (s, i, sub) => '<div class="mp-row" data-a="wrapsong" data-arg="' + esc(s.path) + '"><span class="wr-n">' + (i + 1) + "</span>" + podImg(podCover({ path: podDir(s.path), cover: podMeta(podDir(s.path)).cover }), "sm") + "<div><b>" + esc(s.title) + "</b><span>" + esc(s.artist) + " · " + sub + "</span></div></div>";
+  const songRow = (s, i, sub) => '<div class="mp-row" data-a="podwrapsong" data-arg="' + esc(s.path) + '"><span class="wr-n">' + (i + 1) + "</span>" + podImg(podCover({ path: podDir(s.path), cover: podMeta(podDir(s.path)).cover }), "sm") + "<div><b>" + esc(s.title) + "</b><span>" + esc(s.artist) + " · " + sub + "</span></div></div>";
   const sec = (h, body) => body ? '<div class="wr-sec"><div class="mp-h">' + h + "</div>" + body + "</div>" : "";
   const maxT = Math.max.apply(null, w.tod) || 1;
   const bars = w.tod.map((v, i) => '<div class="wr-bar"><span>' + TODN[i] + '</span><i><em style="width:' + Math.round((v / maxT) * 100) + '%"></em></i><small>' + wrapHrs(v) + "</small></div>").join("") + '<div class="mp-msg dim wr-day">Your big day: ' + DAYS[di] + "</div>";
@@ -6058,12 +6058,12 @@ function dlAllStop() {
 }
 function dlAllHtml(sv) {
   const waiting = (sv.waiting || 0) + (sv.busy ? 1 : 0);
-  if (dlAll && !dlAll.listed) return '<div class="wr-dl"><div><b>Getting the song lists ' + dlAll.i + " of " + dlAll.n + "</b><span>" + esc(dlAll.cur) + '</span></div><span class="mp-btn" data-a="dlstop">Stop</span></div>';
-  if (dlAll && !MPN && webBusy) return '<div class="wr-dl"><div><b>Saving ' + dlAll.i + " of " + dlAll.n + "</b><span>" + esc(webBusy.album) + " · " + webBusy.done + "/" + webBusy.total + ' songs</span></div><span class="mp-btn" data-a="dlstop">Stop</span></div>';
-  if (MPN && waiting > 1) return '<div class="wr-dl"><div><b>Saving ' + esc(sv.busy ? sv.busy.album : "") + "</b><span>" + (sv.busy ? sv.busy.done + "/" + sv.busy.total + " songs · " : "") + (waiting - 1) + ' albums waiting</span></div><span class="mp-btn" data-a="dlstop">Stop</span></div>';
+  if (dlAll && MPN && !dlAll.listed) return '<div class="wr-dl"><div><b>Getting the song lists ' + dlAll.i + " of " + dlAll.n + "</b><span>" + esc(dlAll.cur) + '</span></div><span class="mp-btn" data-a="poddlstop">Stop</span></div>';
+  if (dlAll && !MPN) return '<div class="wr-dl"><div><b>Saving ' + dlAll.i + " of " + dlAll.n + "</b><span>" + esc(webBusy ? webBusy.album + " · " + webBusy.done + "/" + webBusy.total + " songs" : dlAll.cur) + '</span></div><span class="mp-btn" data-a="poddlstop">Stop</span></div>';
+  if (MPN && waiting > 1) return '<div class="wr-dl"><div><b>Saving ' + esc(sv.busy ? sv.busy.album : "") + "</b><span>" + (sv.busy ? sv.busy.done + "/" + sv.busy.total + " songs · " : "") + (waiting - 1) + ' albums waiting</span></div><span class="mp-btn" data-a="poddlstop">Stop</span></div>';
   if (dlAll && MPN && waiting <= 1) dlAll = null;
   const left = podAlb ? podSorted().filter((a) => !podSavedFor(a.path)).length : 0;
-  return (sv.note === "full" ? '<div class="mp-msg">⚠ Saving stopped: phone storage is nearly full.</div>' : "") + (left ? '<div class="mp-btns"><span class="mp-btn pri" data-a="dlall">⬇ Download all (' + left + ")</span></div>" : "");
+  return (sv.note === "full" ? '<div class="mp-msg">⚠ Saving stopped: phone storage is nearly full.</div>' : "") + (left ? '<div class="mp-btns"><span class="mp-btn pri" data-a="poddlall">⬇ Download all (' + left + ")</span></div>" : "");
 }
 
 function webPlayer() {                                      // iPhone, Mac, browser: <audio>, with lock screen + media keys
@@ -6427,10 +6427,10 @@ async function podAct(a, arg) {
   if (a === "podopen") return open_("ipod");
   if (a === "podtab") { podNav = [{ t: arg }]; if (arg === "get") { mzSync.last = Date.now(); mzSync(); } podSheet = null; if (arg === "playlists") podLoadPl(); if (arg === "wrap") playsSync(); podRender(); const b = $("podscr"); if (b) b.scrollTop = 0; if (arg === "search") setTimeout(() => $("mpq") && $("mpq").focus(), 50); return; }
   if (a === "podartist") return podGo({ t: "artist", artist: arg });
-  if (a === "wrapp") { wrapP = arg; store.set("wrapp", arg); podRender(); return; }
-  if (a === "wrapsong") return wrapPlaySong(arg);
-  if (a === "dlall") return dlAllStart();
-  if (a === "dlstop") return dlAllStop();
+  if (a === "podwrapp") { wrapP = arg; store.set("wrapp", arg); podRender(); return; }
+  if (a === "podwrapsong") return wrapPlaySong(arg);
+  if (a === "poddlall") return dlAllStart();
+  if (a === "poddlstop") return dlAllStop();
   if (a === "podalbum") {
     const scr = { t: "album", path: arg, al: null }; podGo(scr);
     try { scr.al = await podAlbum(arg); } catch (e) { scr.err = "Can't reach the home server, and this album isn't saved here."; }
@@ -6510,6 +6510,16 @@ const tvThumb = (id) => "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
 const tvDur = (s) => { s = Number(s) || 0; if (!s) return ""; const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
 function tvRender() { const top = stack[stack.length - 1]; if (top && top.kind === "tube") { render.noKeep = true; render(); } }
 function tvGo(s) { tvNav.push(s); tvRender(); const b = $("tvscr"); if (b) b.scrollTop = 0; }
+function tvAudio() {                                        // just the sound, through the music player: keeps going with the screen off
+  const s = tvNav[tvNav.length - 1], el = $("tvvid"); if (!s || s.t !== "watch" || !el) return;
+  const v = s.v, url = podServer(s.kind === "ch" ? v.path : v.video), at = Math.floor((el.currentTime || 0) * 1000);
+  if (!url && !MPN) return toast("⚠ This one needs the server to play as sound.");
+  el.pause();
+  MP.set([{ title: v.title || "Video", artist: v.channel || "Videos", album: "Videos", path: "tube/" + s.kind + "/" + v.id, url: MPN || !el.src.startsWith("blob:") ? url : el.src, file: "", cover: s.kind === "tr" && v.thumb ? podServer(v.thumb) : tvThumb(v.id), coverFile: "" }], 0);
+  if (at > 3000) setTimeout(() => MP.cmd("seek:" + at), MPN ? 50 : 900);
+  toast("🎧 Playing the sound only. The screen can go off. Controls are in Music and the notification.");
+}
+function tvBar() { const s = tvNav[tvNav.length - 1], v = (s && s.v) || {}; return '<div class="tv-exit"><span data-a="tvmode" data-arg="normal">‹ Exit theatre</span><b>' + esc(v.title || "") + "</b></div>"; }
 function tvSetMode(m) {                                    // Normal / Theatre / Full screen, without reloading the video
   const el = $("tvvid"), root = document.querySelector(".mp.tv");
   if (m === "full") {
@@ -6520,17 +6530,11 @@ function tvSetMode(m) {                                    // Normal / Theatre /
   tvMode = m; store.set("tvmode", m);
   if (root) {
     root.classList.toggle("theatre", m === "theatre");
-    if (!root.querySelector(".tv-exit")) root.insertAdjacentHTML("afterbegin", '<span class="tv-exit" data-a="tvmode" data-arg="normal">✕ Theatre</span>');
+    if (!root.querySelector(".tv-exit")) root.insertAdjacentHTML("afterbegin", tvBar());
     root.querySelectorAll(".tv-modes span").forEach((x) => x.classList.toggle("on", x.dataset.arg === m));
   }
-  if (el) el.controls = m !== "theatre";
+  if (el) el.controls = true;
 }
-document.addEventListener("click", (e) => {                // theatre: a tap shows the controls and the way out for a few seconds
-  const root = e.target.closest && e.target.closest(".mp.tv.theatre"); if (!root || e.target.closest(".tv-exit")) return;
-  const el = $("tvvid"); if (el) el.controls = true;
-  root.classList.add("peek"); clearTimeout(tvSetMode.t);
-  tvSetMode.t = setTimeout(() => { root.classList.remove("peek"); if (tvMode === "theatre" && el && !el.paused) el.controls = false; }, 3000);
-}, true);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tvMode === "theatre" && document.querySelector(".mp.tv.theatre")) { e.stopPropagation(); tvSetMode("normal"); } }, true);
 function tvBack() { if (tvMode === "theatre" && tvNav[tvNav.length - 1].t === "watch") { tvSetMode("normal"); return true; } if (tvSheet) { tvSheet = null; tvRender(); return true; } if (tvNav.length > 1) { tvNav.pop(); tvRender(); return true; } return false; }
 const tvm = (p, b, ms) => nsrv("/musicrecs/tube/m/" + p, b || {}, ms || 30000);
@@ -6601,7 +6605,7 @@ function tvScreen() {
       : '<div class="tv-vid wait"><img src="' + esc(tvThumb(v.id)) + '" alt=""><div>' + (v.state && v.state !== "ready" ? "Getting it ready… " + (v.pct || 0) + "%" : '<span class="mp-btn pri" data-a="tvget">Get it ready</span>') + "</div></div>";
     const tr = s.kind === "tr" ? '<div class="mp-btns"><span class="mp-btn" data-a="tvcopy">Copy text</span><span class="mp-btn" data-a="tvrecat">' + esc(v.category || "Category") + '</span><span class="mp-btn" data-a="tvdel">Delete</span></div><div class="tv-text" id="tvtext">' + esc(s.text || "Loading the words…").replace(/\n/g, "<br>") + "</div>" : "";
     const md = tvMode === "theatre" ? "theatre" : "normal";
-    const modes = ready ? '<div class="tv-modes">' + [["normal", "Normal"], ["theatre", "Theatre"], ["full", "Full screen"]].map((x) => '<span class="' + (md === x[0] ? "on" : "") + '" data-a="tvmode" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" : "";
+    const modes = ready ? '<div class="tv-modes">' + [["normal", "Normal"], ["theatre", "Theatre"], ["full", "Full screen"], ["audio", "🎧 Audio only"]].map((x) => '<span class="' + (md === x[0] ? "on" : "") + '" data-a="tvmode" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" : "";
     return player + modes + '<div class="tv-info"><b>' + esc(v.title || "") + "</b><span>" + esc(v.channel || "") + (v.dur ? " · " + tvDur(v.dur) : "") + '</span></div><div class="mp-btns">' + dl + '<span class="mp-btn" data-a="tvyt">YouTube ↗</span></div>' + tr;
   }
   return "";
@@ -6719,11 +6723,10 @@ function winTube() {
   const tab = tvNav[0].t, tabs = [["latest", "Latest"], ["channels", "Channels"], ["transcribe", "Transcribe"], ["downloads", "Downloads"]];
   const top = '<div class="mp-top"><span class="mp-x" data-a="tvclose">✕</span><div class="mp-tabs">' + tabs.map((x) => '<span class="' + (tab === x[0] ? "on" : "") + '" data-a="tvtab" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div></div>";
   const w0 = tvNav[tvNav.length - 1], th = tvMode === "theatre" && w0 && w0.t === "watch";
-  return '<div class="mp tv' + (th ? " theatre" : "") + '">' + (th ? '<span class="tv-exit" data-a="tvmode" data-arg="normal">✕ Theatre</span>' : "") + top + '<div class="mp-body" id="tvscr">' + (tvNav.length > 1 ? '<div class="mp-back" data-a="tvback">‹ Back</div>' : "") + tvScreen() + "</div>" + (tvSheet ? tvSheetHtml() : "") + "</div>";
+  return '<div class="mp tv' + (th ? " theatre" : "") + '">' + (th ? tvBar() : "") + top + '<div class="mp-body" id="tvscr">' + (tvNav.length > 1 ? '<div class="mp-back" data-a="tvback">‹ Back</div>' : "") + tvScreen() + "</div>" + (tvSheet ? tvSheetHtml() : "") + "</div>";
 }
 async function tvAfter() {                                  // the video player: downloaded copy first, else stream; carry on where you stopped
   const el = $("tvvid"), s = tvNav[tvNav.length - 1];
-  if (el && tvMode === "theatre" && !document.querySelector(".mp.tv.peek")) el.controls = false;
   if (!el || el.dataset.ready || s.t !== "watch") return;
   el.dataset.ready = "1";
   const v = s.v, key = s.kind + ":" + v.id;
@@ -6760,6 +6763,7 @@ document.addEventListener("input", (e) => {
 });
 async function tvAct(a, arg) {
   const s = tvNav[tvNav.length - 1];
+  if (a === "tvmode" && arg === "audio") return tvAudio();
   if (a === "tvmode") return tvSetMode(arg);
   if (a === "tvclose") { tvSheet = null; const el = $("tvvid"); if (el) el.pause(); return back(); }
   if (a === "tvback") { const el = $("tvvid"); if (el) el.pause(); if (!tvBack()) back(); return; }
@@ -7499,7 +7503,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("141f2185a1") ? "app 141f2185a1" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("51d2f7a730") ? "app 51d2f7a730" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
