@@ -1651,9 +1651,13 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
   "use strict";
   if (window.parent === window) return;                     // opened on its own: the builder works as before
   const send = (m) => window.parent.postMessage(Object.assign({ fmnl: 1 }, m), "*");
-  let tm = null, loaded = false, picks = null;
+  let tm = null, loaded = false, picks = null, iid = "";
   const _update = update;
-  update = function(){ _update.apply(this, arguments); if (!loaded) return; clearTimeout(tm); tm = setTimeout(() => send({ t: "state", s: S, html: lastHtml }), 500); };
+  const flush = () => { clearTimeout(tm); tm = null; if (loaded) send({ t: "state", id: iid, s: S, html: lastHtml }); };
+  update = function(){ _update.apply(this, arguments); if (!loaded) return; clearTimeout(tm); tm = setTimeout(flush, 250); };
+  /* leaving the page or the app going to the background: save now, don't wait for the timer */
+  window.addEventListener("pagehide", () => { if (tm) flush(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && tm) flush(); });
   const _render = renderSections;
   renderSections = function(){
     _render.apply(this, arguments);
@@ -1701,7 +1705,7 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
       const f = files[n++]; stat(i, "uploading " + n + " of " + files.length + "…");
       try {
         const one = await shrink(f), id = ++seq;
-        const r = await new Promise((ok) => { waiting[id] = ok; send({ t: "upload", id: id, name: one.name, type: one.type, data: one.data }); });
+        const r = await new Promise((ok) => { waiting[id] = ok; send({ t: "upload", id: id, iss: iid, sec: i, name: one.name, type: one.type, data: one.data }); });
         if (r.url) addUrl(i, r.url); else { stat(i, "⚠ " + (r.error || "didn't upload")); return; }
       } catch (e) { stat(i, "⚠ " + e.message); return; }
       next();
@@ -1732,6 +1736,7 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
     const m = e.data || {};
     if (m.t === "load") {
       if (m.lib) Object.assign(IMG_LIB, m.lib);
+      iid = m.id || "";
       S = Object.assign(BLANK(), m.s ? {} : (PRESETS.mf || {}), m.s || {});   // a new issue starts in the MF look
       if (!Array.isArray(S.sections) || !S.sections.length) S.sections = [newSection()];
       S.sections = S.sections.map((x) => Object.assign(newSection(), x));
