@@ -54,7 +54,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 12px 24px;scrollbar-width:none}.mp-body::-webkit-scrollbar{display:none}
 .mp-back{color:var(--mdim);font-size:15px;padding:6px 0 10px;cursor:pointer}
 .mp-msg{color:var(--mdim);padding:18px 4px;font-size:14px;text-align:center}.mp-msg.dim,.mp .dim{color:var(--mdim)}
-.mp-room{padding:0 4px 10px;font-size:13px}.mp-h{font-size:13px;color:var(--mdim);text-transform:uppercase;letter-spacing:.08em;margin:14px 2px 8px}
+.mp-room{padding:0 4px 10px;font-size:13px}.mtabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.mtabs::-webkit-scrollbar{display:none}.mtabs span{flex:none;padding:6px 11px;cursor:pointer;border:1px solid var(--line);background:var(--win);color:var(--tx)}.mtabs span.on{background:var(--sel);color:var(--seltx);font-weight:700}.mtabs.mwrap{flex-wrap:wrap}.mtabs.mwrap span{flex:1 1 auto;text-align:center}.li.ml .lab>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li.ml .lab{min-width:0}.li.ml.unread .lab>div:first-of-type{font-weight:700}.mmsg{margin-bottom:var(--s2)}.li.gev{position:relative;padding-left:12px}.li.gev .gbar{position:absolute;left:0;top:4px;bottom:4px;width:5px;border-radius:2px}.li.gev .lab{min-width:0}.mtext{white-space:pre-wrap;margin-top:var(--s1);-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}.mp-h{font-size:13px;color:var(--mdim);text-transform:uppercase;letter-spacing:.08em;margin:14px 2px 8px}
 .wr-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 4px}.wr-chips::-webkit-scrollbar{display:none}.wr-chips span{flex:none;font-size:13px;padding:6px 12px;border-radius:14px;background:var(--mcard);color:var(--mdim);cursor:pointer}.wr-chips span.on{background:var(--mpri);color:var(--mprit);font-weight:600}
 .wr-head{font-size:19px;font-weight:700;line-height:1.3;margin:14px 2px 12px;color:var(--mtx)}
 .wr-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wr-stat{background:var(--mcard);border-radius:10px;padding:10px 12px}.wr-stat b{display:block;font-size:22px;color:var(--mtx)}.wr-stat span{font-size:12px;color:var(--mdim)}
@@ -453,7 +453,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
-const OFFICE_ONLY = ["deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlSave", "nlDel", "nlFiles", "nlUpload"];   // these live only in the office script
+const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlSave", "nlDel", "nlFiles", "nlUpload"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (STANDALONE) {
@@ -1553,7 +1553,7 @@ function threadRow(x) {
   return '<div class="li" data-a="thread" data-arg="' + esc(x.id) + '"><span class="ico">' + (waiting ? "💌" : x.fromMe ? "↩️" : "✉️") + '</span><span class="lab"><b>' + esc(x.name || x.client) + "</b> · " + esc(x.subject) +
     '<div class="dim">' + esc(x.snippet) + "</div></span>" + (waiting ? '<span class="chip bad">' + (d ? d + "d" : "new") + "</span>" : '<span class="st dimst">' + esc(niceDay(isoOf(new Date(x.last)))) + "</span>") + "</div>";
 }
-function winInbox() {
+function winClientInbox() {
   const d = inboxData();
   let h = '<div class="row" style="margin-top:0"><button class="btn raised" data-a="inboxrefresh">↻ Check for new emails</button></div>';
   if (!d) return h + '<div class="card sunk" style="margin-top:var(--s2)">Your client emails show up here after the first check (tap ↻), or within 10 minutes.</div>';
@@ -1561,6 +1561,102 @@ function winInbox() {
   if (wait.length) h += '<div class="h bad">Needs a reply (' + wait.length + ")</div>" + '<div class="lv sunk">' + wait.map(threadRow).join("") + "</div>";
   h += '<div class="h">Recent</div>' + (rest.length ? '<div class="lv sunk">' + rest.map(threadRow).join("") + "</div>" : '<div class="dim">Nothing else.</div>');
   return h + '<div class="dim" style="margin-top:var(--s2)">Only emails with people who sent you a booking request. Checked ' + esc(ago(new Date(d.at).toISOString())) + ".</div>";
+}
+// ── 📧 the whole mailbox (fatmumtattoos@gmail.com): Clients stays the booking view, the rest is plain Gmail ──
+let mailTab = store.get("mailbox", "clients"), mailQ = "", mailLists = store.get("maillists", {}), mailThreads = store.get("mailthreads", {}), mailBusy = {};
+const MAIL_TABS = [["clients", "Clients"], ["inbox", "Inbox"], ["unread", "Unread"], ["starred", "Starred"], ["sent", "Sent"], ["search", "⌕"]];
+const mailKey = (box, q) => box === "search" ? "search:" + q : box;
+function mailKeep() {
+  const ids = Object.keys(mailThreads).sort((a, b) => (mailThreads[b].seen || 0) - (mailThreads[a].seen || 0));
+  ids.slice(40).forEach((id) => delete mailThreads[id]);   // the last 40 opened stay readable offline
+  store.set("maillists", mailLists); store.set("mailthreads", mailThreads);
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && e.target.id === "mailq") { e.preventDefault(); mailQ = e.target.value.trim(); if (mailQ) mailLoad("search", mailQ); render(); } });
+async function mailLoad(box, q, more) {
+  const k = mailKey(box, q); if (mailBusy[k]) return; mailBusy[k] = true;
+  try {
+    const cur = mailLists[k], r = await call("mailList", KEY, box, q || "", more && cur ? cur.threads.length : 0);
+    mailLists[k] = more && cur ? Object.assign(r, { threads: cur.threads.concat(r.threads.filter((t) => !cur.threads.some((x) => x.id === t.id))) }) : r;
+    mailKeep();
+  } catch (e) { setStatus(e instanceof NetErr ? "📵 offline: showing the saved copy" : "⚠ " + e.message); }
+  mailBusy[k] = false; render();
+}
+const mailClients = () => new Set(rows().map((r) => String(r.email || "").toLowerCase()).filter(Boolean));
+function mailRow(t) {
+  const day = isoOf(new Date(t.date)), when = day === todayISO() ? new Date(t.date).toTimeString().slice(0, 5) : niceDay(day);
+  return '<div class="li ml' + (t.unread ? " unread" : "") + '" data-a="mthread" data-arg="' + esc(t.id) + '"><span class="ico">' + (t.starred ? "★" : t.unread ? "●" : "✉️") + '</span><span class="lab"><b>' + esc(t.from) + (t.count > 1 ? ' <span class="dim">' + t.count + "</span>" : "") + (t.client ? ' <span class="chip ok">client</span>' : "") + "</b><div>" + esc(t.subject) + '</div><div class="dim">' + esc(t.snippet) + '</div></span><span class="st dimst">' + esc(when) + "</span></div>";
+}
+function mailTabs() {
+  return '<div class="mtabs mwrap">' + MAIL_TABS.map((x) => '<span class="' + (mailTab === x[0] ? "on" : "") + '" data-a="mailbox" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" +
+    '<div class="row" style="margin-top:var(--s2)"><button class="btn raised" data-a="mailnew">✏️ New email</button><button class="btn raised" data-a="mailrefresh">↻</button></div>';
+}
+function winInbox() {
+  if (mailTab === "clients") return mailTabs() + winClientInbox();
+  const k = mailKey(mailTab, mailQ), l = mailLists[k];
+  if ((!l || Date.now() - l.at > 60000) && (mailTab !== "search" || mailQ)) mailLoad(mailTab, mailQ);
+  let h = mailTabs();
+  if (mailTab === "search") h += '<input class="inp" id="mailq" placeholder="Search all mail, like from:name or a word" value="' + esc(mailQ) + '" autocapitalize="off" style="margin-top:var(--s2)" enterkeyhint="search">';
+  if (!l) return h + '<div class="card sunk" style="margin-top:var(--s2)">' + (mailTab === "search" && !mailQ ? "Type and press search." : "Loading…") + "</div>";
+  const done = new Set(outbox.filter((it) => it.fn === "mailAct" && ["archive", "bin"].includes(it.args[2])).flatMap((it) => it.args[1]));
+  const ts = l.threads.filter((t) => !done.has(t.id) && (mailTab !== "inbox" || t.inbox !== false));
+  h += ts.length ? '<div class="lv sunk" style="margin-top:var(--s2)">' + ts.map(mailRow).join("") + "</div>" : '<div class="dim" style="margin-top:var(--s2)">Nothing here.</div>';
+  if (l.more) h += '<div class="row"><button class="btn raised" data-a="mailmore">' + (mailBusy[k] ? "Loading…" : "Show more") + "</button></div>";
+  return h + '<div class="dim" style="margin-top:var(--s2)">Checked ' + esc(ago(new Date(l.at).toISOString())) + ".</div>";
+}
+function mailThreadMeta(id) { for (const k in mailLists) { const t = (mailLists[k].threads || []).find((x) => x.id === id); if (t) return t; } return null; }
+async function mailOpen(id) {
+  if (mailBusy["t:" + id]) return; mailBusy["t:" + id] = true;
+  try { const t = await call("mailThread", KEY, id); t.seen = Date.now(); mailThreads[id] = t; const m = mailThreadMeta(id); if (m) m.unread = false; mailKeep(); }
+  catch (e) { setStatus(e instanceof NetErr ? "📵 offline: showing the saved copy" : "⚠ " + e.message); }
+  mailBusy["t:" + id] = false; render();
+}
+const mailSize = (b) => b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB";
+function winMThread(id) {
+  const t = mailThreads[id];
+  if (!t || !t.fresh) { if (t) t.fresh = true; mailOpen(id); }
+  if (!t) return '<div class="card sunk">Loading the email…</div>';
+  const waiting = outbox.some((it) => it.fn === "mailSend" && it.args[1].thread === id);
+  return '<div class="h" style="margin-top:0">' + esc(t.subject) + "</div>" + t.messages.map((m) =>
+    '<div class="card ' + (m.fromMe ? "raised" : "sunk") + ' mmsg"><div class="dim">' + esc(m.fromMe ? "You" : m.from + " <" + m.email + ">") + " · " + esc(niceDay(isoOf(new Date(m.date)))) + " " + new Date(m.date).toTimeString().slice(0, 5) +
+    (m.to ? "<br>to " + esc(m.to.replace(/<[^>]+>/g, "").slice(0, 160)) : "") + '</div><div class="mtext">' + esc(m.text || "(no words, maybe just pictures)") + "</div>" +
+    (m.att && m.att.length ? '<div class="dim" style="margin-top:var(--s1)">📎 ' + m.att.map((a) => esc(a.name) + " (" + mailSize(a.size) + ")").join(", ") + "<br>Open attachments in Gmail.</div>" : "") + "</div>").join("") +
+    (waiting ? '<div class="card sunk">📤 Your email is waiting to send.</div>' : "") +
+    '<div class="row"><button class="btn raised main" style="flex:2" data-a="mailreply" data-arg="' + esc(id) + '">↩️ Reply</button><button class="btn raised" style="flex:1" data-a="mailreplyall" data-arg="' + esc(id) + '">Reply all</button><button class="btn raised" style="flex:1" data-a="mailfwd" data-arg="' + esc(id) + '">Forward</button></div>' +
+    '<div class="row"><button class="btn raised" data-a="mailact" data-arg="' + (t.inbox === false ? "inbox" : "archive") + '">' + (t.inbox === false ? "📥 To inbox" : "🗄 Archive") + '</button><button class="btn raised" data-a="mailact" data-arg="' + (t.starred ? "unstar" : "star") + '">' + (t.starred ? "★ Unstar" : "☆ Star") + '</button><button class="btn raised" data-a="mailact" data-arg="unread">● Unread</button><button class="btn raised" data-a="mailact" data-arg="bin">🗑 Bin</button></div>' +
+    '<a class="link" href="https://mail.google.com/mail/?authuser=fatmumtattoos%40gmail.com#all/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Open in Gmail</a>';
+}
+function mailCompose(o) {                                   // o: {thread, mode: reply|all|forward} or a new email
+  o = o || {};
+  const t = o.thread ? mailThreads[o.thread] : null, last = t ? t.messages.slice().reverse().find((m) => !m.fromMe) || t.messages[t.messages.length - 1] : null;
+  const isNew = !o.thread, fwd = o.mode === "forward";
+  const head = isNew || fwd ? '<input class="inp" id="mto" placeholder="To (email address)" autocapitalize="off" inputmode="email" value="' + esc(o.to || "") + '">' + (isNew ? '<input class="inp" id="mcc" placeholder="Cc (optional)" autocapitalize="off" inputmode="email" style="margin-top:var(--s1)"><input class="inp" id="msub" placeholder="Subject" style="margin-top:var(--s1)" value="' + esc(o.subject || "") + '">' : "")
+    : '<div class="dim">' + (o.mode === "all" ? "Reply to everyone on this email" : "To " + esc(last ? (last.fromMe ? last.to : last.from + " <" + last.email + ">") : "them")) + ", in the same thread.</div>";
+  dialog(head + '<textarea class="inp" id="mbody" style="height:220px;margin-top:var(--s2)" placeholder="' + (fwd ? "Add a note (optional)" : "Write your email") + '">' + esc(o.body || "") + "</textarea>",
+    [["Send", () => {
+      const body = $("mbody").value.trim(), to = $("mto") ? $("mto").value.trim() : "", cc = $("mcc") ? $("mcc").value.trim() : "", subject = $("msub") ? $("msub").value.trim() : "";
+      if (!body && !fwd) return toast("Write something first.");
+      if ((isNew || fwd) && !/@/.test(to)) return toast("Who's it to? Add an email address.");
+      const p = { thread: o.thread || "", mode: o.mode || "", to: to, cc: cc, subject: subject, body: nodash(body) };
+      const who = isNew || fwd ? (to + (cc ? "," + cc : "")).split(/[,;\s]+/).filter((x) => /@/.test(x)) : last ? (last.fromMe ? String(last.to || "").match(/[^\s<>,;"]+@[^\s<>,;"]+/g) || [] : [last.email]) : [];
+      const cl = mailClients(), strangers = who.filter((x) => !cl.has(x.toLowerCase()));
+      const go = () => { enqueue({ fn: "mailSend", args: [KEY, p, DRY], label: (fwd ? "Forward to " : isNew ? "Email to " : "Reply to ") + (who[0] || "them") }); toast("📤 Sending…"); render(); };
+      if (strangers.length && (isNew || fwd || o.mode === "all")) return dialog("Send this to " + esc(strangers.join(", ")) + "?", [["Send", go, 1], ["Go back", () => mailCompose(Object.assign({}, o, { to: to, subject: subject, body: body }))]], "📨", { title: "Are you sure?" });
+      go();
+    }, 1], ["Cancel"]], "✉️", { title: fwd ? "Forward" : isNew ? "New email" : o.mode === "all" ? "Reply all" : "Reply" });
+  setTimeout(() => { const f = $(isNew || fwd ? "mto" : "mbody"); if (f) f.focus(); }, 50);
+}
+function mailDoAct(id, op) {
+  const t = mailThreads[id], meta = mailThreadMeta(id);
+  const run = () => {
+    enqueue({ fn: "mailAct", args: [KEY, [id], op, DRY], label: op });
+    [t, meta].forEach((x) => { if (!x) return; if (op === "archive") x.inbox = false; if (op === "inbox") x.inbox = true; if (op === "star") x.starred = true; if (op === "unstar") x.starred = false; if (op === "unread") x.unread = true; });
+    if (op === "bin") Object.keys(mailLists).forEach((k) => { if (k !== "bin") mailLists[k].threads = mailLists[k].threads.filter((x) => x.id !== id); });
+    if (op === "archive") (mailLists.inbox ? [mailLists.inbox, mailLists.unread] : []).forEach((l) => { if (l) l.threads = l.threads.filter((x) => x.id !== id); });
+    mailKeep();
+    if (op === "archive" || op === "bin" || op === "unread") back(); else render();
+  };
+  if (op === "bin") return dialog("Put this email in the bin? It stays there 30 days in Gmail.", [["Bin it", run, 1], ["Cancel"]], "🗑", { title: "Are you sure?" });
+  run();
 }
 async function refreshInbox() {
   setStatus("checking emails…");
@@ -7000,6 +7096,7 @@ function winTitle(w) {
   if (w.kind === "photo") return "Photo";
   if (w.kind === "outbox") return "Outbox";
   if (w.kind === "thread") { const t = threadMeta(w.arg); return t ? (t.name || t.client) : "Email"; }
+  if (w.kind === "mthread") { const t = mailThreads[w.arg] || mailThreadMeta(w.arg); return t ? t.subject || t.from || "Email" : "Email"; }
   if (w.kind === "note") { const n = NOTES[w.arg]; return n ? (n.folder || "Notes") : "Note"; }
   if (w.kind === "ref") return "Refs";
   if (w.kind === "frefv") return "Flash refs";
@@ -7094,7 +7191,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, thread: winThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
+    snail: winSnail, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -7372,9 +7469,79 @@ function rgAct(a, arg) {
 }
 
 // ── Calendar: any month, forward and back ──
+// ── 🗓 Google Calendar: every calendar the office account sees, by month (cached for offline) ──
+let gcal = store.get("gcal", {}), gcalBusy = {}, calAgenda = store.get("calagenda", false);
+function gcalRange(ym) { const [y, m] = ym.split("-").map(Number), first = new Date(y, m - 1, 1), s = addDays(isoOf(first), -((first.getDay() + 6) % 7)); return [s, addDays(s, 41)]; }
+async function gcalLoad(ym) {
+  if (gcalBusy[ym]) return; gcalBusy[ym] = true;
+  try {
+    const [f, t] = gcalRange(ym), r = await call("calEvents", KEY, f, t);
+    gcal[ym] = r;
+    const keep = Object.keys(gcal).sort().reverse().slice(0, 6); Object.keys(gcal).forEach((k) => { if (!keep.includes(k)) delete gcal[k]; });
+    store.set("gcal", gcal);
+  } catch (e) { if (!(e instanceof NetErr)) setStatus("⚠ calendar: " + e.message); }
+  gcalBusy[ym] = false; render();
+}
+function gcalFor(ym) { const g = gcal[ym]; if (!g || Date.now() - g.at > 3e5) gcalLoad(ym); return g; }
+function gcalCal(g, id) { return ((g && g.cals) || []).find((c) => c.id === id) || { name: "", color: "#888" }; }
+function gcalByDay(g) {                                     // all-day events that run over several days show on each
+  const by = {};
+  ((g && g.events) || []).forEach((e, i) => { e.ix = i; let d = e.day; for (let n = 0; n < 60 && d <= (e.endDay || e.day); n++, d = addDays(d, 1)) (by[d] = by[d] || []).push(e); });
+  return by;
+}
+function gcalHidden(e, bs) {                                // a client's booking is already a dot of its own
+  return e.cal === "fatmumtattoos@gmail.com" && bs.some((r) => r.first && e.title.toLowerCase().includes(String(r.first).toLowerCase()));
+}
+function gcalRow(e, g, ym) {
+  const c = gcalCal(g, e.cal);
+  return '<div class="li gev" data-a="gev" data-arg="' + esc(ym + "|" + e.ix) + '"><span class="gbar" style="background:' + esc(c.color) + '"></span><div class="when">' + esc(e.allDay ? "all day" : e.time.split("-")[0]) + '</div><div class="lab"><b>' + esc(e.title) + (e.pending ? " ⏳" : "") + '</b><div class="dim">' + esc(c.name) + (e.where ? " · " + esc(e.where) : "") + "</div></div></div>";
+}
+function gcalAgenda() {
+  const t = todayISO(), end = addDays(t, 30), ym = t.slice(0, 7), nx = ymAdd(ym, 1), seen = {}, days = {};
+  [ym, nx].forEach((k) => { const g = gcalFor(k); if (!g) return; const by = gcalByDay(g); Object.keys(by).forEach((d) => { if (d < t || d > end) return; by[d].forEach((e) => { const key = e.cal + e.id + e.at + d; if (seen[key]) return; seen[key] = 1; (days[d] = days[d] || []).push([e, g, k]); }); }); });
+  const ds = Object.keys(days).sort();
+  if (!ds.length) return '<div class="dim">' + (gcal[ym] ? "Nothing in the next 30 days." : "Loading your calendars…") + "</div>";
+  return ds.map((d) => '<div class="h">' + esc(niceDay(d)) + (niceDay(d) !== shortDay(d) ? " · " + esc(shortDay(d)) : "") + '</div><div class="lv sunk">' + days[d].sort((a, b) => (b[0].allDay - a[0].allDay) || a[0].at - b[0].at).map((x) => gcalRow(x[0], x[1], x[2])).join("") + "</div>").join("");
+}
+function gcalOpen(arg) {
+  const [ym, ix] = arg.split("|"), g = gcal[ym], e = g && g.events[Number(ix)]; if (!e) return;
+  const c = gcalCal(g, e.cal);
+  dialog('<div style="border-left:6px solid ' + esc(c.color) + ';padding-left:var(--s2)"><b style="font-size:var(--t4)">' + esc(e.title) + '</b><div class="dim">' + esc(c.name) + "</div><div>" + esc(niceDay(e.day)) + (e.endDay && e.endDay !== e.day ? " to " + esc(niceDay(e.endDay)) : "") + " · " + esc(e.allDay ? "all day" : e.time.replace("-", " to ")) + "</div>" +
+    (e.where ? "<div>📍 " + esc(e.where) + "</div>" : "") + (e.desc ? '<div style="white-space:pre-wrap;margin-top:var(--s2)">' + esc(e.desc) + "</div>" : "") + (e.rec ? '<div class="dim" style="margin-top:var(--s2)">Repeats. Changes here only touch this day.</div>' : "") + "</div>",
+    [["Edit", () => gcalEdit(e), 1], ["Delete", () => dialog("Delete " + esc(e.title) + " on " + esc(niceDay(e.day)) + "?", [["Delete", () => {
+      enqueue({ fn: "calDel", args: [KEY, e.cal, e.id, e.at, DRY], label: "Delete " + e.title });
+      g.events = g.events.filter((x) => x !== e); store.set("gcal", gcal); setTimeout(() => gcalLoad(ym), 6000); render();
+    }, 1], ["Cancel"]], "🗑", { title: "Are you sure?" })], ["Close"]], "🗓", { title: "Event" });
+}
+function gcalEdit(e) {                                      // e: an event to change, or {day} for a new one
+  const ym = (calM || todayISO().slice(0, 7)), g = gcal[ym] || gcal[Object.keys(gcal).sort().pop()] || {};
+  const cals = (g.cals || []).filter((c) => c.own || !c.hidden), cur = e.cal || "fatmumtattoos@gmail.com";
+  const [s0, e0] = e.time ? e.time.split("-") : ["10:00", "11:00"];
+  dialog('<input class="inp" id="gt" placeholder="What is it?" value="' + esc(e.title || "") + '">' +
+    '<select class="inp" id="gc" style="margin-top:var(--s1)">' + (cals.length ? cals : [{ id: cur, name: "Fat Mum" }]).map((c) => '<option value="' + esc(c.id) + '"' + (c.id === cur ? " selected" : "") + ">" + esc(c.name) + "</option>").join("") + "</select>" +
+    '<label class="li" style="margin-top:var(--s1)"><input type="checkbox" id="ga"' + (e.allDay ? " checked" : "") + '> All day</label>' +
+    '<div class="row" style="margin-top:var(--s1)"><input class="inp" type="date" id="gd" value="' + esc(e.day || calSel || todayISO()) + '"><input class="inp" type="date" id="ge" value="' + esc(e.endDay || e.day || calSel || todayISO()) + '" title="Ends"></div>' +
+    '<div class="row" id="gtimes" style="margin-top:var(--s1)"><input class="inp" type="time" id="gs" value="' + esc(s0) + '"><input class="inp" type="time" id="gf" value="' + esc(e0) + '"></div>' +
+    '<input class="inp" id="gw" placeholder="Where (optional)" style="margin-top:var(--s1)" value="' + esc(e.where || "") + '">' +
+    '<textarea class="inp" id="gn" placeholder="Notes (optional)" style="height:90px;margin-top:var(--s1)">' + esc(e.desc || "") + "</textarea>",
+    [["Save", () => {
+      const o = { title: $("gt").value.trim(), cal: $("gc").value, allDay: $("ga").checked, day: $("gd").value, endDay: $("ge").value || $("gd").value, start: $("gs").value, end: $("gf").value, where: $("gw").value.trim(), desc: $("gn").value.trim() };
+      if (!o.title) return toast("Give it a name first.");
+      if (!o.day) return toast("Pick a day.");
+      if (o.endDay < o.day) o.endDay = o.day;
+      if (e.id) Object.assign(o, { id: e.id, at: e.at, oldCal: e.cal });
+      enqueue({ fn: "calSave", args: [KEY, o, DRY], label: (e.id ? "Change " : "Add ") + o.title });
+      const mk = o.day.slice(0, 7), gg = gcal[mk];
+      if (gg) { if (e.id) gg.events = gg.events.filter((x) => x !== e); gg.events.push({ cal: o.cal, id: "", at: new Date(o.day + "T" + (o.allDay ? "00:00" : o.start)).getTime(), day: o.day, endDay: o.allDay ? o.endDay : o.day, allDay: o.allDay, time: o.allDay ? "" : o.start + "-" + o.end, title: o.title, where: o.where, desc: o.desc, pending: true }); store.set("gcal", gcal); }
+      calSel = o.day; setTimeout(() => gcalLoad(mk), 6000); render();
+    }, 1], ["Cancel"]], "🗓", { title: e.id ? "Change event" : "New event" });
+  const sync = () => { $("gtimes").style.display = $("ga").checked ? "none" : ""; $("ge").style.display = $("ga").checked ? "" : "none"; };
+  $("ga").onchange = sync; sync();
+}
 function winCal() {
   const t = todayISO();
   if (!calM) calM = t.slice(0, 7);
+  const G = gcalFor(calM), gBy = gcalByDay(G);
   const [y, m] = calM.split("-").map(Number);
   const first = new Date(y, m - 1, 1), start = addDays(isoOf(first), -((first.getDay() + 6) % 7));
   const av = {}; ((O() && O().avail && O().avail.days) || []).forEach((a) => { av[a.iso] = a; });
@@ -7385,7 +7552,9 @@ function winCal() {
   let h = '<div class="card" style="margin:0 0 var(--s2)">' + (st.any ? "⭐ <b>" + st.month + "</b> clear " + (st.month === 1 ? "day" : "days") + " this month · run <b>" + st.run + "</b> · best <b>" + st.best + '</b><br><span class="dim">' + st.ticked + " ticked off this month</span>" : '<span class="dim">⭐ Days you clear your whole list show here, starting today.</span>') + "</div>" +
     '<div class="row" style="margin:0 0 var(--s2);align-items:center"><button class="btn raised small" data-a="calmove" data-arg="-1" style="flex:none">◀</button><div class="px" style="flex:1;text-align:center;font-size:var(--t4)">' +
     ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m - 1] + " " + y +
-    '</div><button class="btn raised small" data-a="calmove" data-arg="1" style="flex:none">▶</button></div>';
+    '</div><button class="btn raised small" data-a="calmove" data-arg="1" style="flex:none">▶</button></div>' +
+    '<div class="row" style="margin:0 0 var(--s2)"><button class="btn raised' + (calAgenda ? "" : " on") + '" data-a="calview" data-arg="month">Month</button><button class="btn raised' + (calAgenda ? " on" : "") + '" data-a="calview" data-arg="agenda">Next 30 days</button><button class="btn raised" data-a="gevnew">＋ Event</button></div>';
+  if (calAgenda) return h + gcalAgenda();
   h += '<div class="cal">' + ["M", "T", "W", "T", "F", "S", "S"].map((d) => '<div class="dh">' + d + "</div>").join("");
   for (let i = 0; i < 42; i++) {
     const iso = addDays(start, i), a = av[iso], bs = byDay[iso] || [], ts = tasksBy[iso] || [];
@@ -7393,7 +7562,8 @@ function winCal() {
     const cls = ["d"]; if (iso.slice(0, 7) !== calM) cls.push("out"); if (iso === t) cls.push("today"); if (iso === calSel) cls.push("sel");
     if (a) cls.push(a.state === "booked" ? "full" : a.state === "both" ? "free" : "half");
     h += '<div class="' + cls.join(" ") + '" data-a="calday" data-arg="' + iso + '"><b>' + Number(iso.slice(8)) + "</b> " + (clearDay(iso) ? "⭐" : iso >= t ? '<span style="font-size:var(--t1)">' + JOBS[dayJob(iso)].e + "</span>" : "") + '<div class="dots">' +
-      bs.map((r) => '<i class="dot' + (r.paid ? " p" : "") + '"></i>').join("") + ts.slice(0, 3).map(() => '<i class="dot t"></i>').join("") + "</div></div>";
+      bs.map((r) => '<i class="dot' + (r.paid ? " p" : "") + '"></i>').join("") + ts.slice(0, 3).map(() => '<i class="dot t"></i>').join("") +
+      (gBy[iso] || []).filter((e) => !gcalHidden(e, bs)).slice(0, 4).map((e) => '<i class="dot" style="background:' + esc(gcalCal(G, e.cal).color) + '"></i>').join("") + "</div></div>";
   }
   h += "</div>";
   h += '<div class="legend" style="margin-top:var(--s2)"><span><i style="background:#1d3fbf;border-radius:50%"></i>client</span><span><i style="background:#2e8b57;border-radius:50%"></i>paid</span><span><i style="background:#d97a1f"></i>to-do</span><span><i style="background:#e7f6e7;border:1px solid #ccc"></i>free</span><span><i style="background:#fff4d6;border:1px solid #ccc"></i>half</span><span><i style="background:#f6e0e0;border:1px solid #ccc"></i>full</span></div>';
@@ -7406,6 +7576,9 @@ function winCal() {
   const pst = []; PLANS.filter((p) => !p.finished).forEach((p) => p.steps.forEach((s) => { if (!sDone(s) && !sTask(s) && sDate(p, s) === d) pst.push(pTpl(p.tpl).emoji + " " + s.text); }));   // plan steps that aren't to-dos yet
   if (pst.length) h += '<div class="lv sunk" style="margin-bottom:var(--s2)">' + pst.map((x) => '<div style="padding:var(--s1) var(--s2)">' + esc(x) + "</div>").join("") + "</div>";
   h += bs.length ? '<div class="lv sunk">' + bs.map((r) => clientRow(r, false)).join("") + "</div>" : '<div class="dim">No clients.</div>';
+  const gd = (gBy[d] || []).filter((e) => !gcalHidden(e, bs)).sort((a, b) => (b.allDay - a.allDay) || a.at - b.at);
+  h += gd.length ? '<div class="lv sunk" style="margin-top:var(--s2)">' + gd.map((e) => gcalRow(e, G, calM)).join("") + "</div>" : !G ? '<div class="dim" style="margin-top:var(--s2)">Loading your calendars…</div>' : "";
+  h += '<div class="row"><button class="btn raised" data-a="gevnew" data-arg="' + esc(d) + '">＋ Event on ' + esc(shortDay(d)) + "</button></div>";
   if (ts.length) h += '<div class="lv sunk" style="margin-top:var(--s2)">' + ts.map((x) => taskRow(x, todoView())).join("") + "</div>";
   return h;
 }
@@ -7624,7 +7797,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("6f44c4cae3") ? "app 6f44c4cae3" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("732136ab1d") ? "app 732136ab1d" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -8482,6 +8655,13 @@ document.addEventListener("click", async (e) => {
   else if (a === "slot") startSlot(r);
   else if (a === "thread") open_("thread", arg);
   else if (a === "inboxrefresh") refreshInbox();
+  else if (a === "mailbox") { mailTab = arg; store.set("mailbox", arg); render(); if (arg === "search") setTimeout(() => $("mailq") && $("mailq").focus(), 50); }
+  else if (a === "mailrefresh") { if (mailTab === "clients") refreshInbox(); else mailLoad(mailTab, mailQ); }
+  else if (a === "mailmore") mailLoad(mailTab, mailQ, true);
+  else if (a === "mthread") open_("mthread", arg);
+  else if (a === "mailnew") mailCompose({});
+  else if (a === "mailreply" || a === "mailreplyall" || a === "mailfwd") mailCompose({ thread: arg, mode: a === "mailreplyall" ? "all" : a === "mailfwd" ? "forward" : "reply" });
+  else if (a === "mailact") { const w = stack[stack.length - 1]; if (w && w.kind === "mthread") mailDoAct(w.arg, arg); }
   else if (a === "reply") startReply(arg);
   else if (a === "threaddone") markDone(arg, false);
   else if (a === "qredit") editQr(Number(arg));
@@ -8539,6 +8719,9 @@ document.addEventListener("click", async (e) => {
   }
   else if (a === "calmove") { calM = ymAdd(calM, Number(arg)); calSel = null; render(); }
   else if (a === "calday") { calSel = arg; render(); }
+  else if (a === "calview") { calAgenda = arg === "agenda"; store.set("calagenda", calAgenda); render(); }
+  else if (a === "gev") gcalOpen(arg);
+  else if (a === "gevnew") gcalEdit({ day: arg || calSel || todayISO() });
   else if (a === "statmove") { const nx = ymAdd(statM, Number(arg)); if (nx <= ym(todayISO())) { statM = nx; render(); } }
   else if (a === "addtoday") addTodo(true);
   else if (a === "tdel") { const x = findTask(arg); if (x) ask("Delete \"" + x.title + "\"?", () => todoChange(Object.assign({ kind: "delete" }, taskRef(x)))); }
