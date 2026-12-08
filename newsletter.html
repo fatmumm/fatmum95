@@ -224,6 +224,7 @@ instagram | https://instagram.com/_fatmum_"></textarea>
       <button class="tiny ghost" data-preset="night">night</button>
       <button class="tiny ghost" data-preset="gallery">gallery</button>
       <button class="tiny ghost" data-preset="riso">risograph</button>
+      <button class="tiny ghost" data-preset="mf">MF</button>
     </div>
     <p class="hint">Sets everything below in one go. Change anything after.</p>
 
@@ -234,6 +235,7 @@ instagram | https://instagram.com/_fatmum_"></textarea>
         <select id="f-font" data-k="font">
           <option value="sans">Sans — matches the site</option>
           <option value="serif">Serif — reads more like a letter</option>
+          <option value="mf">MF — Monaco, like the app</option>
         </select>
       </div>
       <div>
@@ -243,6 +245,7 @@ instagram | https://instagram.com/_fatmum_"></textarea>
           <option value="sans">Sans</option>
           <option value="serif">Serif</option>
           <option value="mono">Mono — typewriter</option>
+          <option value="mf">MF — CAPS, headings on a bar</option>
         </select>
       </div>
     </div>
@@ -637,8 +640,11 @@ function buildEmail(s){
   const MONO  = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace";
   const SERIF = "Georgia,'Times New Roman',Times,serif";
   const SANS  = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-  const BODY  = s.font === "serif" ? SERIF : SANS;
-  const HEAD  = s.headfont === "serif" ? SERIF
+  const MFMONO = "Monaco,Menlo,'DejaVu Sans Mono','Courier New',monospace";
+  const MFH   = s.headfont === "mf";
+  const BODY  = s.font === "serif" ? SERIF : s.font === "mf" ? MFMONO : SANS;
+  const HEAD  = MFH ? MFMONO
+              : s.headfont === "serif" ? SERIF
               : s.headfont === "sans"  ? SANS
               : s.headfont === "mono"  ? MONO
               : BODY;
@@ -646,8 +652,11 @@ function buildEmail(s){
   const PAD      = "0 " + padX + "px";
   const pStyle   = "margin:0 0 14px;font-family:" + BODY + ";font-size:" + fsz + "px;line-height:" + lead + ";color:" + ink + ";";
   const kicker   = "margin:0 0 8px;font-family:" + MONO + ";font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:" + muted + ";";
-  const h1Style  = "margin:0 0 6px;font-family:" + HEAD + ";font-size:" + tsz + "px;line-height:1.2;font-weight:700;color:" + ink + ";";
-  const h2Style  = "margin:0 0 10px;font-family:" + HEAD + ";font-size:" + h2sz + "px;line-height:1.25;font-weight:700;color:" + ink + ";";
+  /* MF headings: CAPS; section headings sit on a solid bar in the accent colour, like the app's chosen row */
+  const h1Style  = "margin:0 0 6px;font-family:" + HEAD + ";font-size:" + tsz + "px;line-height:1.2;font-weight:" + (MFH ? 400 : 700) + ";color:" + ink + ";" + (MFH ? "text-transform:uppercase;letter-spacing:.04em;" : "");
+  const h2Style  = MFH
+    ? "margin:0 0 12px;font-family:" + HEAD + ";font-size:" + Math.max(14, Math.round(h2sz * 0.8)) + "px;line-height:1.3;font-weight:400;text-transform:uppercase;letter-spacing:.06em;color:" + paper + ";background:" + accent + ";padding:6px 10px;"
+    : "margin:0 0 10px;font-family:" + HEAD + ";font-size:" + h2sz + "px;line-height:1.25;font-weight:700;color:" + ink + ";";
   const capStyle = "margin:10px 0 0;font-family:" + MONO + ";font-size:11px;line-height:1.5;color:" + muted + ";";
   const swipeSty = "margin:0 0 7px;font-family:" + MONO + ";font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:" + muted + ";";
   const imgBorder = (s.border ? "border:1px solid " + ink + ";" : "border:0;") +
@@ -1373,6 +1382,10 @@ const PRESETS = {
              font:"serif", headfont:"sans", fontsize:"16", leading:"1.85", titlesize:"27",
              width:"680", pad:"34", align:"center", rulestyle:"none", btnstyle:"text",
              radius:"0", gap:"28", border:false },
+  mf:      { paper:"#E8F5EA", ink:"#11612A", accent:"#1F8A3F", muted:"#4D865C", line:"#B9D4C0",
+             font:"mf", headfont:"mf", fontsize:"15", leading:"1.6", titlesize:"30",
+             width:"600", pad:"22", align:"left", rulestyle:"hairline", btnstyle:"solid",
+             radius:"0", gap:"10", border:true },
   riso:    { paper:"#FFF7E4", ink:"#1B1B3A", accent:"#FF4B3E", muted:"#6E6A86", line:"#1B1B3A",
              font:"sans", headfont:"mono", fontsize:"16", leading:"1.6", titlesize:"42",
              width:"600", pad:"22", align:"left", rulestyle:"dotted", btnstyle:"solid",
@@ -1719,7 +1732,7 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
     const m = e.data || {};
     if (m.t === "load") {
       if (m.lib) Object.assign(IMG_LIB, m.lib);
-      S = Object.assign(BLANK(), m.s || {});
+      S = Object.assign(BLANK(), m.s ? {} : (PRESETS.mf || {}), m.s || {});   // a new issue starts in the MF look
       if (!Array.isArray(S.sections) || !S.sections.length) S.sections = [newSection()];
       S.sections = S.sections.map((x) => Object.assign(newSection(), x));
       loaded = true; fillTopLevel(); renderSections(); update();
@@ -1733,6 +1746,8 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
         r.classList.add("nlth"); r.classList.toggle("nlmf", !!m.mf);
         for (const k in m.v) if (m.v[k]) r.style.setProperty("--" + k, m.v[k]);
         r.style.colorScheme = m.dark ? "dark" : "light";
+        /* the email's MF look takes the app's colours: background, text, the bar colour, dim text, lines */
+        if (m.mf && typeof PRESETS !== "undefined" && PRESETS.mf) Object.assign(PRESETS.mf, { paper: m.v.paper, ink: m.v.ink, accent: m.v.sel, muted: m.v.muted, line: m.v.line });
       }
     }
     if (m.t === "uploaded" && waiting[m.id]) { waiting[m.id](m); delete waiting[m.id]; }
