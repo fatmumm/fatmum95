@@ -86,6 +86,8 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;max-height:75%;overflow-y:auto;background:var(--mcard);border-radius:14px 14px 0 0;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px)}
 .mp-shh{font-weight:700;padding:8px 4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mp-sho{padding:13px 4px;border-top:1px solid var(--mline);cursor:pointer}.mp-sho small{color:var(--mdim);margin-left:6px}.mp-sho.bad{color:#ff6b6b}.mp-sho.dim{color:var(--mdim);text-align:center}
+.mp-get{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--mline)}.mp-get img.gc,.mp-get .mp-noart.gc{width:84px;height:84px;flex:none;border-radius:6px;object-fit:cover;font-size:28px}
+.mp-getx{flex:1;min-width:0}.mp-getx b{display:block}.mp-getx span{display:block;font-size:13px;color:var(--mdim)}.mp-getx .mp-btns{justify-content:flex-start;margin:8px 0 0}.mp-getx .mp-btn{padding:7px 12px;font-size:13px}
 .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px 12px}
 .tv-card{cursor:pointer;min-width:0}.tv-th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--mcard)}.tv-th img{width:100%;height:100%;object-fit:cover;display:block}
 .tv-th em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:12px;background:rgba(0,0,0,.8);padding:1px 5px;border-radius:4px}
@@ -918,7 +920,7 @@ function startGone(r) {
 const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["music", "🎵", "Music"],
   ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]];
-APPS.splice(APPS.findIndex((x) => x[0] === "music") + 1, 0, ["ipod", "🎧", "Player"], ["tube", "📺", "Videos"]);   // music + videos, the same on every device
+APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
 
 // ── ⚙️ Settings: looks + feel, saved on this phone ──
 const PREF_DEFAULTS = { hwidget: true, tstrip: true, server: "", badge_admin: "red", badge_today: "red", badge_inbox: "red", badge_todo: "red", badge_bookings: "red", hide: [], bean: false, bean_morning: false, text: "normal" };
@@ -929,6 +931,7 @@ if (!store.get("iconsv2", 0)) {                 // home screen = the daily ones,
   prefs.hide = APPS.map((a) => a[0]).filter((k) => !keep.includes(k)); store.set("prefs", prefs); store.set("iconsv2", 1);
 }
 if (!store.get("prhide1", 0)) { if (!prefs.hide.includes("practices")) prefs.hide.push("practices"); store.set("prefs", prefs); store.set("prhide1", 1); }   // 📏 Post politely: Start menu only
+if (!store.get("musicone1", 0)) { if (!prefs.hide.includes("music")) prefs.hide = prefs.hide.filter((k) => k !== "ipod"); store.set("prefs", prefs); store.set("musicone1", 1); }   // 8 Dec: the old 🎵 Music is now inside 🎧 Music
 if (!store.get("instahide1", 0)) { if (!prefs.hide.includes("insta")) prefs.hide.push("insta"); store.set("prefs", prefs); store.set("instahide1", 1); }   // 📸 Insta week lives in the Start menu, not on the home screen
 let seenSeeded = store.get("seenclients1", 0);
 if (!store.get("redbadges1", false)) { Object.keys(prefs).forEach((k) => { if (k.indexOf("badge_") === 0 && prefs[k] !== "off") prefs[k] = "red"; }); store.set("prefs", prefs); store.set("redbadges1", true); }   // 5 Nov: he wants every badge red
@@ -5733,13 +5736,13 @@ let MZ = store.get("mzrecs", null), mzTab = store.get("mztab", "recs"), mzBusy =
 async function mzSync() {
   if (!STANDALONE || !serverUrl() || mzBusy) return;
   mzBusy = true;
-  try { MZ = await nsrv("/musicrecs/list", {}); store.set("mzrecs", MZ); mzErr = ""; }
+  try { const was = MZ ? (MZ.queue || []).filter((q) => q.state === "done").length : -1; MZ = await nsrv("/musicrecs/list", {}); store.set("mzrecs", MZ); mzErr = ""; if (was >= 0 && (MZ.queue || []).filter((q) => q.state === "done").length > was && typeof podLoadLib === "function") { podAlb = null; podLoadLib(true); } }
   catch (e) { mzErr = e && e.message === "nope" ? "The server didn't accept this phone's key." : "Can't reach the home server right now."; }
-  finally { mzBusy = false; const top = stack[stack.length - 1]; if (top && top.kind === "music") { render.noKeep = true; render(); } }
+  finally { mzBusy = false; const top = stack[stack.length - 1]; if (top && (top.kind === "music" || top.kind === "ipod")) { render.noKeep = true; render(); } }
 }
 setInterval(() => {                                       // while the window is open: quick when something is happening
   const top = stack[stack.length - 1];
-  if (document.hidden || !top || top.kind !== "music") return;
+  if (document.hidden || !top || !(top.kind === "music" || (top.kind === "ipod" && podNav[0].t === "get"))) return;
   const live = MZ && (MZ.refreshing || (MZ.queue || []).some((q) => q.state === "wait" || q.state === "get"));
   if (live || !mzSync.last || Date.now() - mzSync.last > 60000) { mzSync.last = Date.now(); mzSync(); }
 }, 5000);
@@ -5804,6 +5807,7 @@ function mzStop() { if (mzAudio) { mzAudio.pause(); mzAudio.src = ""; } mzPlay =
 async function mzListen(id) {
   if (mzPlay && mzPlay.id === id) { mzStop(); return render(); }
   mzStop(); mzPlay = { id: id, title: "" };
+  try { if (MP.state().playing) MP.cmd("toggle"); } catch (e) {}   // the player's music stops for the clip
   mzAudio = mzAudio || new Audio();                     // iPhone: sound has to start inside the tap, so unlock it now with a silent blip
   mzAudio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; mzAudio.play().catch(() => {});
   render.noKeep = true; render();
@@ -5991,14 +5995,46 @@ function podBack() {
   return false;
 }
 function podRender() { const top = stack[stack.length - 1]; if (top && top.kind === "ipod") { render.noKeep = true; render(); } }
-function podAfter() {}
+function podAfter() { const on = document.querySelector(".mp-tabs .on"); if (on && on.scrollIntoView) on.scrollIntoView({ inline: "nearest", block: "nearest" }); }
 const podImg = (src, cls) => src ? '<img class="' + (cls || "") + '" loading="lazy" src="' + esc(src) + '" alt="">' : '<div class="mp-noart ' + (cls || "") + '">♪</div>';
 const podTile = (a) => '<div class="mp-tile" data-a="podalbum" data-arg="' + esc(a.path) + '">' + podImg(podCover(a)) + "<b>" + esc(a.name) + "</b><span>" + esc(a.artist) + "</span></div>";
 const podSong = (t, act, arg, more) => '<div class="mp-song"><div class="mp-sl" data-a="' + act + '" data-arg="' + esc(arg) + '"><b>' + esc(t.title) + "</b>" + (t.sub ? "<span>" + esc(t.sub) + "</span>" : "") + '</div><span class="mp-more" data-a="podmenu" data-arg="' + esc(more) + '">⋯</span></div>';
 function podSorted() { return (podAlb || []).slice().sort((a, b) => (a.artist + " " + a.name).toLowerCase().localeCompare((b.artist + " " + b.name).toLowerCase())); }
 
+function podGetCard(c) {                                    // an album you could get: listen to clips, then ⬇ Get and the server Mac downloads it
+  const playing = mzPlay && mzPlay.id === c.id;
+  const state = c.have ? '<span class="mp-btn on">✓ You have it</span>' : c.asked ? '<span class="mp-btn on">⬇ Asked for</span>' : '<span class="mp-btn pri" data-a="mzget" data-arg="' + esc(c.id) + '">' + (c.part ? "⬇ Get the whole album" : "⬇ Get") + "</span>";
+  return '<div class="mp-get">' + podImg(c.cover, "gc") + '<div class="mp-getx"><b>' + esc(c.album) + "</b><span>" + esc(c.artist) + (c.year ? " · " + esc(c.year) : "") + (c.tracks ? " · " + c.tracks + " songs" : "") + "</span>" +
+    (c.reason ? '<span class="dim">' + esc(c.reason) + "</span>" : "") + (c.part ? '<span class="dim">You have ' + c.part + (c.tracks ? " of " + c.tracks : "") + "</span>" : "") + (playing ? '<span class="dim">🔊 ' + esc(mzPlay.title || "Loading…") + "</span>" : "") +
+    '<div class="mp-btns"><span class="mp-btn" data-a="mzlisten" data-arg="' + esc(c.id) + '">' + (playing ? "■ Stop" : "▶ Listen") + "</span>" + state + (c.found ? "" : '<span class="mp-btn" data-a="mzskip" data-arg="' + esc(c.id) + '">✕</span>') + "</div></div></div>";
+}
+function podGetScreen() {
+  if (!serverUrl()) return '<div class="mp-msg">Add the home server in ⚙️ Settings first.</div>';
+  const n = MZ ? (MZ.queue || []).filter((q) => q.state === "wait" || q.state === "get").length : 0;
+  const chips = '<div class="tv-chips">' + [["recs", "For you"], ["search", "Search"], ["getting", "Downloading" + (n ? " · " + n : "")]].map(([k, l]) => '<span class="' + (mzTab === k ? "on" : "") + '" data-a="mztab" data-arg="' + k + '">' + l + "</span>").join("") + "</div>";
+  if (!MZ) { if (!mzBusy && !mzErr) mzSync(); return chips + '<div class="mp-msg">' + esc(mzErr || "Loading…") + "</div>"; }
+  const old = MZ.worker && Date.now() / 1000 - MZ.worker > 600 ? '<div class="mp-msg">⚠ The downloader on the server Mac hasn\'t checked in for a while. Is the server Mac awake?</div>' : "";
+  let body = "";
+  if (mzTab === "search") {
+    body = '<div class="tv-new"><input id="mzq" class="mp-search" placeholder="Artist or album" value="' + esc(mzQ) + '" autocomplete="off" autocapitalize="off" enterkeyhint="search"><span class="mp-btn pri" data-a="mzsearch">Search</span></div>' +
+      (mzFinding ? '<div class="mp-msg">Searching…</div>' : !mzRes ? '<div class="mp-msg dim">Find any album, listen to clips, and tap ⬇ Get. The server Mac downloads it and it shows up in Albums, Amperfy, the MF and the iPod folder. Full albums only.</div>' : !mzRes.length ? '<div class="mp-msg">Nothing found. Try fewer words.</div>' : mzRes.map(podGetCard).join(""));
+  } else if (mzTab === "getting") {
+    const q = (MZ.queue || []).slice().reverse(), lab = { wait: "Waiting", get: "Downloading", done: "Done", fail: "Didn't work" };
+    body = (MZ.pruned ? '<div class="mp-msg dim">💿 Kept to full albums: ' + MZ.pruned + " singles and bits left off the server.</div>" : "") +
+      (q.length ? q.map((x) => '<div class="tv-job"><b>' + esc(x.album || "Album " + x.id) + (x.artist ? " · " + esc(x.artist) : "") + "</b>" + (x.state === "get" && x.total ? '<div class="mp-prog"><i style="width:' + Math.round((x.done / x.total) * 100) + '%"></i></div>' : "") +
+        "<span>" + esc(lab[x.state] || x.state) + (x.state === "get" && x.total ? " · " + x.done + " of " + x.total : "") + (x.note ? " · " + esc(x.note) : "") + "</span>" + (x.state === "fail" ? '<div class="mp-btns"><span class="mp-btn" data-a="mzretry" data-arg="' + esc(x.id) + '">Try again</span></div>' : "") + "</div>").join("")
+        : '<div class="mp-msg">Nothing yet. Tap ⬇ Get on an album and the server Mac downloads it.</div>');
+  } else {
+    const note = MZ.note ? '<div class="tv-job"><b>🤖 This week from Claude</b><span style="white-space:pre-wrap">' + esc(MZ.note) + "</span></div>" : "";
+    body = '<div class="mp-btns"><span class="mp-btn" data-a="mzrefresh">' + (MZ.refreshing ? "⏳ Working out new picks…" : "🔄 New picks") + "</span></div>" + note +
+      ((MZ.claude || []).length ? '<div class="mp-h">Claude\'s picks</div>' + MZ.claude.map(podGetCard).join("") : "") +
+      ((MZ.picks || []).length ? '<div class="mp-h">From your hearts</div>' + MZ.picks.map(podGetCard).join("") : '<div class="mp-msg">' + esc(MZ.empty || "No picks yet. Tap New picks.") + "</div>");
+  }
+  return chips + old + body;
+}
 function podScreen() {
   const s = podNav[podNav.length - 1];
+  if (s.t === "get") return podGetScreen();
   const libMsg = () => '<div class="mp-msg">' + (!serverUrl() ? "Add the home server in ⚙️ Settings first." : podBusy === "lib" ? "Loading your music…" : "Can't reach the home server. Check Tailscale is on. Saved albums still play.") + "</div>";
   if (s.t === "albums") {
     if (!podAlb) { podLoadLib(); return libMsg() + (podSavedList().albums.length ? '<div class="mp-h">Saved</div><div class="mp-grid">' + podSavedList().albums.map((a) => podTile({ path: a.path, name: a.album, artist: a.artist, coverFile: a.coverFile })).join("") + "</div>" : ""); }
@@ -6081,7 +6117,7 @@ function podSheetHtml() {
 function winPod() {
   if (!podSt) { try { podSt = MP.state(); } catch (e) { podSt = {}; } }
   const s = podNav[podNav.length - 1], tab = podNav[0].t, t = (podSt || {}).track;
-  const tabs = [["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"], ["hearts", "Hearts"], ["saved", "Saved"]];
+  const tabs = [["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"], ["hearts", "Hearts"], ["saved", "Saved"], ["get", "＋ Get"]];
   const top = '<div class="mp-top"><span class="mp-x" data-a="podclose">✕</span><div class="mp-tabs">' + tabs.map((x) => '<span class="' + (tab === x[0] ? "on" : "") + '" data-a="podtab" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + '</div><span class="mp-x" data-a="podtab" data-arg="search">⌕</span></div>';
   const back = podNav.length > 1 ? '<div class="mp-back" data-a="podback">‹ Back</div>' : "";
   const mini = t ? '<div class="mp-mini" data-a="podnowopen">' + podImg(t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : t.cover || (!MPN ? webCover(podDir(t.path)) : ""), "xs") + "<div><b>" + esc(t.title) + "</b><span>" + esc(t.artist) + '</span></div><span class="mp-pp" data-a="podcmd" data-arg="toggle">' + ((podSt || {}).playing ? "❚❚" : "▶") + "</span></div>" : "";
@@ -6128,7 +6164,7 @@ async function podAct(a, arg) {
   if (a === "podclose") { podNowOpen = false; podSheet = null; return back(); }
   if (a === "podback") { if (!podBack()) back(); return; }
   if (a === "podopen") return open_("ipod");
-  if (a === "podtab") { podNav = [{ t: arg }]; podSheet = null; if (arg === "playlists") podLoadPl(); podRender(); const b = $("podscr"); if (b) b.scrollTop = 0; if (arg === "search") setTimeout(() => $("mpq") && $("mpq").focus(), 50); return; }
+  if (a === "podtab") { podNav = [{ t: arg }]; if (arg === "get") { mzSync.last = Date.now(); mzSync(); } podSheet = null; if (arg === "playlists") podLoadPl(); podRender(); const b = $("podscr"); if (b) b.scrollTop = 0; if (arg === "search") setTimeout(() => $("mpq") && $("mpq").focus(), 50); return; }
   if (a === "podartist") return podGo({ t: "artist", artist: arg });
   if (a === "podalbum") {
     const scr = { t: "album", path: arg, al: null }; podGo(scr);
@@ -7047,7 +7083,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("1e2cc95c37") ? "app 1e2cc95c37" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("4e3f32390d") ? "app 4e3f32390d" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
