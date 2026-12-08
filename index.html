@@ -54,7 +54,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 12px 24px;scrollbar-width:none}.mp-body::-webkit-scrollbar{display:none}
 .mp-back{color:var(--mdim);font-size:15px;padding:6px 0 10px;cursor:pointer}
 .mp-msg{color:var(--mdim);padding:18px 4px;font-size:14px;text-align:center}.mp-msg.dim,.mp .dim{color:var(--mdim)}
-.mp-h{font-size:13px;color:var(--mdim);text-transform:uppercase;letter-spacing:.08em;margin:14px 2px 8px}
+.mp-room{padding:0 4px 10px;font-size:13px}.mp-h{font-size:13px;color:var(--mdim);text-transform:uppercase;letter-spacing:.08em;margin:14px 2px 8px}
 .wr-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 4px}.wr-chips::-webkit-scrollbar{display:none}.wr-chips span{flex:none;font-size:13px;padding:6px 12px;border-radius:14px;background:var(--mcard);color:var(--mdim);cursor:pointer}.wr-chips span.on{background:var(--mpri);color:var(--mprit);font-weight:600}
 .wr-head{font-size:19px;font-weight:700;line-height:1.3;margin:14px 2px 12px;color:var(--mtx)}
 .wr-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wr-stat{background:var(--mcard);border-radius:10px;padding:10px 12px}.wr-stat b{display:block;font-size:22px;color:var(--mtx)}.wr-stat span{font-size:12px;color:var(--mdim)}
@@ -6073,8 +6073,10 @@ async function dlAllStart() {
   const todo = podSorted().filter(podNeedsSave);
   if (!todo.length) return toast("Every album is already saved.");
   let free = podSavedList().free || 0;
-  if (!MPN && navigator.storage && navigator.storage.estimate) { try { const e = await navigator.storage.estimate(); free = (e.quota || 0) - (e.usage || 0); } catch (e) {} }
-  const gb = free ? " You have " + (free / 1e9).toFixed(1) + " GB free. It stops before the " + (MPN ? "phone" : "storage") + " gets full." : "";
+  if (!MPN && navigator.storage && navigator.storage.estimate) { try { const e = await navigator.storage.estimate(); free = e.quota ? Math.max(0, e.quota * 0.7 - (e.usage || 0)) : 0; webFree = free; } catch (e) {} }
+  free = MPN ? Math.max(0, free - 1e9) : (free ? webFree || free : 0);
+  const need = todo.reduce((t, a) => t + (a.bytes || 0), 0);
+  const gb = (need ? " That's " + podSize(need) + "." : "") + (free ? " You have " + podSize(free) + " free" + (need > free ? ", so not everything fits: it saves what fits, then stops." : ".") : "");
   const ios = !MPN ? " Keep the app open: the screen stays on while it saves. If it stops, open Music again and it carries on." : "";
   ask("Save all " + todo.length + " albums to this " + (MPN ? "phone" : "device") + "?" + gb + ios, () => dlAllRun(todo));
 }
@@ -6132,8 +6134,8 @@ function dlAllHtml(sv) {
   if (dlAll && !MPN) return '<div class="wr-dl"><div><b>Saving ' + dlAll.i + " of " + dlAll.n + "</b><span>" + esc(webBusy ? webBusy.album : dlAll.cur) + '</span><span id="webdlp">' + esc(webDlLine()) + '</span></div><span class="mp-btn" data-a="poddlstop">Stop</span></div>';
   if (MPN && waiting > 1) return '<div class="wr-dl"><div><b>Saving ' + esc(sv.busy ? sv.busy.album : "") + "</b><span>" + (sv.busy ? sv.busy.done + "/" + sv.busy.total + " songs · " : "") + (waiting - 1) + ' albums waiting</span></div><span class="mp-btn" data-a="poddlstop">Stop</span></div>';
   if (dlAll && MPN && waiting <= 1) dlAll = null;
-  const left = podAlb ? podSorted().filter(podNeedsSave).length : 0;
-  return (sv.note === "full" ? '<div class="mp-msg">⚠ Saving stopped: phone storage is nearly full.</div>' : "") + (left ? '<div class="mp-btns"><span class="mp-btn pri" data-a="poddlall">⬇ Download all (' + left + ")</span></div>" : "");
+  const leftA = podAlb ? podSorted().filter(podNeedsSave) : [], left = leftA.length, need = leftA.reduce((t, a) => t + (a.bytes || 0), 0), fr = podFree();
+  return (sv.note === "full" ? '<div class="mp-msg">⚠ Saving stopped: phone storage is nearly full.</div>' : "") + (left ? '<div class="mp-btns"><span class="mp-btn pri" data-a="poddlall">⬇ Download all · ' + left + " albums" + (need ? " · " + podSize(need) : "") + "</span></div>" + (fr ? '<div class="mp-msg dim mp-room">' + podSize(fr) + " free on this " + (MPN ? "phone" : "device") + (need > fr ? ". Not enough room for all of it: it saves what fits, then stops." : "") + "</div>" : "") : "");
 }
 
 function webPlayer() {                                      // iPhone, Mac, browser: <audio>, with lock screen + media keys
@@ -6225,6 +6227,13 @@ function webDlLine() {
   const w = webBusy; if (!w) return "";
   return "Song " + Math.min(w.done + 1, w.total) + " of " + w.total + (w.size ? " · " + Math.round((w.got / w.size) * 100) + "%" : "") + (w.mbs ? " · " + (w.mbs >= 1 ? w.mbs.toFixed(1) + " MB/s" : Math.round(w.mbs * 1000) + " KB/s") : "") + (w.mbs && w.mbs < 0.4 && w.got > 2e6 ? " · slow link to the server" : "");
 }
+const podSize = (b) => !b ? "" : b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(b / 1e6)) + " MB";
+let webFree = 0;
+function podFree() {                                        // room left for music: the Jelly's real free space, the iPhone's allowance (stops at 70%)
+  if (MPN) return podSavedList().free || 0;
+  if (navigator.storage && navigator.storage.estimate && !podFree.busy) { podFree.busy = true; navigator.storage.estimate().then((e) => { const f = e.quota ? Math.max(0, e.quota * 0.7 - (e.usage || 0)) : 0; const ch = Math.abs(f - webFree) > 5e7; webFree = f; podFree.busy = false; if (ch) podRender(); }, () => { podFree.busy = false; }); }
+  return webFree;
+}
 const podNeedsSave = (a) => { const v = podSavedFor(a.path); return !v || !!v.check; };
 async function webSavedRebuild() {                          // the list of saved albums got lost but the songs are still here: find them again
   if (MPN || webSavedRebuild.done) return; webSavedRebuild.done = true;
@@ -6306,7 +6315,7 @@ async function podAlbum(path) {                            // songs of one album
 }
 function podMeta(path) {
   const a = (podAlb || []).find((x) => x.path === path) || {}, sv = podSavedFor(path) || {};
-  return { name: a.name || sv.album || path.split("/").slice(1).join("/"), artist: a.artist || sv.artist || path.split("/")[0], cover: a.cover || "" };
+  return { name: a.name || sv.album || path.split("/").slice(1).join("/"), artist: a.artist || sv.artist || path.split("/")[0], cover: a.cover || "", bytes: a.bytes || 0 };
 }
 function podQueue(al, artist, album) {
   const sv = al.saved || podSavedFor(al.path);
@@ -6412,9 +6421,10 @@ function podScreen() {
   if (s.t === "album") {
     const m = podMeta(s.path), sv = podSavedFor(s.path), busy = podSavedList().busy && podSavedList().busy.path === s.path ? podSavedList().busy : null;
     if (!s.al) return '<div class="mp-msg">' + (s.err ? esc(s.err) : "Loading…") + "</div>";
-    const save = busy ? '<span class="mp-btn">Saving ' + busy.done + "/" + busy.total + "</span>" : sv ? '<span class="mp-btn on" data-a="podunsave" data-arg="' + esc(s.path) + '">✓ Saved</span>' : '<span class="mp-btn" data-a="podsave" data-arg="' + esc(s.path) + '">⬇ Save</span>';
+    const save = busy ? '<span class="mp-btn">Saving ' + busy.done + "/" + busy.total + "</span>" : sv ? '<span class="mp-btn on" data-a="podunsave" data-arg="' + esc(s.path) + '">✓ Saved</span>' : '<span class="mp-btn" data-a="podsave" data-arg="' + esc(s.path) + '">⬇ Save' + (m.bytes ? " · " + podSize(m.bytes) : "") + "</span>";
+    const fr = podFree(), room = !sv && m.bytes ? '<div class="mp-msg dim mp-room">Takes ' + podSize(m.bytes) + (fr ? " · " + podSize(fr) + " free" + (m.bytes > fr ? " · not enough room" : "") : "") + "</div>" : "";
     return '<div class="mp-hero">' + podImg(podCover(s.al.cover || s.al.coverFile ? s.al : { cover: m.cover, path: s.path })) + '<div class="mp-title">' + esc(m.name) + '</div><div class="mp-sub">' + esc(m.artist) + " · " + s.al.tracks.length + " songs</div></div>" +
-      '<div class="mp-btns"><span class="mp-btn pri" data-a="podplayal" data-arg="0">▶ Play</span><span class="mp-btn" data-a="podshufal">Shuffle</span><span class="mp-btn" data-a="podaddal">＋ Playlist</span>' + save + "</div>" +
+      '<div class="mp-btns"><span class="mp-btn pri" data-a="podplayal" data-arg="0">▶ Play</span><span class="mp-btn" data-a="podshufal">Shuffle</span><span class="mp-btn" data-a="podaddal">＋ Playlist</span>' + save + "</div>" + room +
       s.al.tracks.map((t, i) => podSong({ title: (i + 1) + ".  " + t.title }, "podplayal", String(i), "al:" + i)).join("");
   }
   if (s.t === "playlists") {
@@ -7614,7 +7624,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("a3fa014753") ? "app a3fa014753" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("6f44c4cae3") ? "app 6f44c4cae3" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
