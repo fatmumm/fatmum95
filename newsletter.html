@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>fatmum — newsletter builder</title>
+<style>
+  :root{
+    --paper:#FAF8F2; --ink:#14140F; --grey:#DCD9D0; --line:#B9B5AA; --muted:#5F5C56;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--paper); color:var(--ink); font-family:var(--sans);
+    font-size:15px; line-height:1.5;
+    display:grid; grid-template-columns:minmax(0,1fr) 430px; height:100vh; overflow:hidden;
+  }
+  /* the desktop preview is 640px wide, so the pane has to grow to hold it */
+  body.pv-wide{grid-template-columns:minmax(0,1fr) 690px}
+  @media (max-width:900px){
+    body{grid-template-columns:1fr; grid-template-rows:1fr auto; overflow:auto; height:auto}
+    #preview-pane{position:sticky; bottom:0}
+  }
+
+  /* ---------- left: the form ---------- */
+  #editor{overflow-y:auto; padding:22px 24px 90px}
+  h1.app{
+    font-family:var(--mono); font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+    margin:0 0 4px; font-weight:600;
+  }
+  p.app-sub{font-family:var(--mono); font-size:11px; color:var(--muted); margin:0 0 22px; letter-spacing:.03em}
+
+  fieldset{border:1px solid var(--ink); background:#fff; padding:14px 14px 16px; margin:0 0 16px}
+  legend{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+    background:var(--ink); color:var(--paper); padding:4px 9px;
+  }
+  label{
+    display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--muted); margin:12px 0 4px;
+  }
+  label:first-of-type{margin-top:2px}
+  input[type=text],input[type=url],textarea,select{
+    width:100%; font-family:var(--sans); font-size:14px; color:var(--ink);
+    border:1px solid var(--ink); background:#fff; padding:8px 9px; border-radius:0;
+  }
+  textarea{resize:vertical; line-height:1.5}
+  textarea.urls{font-family:var(--mono); font-size:11.5px; line-height:1.6}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--ink); outline-offset:1px}
+  .hint{font-family:var(--mono); font-size:10px; color:var(--muted); margin:4px 0 0; line-height:1.5}
+
+  button{
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    border:1px solid var(--ink); background:var(--grey); color:var(--ink);
+    padding:8px 13px; cursor:pointer; box-shadow:2px 2px 0 var(--ink); border-radius:0;
+  }
+  button:active{transform:translate(2px,2px); box-shadow:none}
+  button.ghost{background:#fff}
+  button.tiny{padding:4px 8px; font-size:10px; box-shadow:1px 1px 0 var(--ink)}
+  button.danger{background:#fff; color:#8a1c11; border-color:#8a1c11; box-shadow:1px 1px 0 #8a1c11}
+
+  .sec-head{display:flex; align-items:center; gap:6px; margin-bottom:2px}
+  .sec-head .n{
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--muted); margin-right:auto;
+  }
+  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  hr.rule{border:0; border-top:1px solid var(--line); margin:18px 0}
+  .checkline{display:flex; gap:8px; align-items:flex-start; margin-top:12px}
+  .checkline input{margin-top:3px}
+  .checkline span{font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; color:var(--muted); text-transform:uppercase}
+
+  /* ---------- extra Look controls ---------- */
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media (max-width:620px){ .grid3{grid-template-columns:1fr} }
+  label.grp{display:block;margin:18px 0 6px;font:11px/1 ui-monospace,monospace;
+            letter-spacing:.16em;text-transform:uppercase;opacity:.55}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0}
+  .insbar{display:flex;align-items:center;gap:6px;margin:10px 0;opacity:.45;
+          transition:opacity .12s}
+  .insbar:hover{opacity:1}
+  .insline{flex:1 1 auto;height:1px;background:var(--line)}
+  .insbar button{flex:0 0 auto;cursor:pointer}
+  .colr{display:flex;gap:6px;align-items:center}
+  .colr input[type=color]{flex:0 0 34px;width:34px;height:32px;padding:2px;border:1px solid var(--line);
+                          background:#fff;cursor:pointer}
+  .colr input[type=text]{flex:1 1 auto;min-width:0}
+
+  /* ---------- recommendation rows ---------- */
+  .reclist{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px}
+  .recrow{position:relative;border:1px solid var(--line);background:#fff;padding:6px;
+          display:flex;flex-direction:column;gap:5px}
+  .recline{display:flex;gap:5px}
+  .recline select{flex:0 0 120px}
+  .recline .reccustom{flex:0 0 130px}
+  .recline input[type=text]{flex:1 1 auto;min-width:0}
+  .recrow .recdel{position:absolute;top:6px;right:6px}
+  .recrow input[type=url]{padding-right:70px}
+
+  /* ---------- stacked pet rows ---------- */
+  .petlist{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px}
+  .petrow{position:relative;display:flex;gap:8px;align-items:flex-start;
+          border:1px solid var(--line);background:#fff;padding:6px}
+  .petrow img{flex:0 0 58px;width:58px;height:58px;object-fit:contain;background:#fff}
+  .petrow .pet-nope{flex:0 0 58px;height:58px;display:flex;align-items:center;justify-content:center;
+                    border:1px dashed var(--line);color:#b3261e;font:12px/1 ui-monospace,monospace}
+  .petfields{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .petfields input,.petfields textarea{width:100%}
+  .petn{position:absolute;top:4px;right:6px;font:10px/1 ui-monospace,monospace;opacity:.4}
+  .petrow .pick{border-style:dashed}
+  .petlab{margin:0;font:10px/1 ui-monospace,monospace;letter-spacing:.16em;
+          text-transform:uppercase;opacity:.5}
+  .petrow .petdel{position:absolute;bottom:6px;right:6px}
+  .petadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;
+          border:1px dashed var(--ink);padding:8px;background:#fff}
+  .petadd input{flex:1 1 150px;min-width:0}
+  .petadd button{flex:0 0 auto;cursor:pointer}
+
+  /* ---------- image reorder strip ---------- */
+  /* fieldset defaults to min-width:min-content, which makes it stretch to fit the
+     whole thumbnail row instead of letting the row scroll. Override it. */
+  fieldset{min-width:0}
+  .thumbs{display:flex;flex-wrap:nowrap;gap:8px;margin:8px 0 2px;max-width:100%;
+          overflow-x:auto;overflow-y:hidden;padding-bottom:6px;scroll-behavior:auto;
+          overscroll-behavior-x:contain}
+  .thumb{position:relative;flex:0 0 76px;border:1px solid var(--line);background:#fff;
+         padding:3px;cursor:grab;user-select:none}
+  .thumb.just{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+  .thumb.missing{border-color:#b3261e;background:#fff5f4}
+  .thumb .nope{height:56px;display:flex;align-items:center;justify-content:center;text-align:center;
+               font:9px/1.3 ui-monospace,monospace;color:#b3261e}
+  .thumb.drag{opacity:.35}
+  .thumb.over{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+  .thumb img{display:block;width:100%;height:56px;object-fit:contain;background:#fff}
+  .thumb .idx{position:absolute;top:3px;left:3px;background:var(--ink);color:#fff;
+              font:10px/1 ui-monospace,monospace;padding:2px 4px}
+  .thumb .bar{display:flex;gap:2px;margin-top:3px}
+  .thumb .bar button{flex:1;border:1px solid var(--line);background:#fff;cursor:pointer;
+                     font:11px/1.6 ui-monospace,monospace;padding:0}
+  .thumb .bar button:hover:not(:disabled){background:var(--ink);color:#fff}
+  .thumb .bar button:disabled{opacity:.3;cursor:default}
+  .thumb .bar .x:hover{background:#b3261e;border-color:#b3261e;color:#fff}
+
+  /* ---------- right: preview ---------- */
+  #preview-pane{
+    border-left:1px solid var(--ink); background:var(--grey);
+    display:flex; flex-direction:column; min-height:0;
+  }
+  .pv-bar{
+    background:var(--ink); color:var(--paper); font-family:var(--mono); font-size:10.5px;
+    letter-spacing:.11em; text-transform:uppercase; padding:9px 12px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .pv-bar .spacer{margin-left:auto}
+  .pv-bar select{
+    background:var(--ink); color:var(--paper); border:1px solid var(--paper);
+    font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+    padding:2px 4px; width:auto;
+  }
+  /* `safe center` so the desktop-width preview can still be scrolled to its left
+     edge instead of being clipped by the centring. */
+  .pv-wrap{flex:1; overflow:auto; display:flex; justify-content:safe center; padding:16px; min-height:0}
+  #preview{flex:0 0 auto; border:1px solid var(--ink); background:#fff; width:390px; height:100%; min-height:520px}
+  #preview.wide{width:640px}
+
+  .pv-foot{border-top:1px solid var(--ink); background:var(--paper); padding:12px}
+  .size{font-family:var(--mono); font-size:10.5px; letter-spacing:.05em; color:var(--muted); margin:0 0 9px; line-height:1.6}
+  .size b{color:var(--ink)}
+  .size.warn b, .size.warn{color:#8a1c11}
+  .pv-foot .row{gap:7px}
+  #copied{font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div id="editor">
+  <h1 class="app">fatmum · newsletter builder</h1>
+  <p class="app-sub">writes email-safe html for the shopify email “custom html” block</p>
+
+  <fieldset>
+    <legend>The issue</legend>
+    <label for="f-kicker">Small line above the title</label>
+    <input type="text" id="f-kicker" data-k="kicker" placeholder="Issue 01 · August 2026">
+    <label for="f-title">Title</label>
+    <input type="text" id="f-title" data-k="title" placeholder="what I've been drawing">
+    <label for="f-intro">Opening (optional)</label>
+    <textarea id="f-intro" data-k="intro" rows="3" placeholder="A couple of lines to open with."></textarea>
+    <p class="hint">Blank line = new paragraph. **bold** works. [link text](https://…) works.</p>
+  </fieldset>
+
+  <div id="sections"></div>
+
+  <div class="row" style="margin:0 0 20px">
+    <button id="add-section">+ add a section</button>
+    <button id="add-pets">+ add pet portraits</button>
+    <span class="hint" style="margin:0">a written piece, or a stack of pets</span>
+  </div>
+
+  <fieldset>
+    <legend>Sign-off</legend>
+    <label for="f-signoff">Closing words (optional)</label>
+    <textarea id="f-signoff" data-k="signoff" rows="2" placeholder="See you next month. — Aron"></textarea>
+    <label for="f-links">Links at the bottom — one per line, <code>label | url</code></label>
+    <textarea id="f-links" class="urls" data-k="links" rows="3" placeholder="book a tattoo | https://fatmum.co.uk/pages/book
+the shop | https://fatmum.co.uk
+instagram | https://instagram.com/_fatmum_"></textarea>
+    <div class="checkline">
+      <input type="checkbox" id="f-unsub" data-k="unsub">
+      <span>add my own unsubscribe line</span>
+    </div>
+    <p class="hint">Leave this off — Shopify Email already puts a legally-required unsubscribe link in the campaign footer. Only tick it if you build a fully custom-coded email instead of using a block.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Look</legend>
+
+    <label>Start from a look</label>
+    <div class="presets" id="presets">
+      <button class="tiny ghost" data-preset="quiet">quiet paper</button>
+      <button class="tiny ghost" data-preset="inkbone">ink &amp; bone</button>
+      <button class="tiny ghost" data-preset="night">night</button>
+      <button class="tiny ghost" data-preset="gallery">gallery</button>
+      <button class="tiny ghost" data-preset="riso">risograph</button>
+    </div>
+    <p class="hint">Sets everything below in one go. Change anything after.</p>
+
+    <label class="grp">Type</label>
+    <div class="grid2">
+      <div>
+        <label for="f-font">Body typeface</label>
+        <select id="f-font" data-k="font">
+          <option value="sans">Sans — matches the site</option>
+          <option value="serif">Serif — reads more like a letter</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-headfont">Headings</label>
+        <select id="f-headfont" data-k="headfont">
+          <option value="body">Same as body</option>
+          <option value="sans">Sans</option>
+          <option value="serif">Serif</option>
+          <option value="mono">Mono — typewriter</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:12px">
+      <div>
+        <label for="f-fontsize">Text size</label>
+        <select id="f-fontsize" data-k="fontsize">
+          <option value="15">15 — compact</option>
+          <option value="16">16 — normal</option>
+          <option value="17">17 — large</option>
+          <option value="19">19 — very large</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-leading">Line spacing</label>
+        <select id="f-leading" data-k="leading">
+          <option value="1.45">Tight</option>
+          <option value="1.62">Normal</option>
+          <option value="1.85">Airy</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-titlesize">Title size</label>
+        <select id="f-titlesize" data-k="titlesize">
+          <option value="22">Small</option>
+          <option value="27">Normal</option>
+          <option value="34">Big</option>
+          <option value="42">Huge</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="grp">Colour</label>
+    <div class="grid2">
+      <div><label for="f-paper">Paper</label>
+        <div class="colr"><input type="color" data-k="paper"><input type="text" id="f-paper" data-k="paper"></div></div>
+      <div><label for="f-ink">Ink</label>
+        <div class="colr"><input type="color" data-k="ink"><input type="text" id="f-ink" data-k="ink"></div></div>
+    </div>
+    <div class="grid3" style="margin-top:12px">
+      <div><label for="f-accent">Links</label>
+        <div class="colr"><input type="color" data-k="accent"><input type="text" id="f-accent" data-k="accent"></div></div>
+      <div><label for="f-muted">Small print</label>
+        <div class="colr"><input type="color" data-k="muted"><input type="text" id="f-muted" data-k="muted"></div></div>
+      <div><label for="f-line">Rules</label>
+        <div class="colr"><input type="color" data-k="line"><input type="text" id="f-line" data-k="line"></div></div>
+    </div>
+
+    <label class="grp">Page</label>
+    <div class="grid3">
+      <div>
+        <label for="f-width">Width</label>
+        <select id="f-width" data-k="width">
+          <option value="560">Narrow — 560</option>
+          <option value="600">Normal — 600</option>
+          <option value="680">Wide — 680</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-pad">Margins</label>
+        <select id="f-pad" data-k="pad">
+          <option value="14">Tight</option>
+          <option value="22">Normal</option>
+          <option value="34">Roomy</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-align">Title</label>
+        <select id="f-align" data-k="align">
+          <option value="left">Left</option>
+          <option value="center">Centred</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <label for="f-rulestyle">Divider between sections</label>
+        <select id="f-rulestyle" data-k="rulestyle">
+          <option value="hairline">Hairline</option>
+          <option value="dotted">Dotted</option>
+          <option value="thick">Thick</option>
+          <option value="none">None — space only</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-btnstyle">Section link</label>
+        <select id="f-btnstyle" data-k="btnstyle">
+          <option value="text">Underlined text</option>
+          <option value="outline">Outlined button</option>
+          <option value="solid">Filled button</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="grp">Galleries</label>
+    <div class="grid3">
+      <div>
+        <label for="f-peek">Image size</label>
+        <select id="f-peek" data-k="peek">
+          <option value="100">100% — fills the screen</option>
+          <option value="92">92% — almost full, tiny peek</option>
+          <option value="78">78% — next one peeks</option>
+          <option value="62">62% — filmstrip</option>
+          <option value="46">46% — contact sheet</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-gap">Gap</label>
+        <select id="f-gap" data-k="gap">
+          <option value="4">Tight</option>
+          <option value="10">Normal</option>
+          <option value="18">Wide</option>
+          <option value="28">Very wide</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-radius">Corners</label>
+        <select id="f-radius" data-k="radius">
+          <option value="0">Square</option>
+          <option value="4">Slightly round</option>
+          <option value="10">Round</option>
+          <option value="22">Very round</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <label for="f-scrollmode">Swiping</label>
+        <select id="f-scrollmode" data-k="scrollmode">
+          <option value="free">Linear — goes where you push it</option>
+          <option value="snap">Snap — jumps to the next picture</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-galleryedge">Gallery edges</label>
+        <select id="f-galleryedge" data-k="galleryedge">
+          <option value="inset">Inset — lines up with the text</option>
+          <option value="full">Full width — edge to edge</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint">Sizes are a share of the screen, so they hold on a phone and a
+      laptop alike — email can\'t carry separate phone and desktop sizes. <b>Full width</b>
+      is the one that really buys you room on a phone.</p>
+    <div class="checkline">
+      <input type="checkbox" id="f-border" data-k="border" checked>
+      <span>hairline border around images</span>
+    </div>
+    <div class="checkline">
+      <input type="checkbox" id="f-swipelabel" data-k="swipelabel" checked>
+      <span>show the swipe label</span>
+    </div>
+    <label for="f-swipetext">Swipe label wording</label>
+    <input type="text" id="f-swipetext" data-k="swipetext" placeholder="swipe →">
+
+    <label class="grp">Pet cards</label>
+    <div class="grid3">
+      <div>
+        <label for="f-cardstyle">Card border</label>
+        <select id="f-cardstyle" data-k="cardstyle">
+          <option value="bold">Bold — 2px</option>
+          <option value="hairline">Hairline — 1px</option>
+          <option value="none">No card</option>
+        </select>
+      </div>
+      <div><label for="f-cardbg">Card colour</label>
+        <div class="colr"><input type="color" data-k="cardbg"><input type="text" id="f-cardbg" data-k="cardbg" placeholder="same as paper"></div></div>
+      <div>
+        <label for="f-namelabel">Labels</label>
+        <div class="colr">
+          <input type="text" id="f-namelabel" data-k="namelabel" placeholder="name:">
+          <input type="text" data-k="biolabel" placeholder="word from the owner:">
+        </div>
+      </div>
+    </div>
+    <p class="hint">Cards use the corner rounding above. Leave the colour blank to match the paper.</p>
+    <p class="hint">Corners and filled buttons show square in Outlook — it ignores them. Everywhere else is fine.</p>
+  </fieldset>
+
+  <hr class="rule">
+  <div class="row">
+    <button class="ghost" id="save">save issue</button>
+    <button class="ghost" id="load">open issue</button>
+    <button class="ghost" id="loadlib">load images + pets</button>
+    <button class="ghost" id="demo">load example</button>
+    <button class="danger" id="clear">start empty</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <input type="file" id="libfile" accept=".json,application/json" multiple hidden>
+  </div>
+  <p class="hint" style="margin-top:10px">“Save issue” writes a .json you can reopen next month and edit, instead of retyping.</p>
+</div>
+
+<div id="preview-pane">
+  <div class="pv-bar">
+    <span>Preview</span>
+    <span class="spacer"></span>
+    <select id="pv-width">
+      <option value="390">phone 390px</option>
+      <option value="640">desktop 640px</option>
+    </select>
+  </div>
+  <div class="pv-wrap"><iframe id="preview" title="email preview"></iframe></div>
+  <div class="pv-foot">
+    <p class="size" id="size">—</p>
+    <div class="row">
+      <button id="copy">copy email html</button>
+      <button class="ghost" id="download">save .html</button>
+      <span id="copied"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ *
+ * STATE
+ * ------------------------------------------------------------------ */
+const BLANK = () => ({
+  kicker:"", title:"", intro:"",
+  sections:[ newSection() ],
+  signoff:"", links:"", unsub:false,
+  font:"sans", headfont:"body", peek:"78", paper:"#FAF8F2", ink:"#14140F",
+  accent:"#14140F", muted:"#5F5C56", line:"#B9B5AA",
+  fontsize:"16", leading:"1.62", titlesize:"27",
+  width:"600", pad:"22", align:"left",
+  radius:"0", gap:"10", rulestyle:"hairline", btnstyle:"text",
+  swipetext:"swipe \u2192",
+  cardstyle:"bold", cardbg:"", namelabel:"name:", biolabel:"word from the owner:",
+  scrollmode:"free", galleryedge:"inset",
+  border:true, swipelabel:true
+});
+function newSection(){ return { heading:"", body:"", urls:"", caption:"", linkText:"", linkUrl:"",
+                                layout:"gallery", pets:{}, recs:[] }; }
+
+/* The kinds offered in the dropdown. "other" swaps in a box so you can write
+   your own — nothing here is a fixed list you have to live inside. */
+const REC_KINDS = ["song","album","film","tv","video","book","essay","article",
+                   "art","exhibition","podcast","game","recipe","place","other"];
+
+let S = BLANK();
+
+/* ------------------------------------------------------------------ *
+ * TEXT HELPERS
+ * ------------------------------------------------------------------ */
+/* ---- image sizes -------------------------------------------------------
+   A gallery row is only as short as its tallest image allows. With mixed
+   portrait and landscape scans in one section that leaves a huge gap under
+   the landscape ones. So instead of a fixed WIDTH and height:auto, every
+   image in a section gets a uniform HEIGHT and its own width — a filmstrip.
+   To do that we need each image's real proportions, which the browser can
+   measure for us. Sizes are cached; the preview re-renders as they arrive. */
+/* ---- image library ------------------------------------------------------
+   An issue can refer to an image by its FILENAME rather than a full URL, so a
+   saved issue works as a template: swap the names, keep the words and design.
+   `library.json` (written by gallery.py after each upload) maps name -> url. */
+const IMG_LIB = {};
+/* Everyone who entered the pet draw and ticked the permission box. Loaded from
+   pets.json so the app can offer them by name instead of you typing anything. */
+const PET_DB = {};
+function petLabel(email){
+  const d = PET_DB[email];
+  return d ? d.pet + "  ·  " + email : email;
+}
+function petFromLabel(v){
+  if (!v) return null;
+  const email = v.includes("·") ? v.split("·").pop().trim() : v.trim();
+  return PET_DB[email] ? email : null;
+}
+function resolveUrl(u){
+  if (!u) return "";
+  if (/^(https?:|data:|\/\/)/i.test(u)) return u;   // already a real URL
+  return IMG_LIB[u] || "";                          // "" = name we don't know
+}
+function unresolved(list){ return list.filter(u => !resolveUrl(u)); }
+
+/* Ask Shopify's CDN for a derivative sized to how the image is actually shown,
+   at 2x for retina. Without this the email pulls the full-size file for every
+   picture — for a 38-image issue that was 11.5MB, which a phone will not finish
+   downloading, and the reader just sees the email stop partway. */
+function emailSrc(u, shownPx){
+  if (!u || /^data:/i.test(u)) return u;
+  const w = Math.min(1600, Math.max(600, Math.round(shownPx * 2 / 100) * 100));
+  return u + (u.includes("?") ? "&" : "?") + "width=" + w;
+}
+function baseName(u){ return String(u || "").split("?")[0].split("/").pop(); }
+function petFor(sec, u){
+  const p = sec.pets || {};
+  return p[u] || p[baseName(u)] || null;
+}
+
+const IMG_SIZE = {};          // url -> {w, h}
+let   sizePass = null;
+
+function measure(rawUrls, onReady){
+  let pending = 0;
+  rawUrls.map(resolveUrl).filter(Boolean).forEach(u => {
+    if (IMG_SIZE[u] || !u || /^data:/.test(u)) return;
+    pending++;
+    const im = new Image();
+    im.onload = im.onerror = () => {
+      IMG_SIZE[u] = im.naturalWidth ? { w: im.naturalWidth, h: im.naturalHeight } : null;
+      if (--pending === 0){ clearTimeout(sizePass); sizePass = setTimeout(onReady, 30); }
+    };
+    im.src = u;
+  });
+}
+
+/* The widest shape in a gallery. Everything is sized relative to it, in PERCENT
+   rather than pixels: width_i% = peek x (aspect_i / widest). Because height is
+   left to auto, every image then works out to the same height — a uniform row —
+   while still scaling with the screen. Fixed pixels gave uniform height too, but
+   an image 437px wide on a 390px phone is cut off, and shrinks on nothing.
+   Returns null while sizes are still unknown (we fall back to the old way). */
+function widestAspect(urls){
+  let widest = 0;
+  for (const raw of urls){
+    const d = IMG_SIZE[resolveUrl(raw)];
+    if (!d) return null;
+    widest = Math.max(widest, d.w / d.h);
+  }
+  return widest || null;
+}
+
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+// Escape first, then re-introduce the tiny bit of markup we allow.
+function inlineMarkup(escaped, ink){
+  return escaped
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,
+      '<a href="$2" style="color:' + ink + ';text-decoration:underline;">$1</a>');
+}
+function paragraphs(text, style, ink){
+  const blocks = String(text || "").trim().split(/\n\s*\n/).filter(b => b.trim());
+  return blocks.map(b => {
+    const html = inlineMarkup(esc(b.trim()), ink).replace(/\n/g, "<br>");
+    return '<p style="' + style + '">' + html + "</p>";
+  }).join("");
+}
+function lines(text){
+  return String(text || "").split("\n").map(l => l.trim()).filter(Boolean);
+}
+// "label | url"  ->  {label, url}
+function parseLinks(text){
+  return lines(text).map(l => {
+    const i = l.indexOf("|");
+    if (i === -1) return { label:l, url:l };
+    return { label:l.slice(0, i).trim(), url:l.slice(i + 1).trim() };
+  }).filter(o => o.label && o.url);
+}
+// A filename-ish alt so screen readers + image-blocked inboxes get something.
+function altFor(url, heading, i){
+  const base = heading ? heading.trim() : "";
+  return (base ? base + " — " : "") + "image " + (i + 1);
+}
+
+/* ------------------------------------------------------------------ *
+ * THE EMAIL GENERATOR
+ *
+ * Rules this markup lives by, because email is not the web:
+ *   · inline styles only — Shopify Email may strip <style>
+ *   · no <script>, no media queries, no web fonts
+ *   · tables for structure — Outlook's Word engine collapses divs
+ *   · the swipe is pure CSS (overflow-x + scroll-snap), all inline-able
+ *   · where overflow-x isn't supported, images wrap and stack. That is
+ *     the fallback, and it is why the images are NOT forced side by side
+ *     with anything Word understands.
+ * ------------------------------------------------------------------ */
+function buildEmail(s){
+  const ink    = s.ink    || "#14140F";
+  const paper  = s.paper  || "#FAF8F2";
+  const muted  = s.muted  || "#5F5C56";
+  const line   = s.line   || "#B9B5AA";
+  const accent = s.accent || ink;
+  const peek   = parseInt(s.peek, 10) || 78;
+
+  const W    = parseInt(s.width, 10) || 600;      // outer email width
+  const padX = parseInt(s.pad,   10) || 22;       // side margin
+  const inner = W - padX * 2;                     // usable content width
+  const fsz  = parseInt(s.fontsize,  10) || 16;
+  const tsz  = parseInt(s.titlesize, 10) || 27;
+  const h2sz = Math.max(16, Math.round(tsz * 0.74));
+  const lead = s.leading || "1.62";
+  const rad  = parseInt(s.radius, 10) || 0;
+  const gapPx = (s.gap === undefined || s.gap === "") ? 10 : parseInt(s.gap, 10);
+  const alignC = s.align === "center";
+
+  const MONO  = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace";
+  const SERIF = "Georgia,'Times New Roman',Times,serif";
+  const SANS  = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const BODY  = s.font === "serif" ? SERIF : SANS;
+  const HEAD  = s.headfont === "serif" ? SERIF
+              : s.headfont === "sans"  ? SANS
+              : s.headfont === "mono"  ? MONO
+              : BODY;
+
+  const PAD      = "0 " + padX + "px";
+  const pStyle   = "margin:0 0 14px;font-family:" + BODY + ";font-size:" + fsz + "px;line-height:" + lead + ";color:" + ink + ";";
+  const kicker   = "margin:0 0 8px;font-family:" + MONO + ";font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:" + muted + ";";
+  const h1Style  = "margin:0 0 6px;font-family:" + HEAD + ";font-size:" + tsz + "px;line-height:1.2;font-weight:700;color:" + ink + ";";
+  const h2Style  = "margin:0 0 10px;font-family:" + HEAD + ";font-size:" + h2sz + "px;line-height:1.25;font-weight:700;color:" + ink + ";";
+  const capStyle = "margin:10px 0 0;font-family:" + MONO + ";font-size:11px;line-height:1.5;color:" + muted + ";";
+  const swipeSty = "margin:0 0 7px;font-family:" + MONO + ";font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:" + muted + ";";
+  const imgBorder = (s.border ? "border:1px solid " + ink + ";" : "border:0;") +
+                    (rad ? "border-radius:" + rad + "px;" : "");
+
+  const out = [];
+  const row = (html, pad) =>
+    out.push('<tr><td style="padding:' + (pad || PAD) + ';">' + html + "</td></tr>");
+  const rule = (space) => {
+    const pad = (space || "26px") + " " + padX + "px";
+    if (s.rulestyle === "none"){        // keep the breathing room, drop the line
+      out.push('<tr><td style="padding:' + pad + ';font-size:0;line-height:0;">&nbsp;</td></tr>');
+      return;
+    }
+    let bar;
+    if (s.rulestyle === "dotted")     bar = 'border-top:2px dotted ' + line + ';height:0;line-height:0;font-size:0;';
+    else if (s.rulestyle === "thick") bar = 'height:3px;line-height:3px;font-size:0;background:' + ink + ';';
+    else                              bar = 'height:1px;line-height:1px;font-size:0;background:' + line + ';';
+    out.push('<tr><td style="padding:' + pad + ';"><div style="' + bar + '">&nbsp;</div></td></tr>');
+  };
+
+  /* ---- masthead ---- */
+  let head = "";
+  if (s.kicker) head += '<p style="' + kicker + '">' + inlineMarkup(esc(s.kicker), accent) + "</p>";
+  if (s.title)  head += '<h1 style="' + h1Style + '">' + inlineMarkup(esc(s.title), accent) + "</h1>";
+  if (head) row(alignC ? '<div style="text-align:center;">' + head + "</div>" : head, "30px " + padX + "px 0");
+  if (s.intro) row(paragraphs(s.intro, pStyle, accent), "16px " + padX + "px 0");
+
+  /* ---- sections ---- */
+  (s.sections || []).forEach((sec, si) => {
+    const urls = (sec.layout === "words" || sec.layout === "recs") ? [] : lines(sec.urls);
+    const hasAny = sec.heading || sec.body || urls.length ||
+                   (sec.layout === "recs" && (sec.recs || []).length);
+    if (!hasAny) return;
+
+    if (si > 0 || s.intro || head) rule(si === 0 ? "22px" : "30px");
+
+    let block = "";
+    if (sec.heading) block += '<h2 style="' + h2Style + '">' + inlineMarkup(esc(sec.heading), accent) + "</h2>";
+    if (sec.body)    block += paragraphs(sec.body, pStyle, accent);
+    if (block) row(block);
+
+    if (sec.layout === "recs"){
+      /* A plain list: what kind of thing it is, then the thing, then one line on
+         why. No images, nothing to load — it just reads. */
+      const recs = (sec.recs || []).filter(r => (r.title || "").trim() || (r.url || "").trim());
+      if (recs.length){
+        const kindSty = "font-family:" + MONO + ";font-size:10.5px;letter-spacing:.14em;color:" + muted + ";";
+        const noteSty = "font-family:" + BODY + ";font-size:" + Math.max(12, fsz - 2) +
+                        "px;line-height:1.5;color:" + muted + ";";
+        const html = recs.map(r => {
+          const title = esc((r.title || r.url || "").trim());
+          const link  = (r.url || "").trim();
+          const shown = link
+            ? '<a href="' + esc(link) + '" style="color:' + accent + ';text-decoration:none;' +
+              'border-bottom:1px solid ' + accent + ';">' + title + "</a>"
+            : '<span style="color:' + ink + ';">' + title + "</span>";
+          return '<p style="margin:0 0 13px;font-family:' + BODY + ";font-size:" + fsz +
+                 "px;line-height:1.5;color:" + ink + ';">' +
+                 '<span style="' + kindSty + '">' + esc((r.kind || "").trim()) + "</span>" +
+                 (r.kind ? "&nbsp;&nbsp;" : "") + shown +
+                 (r.note ? '<br><span style="' + noteSty + '">' + inlineMarkup(esc(r.note), accent) + "</span>" : "") +
+                 "</p>";
+        }).join("");
+        row(html, (block ? "4px" : "0") + " " + padX + "px 0");
+      }
+    } else if (sec.layout === "words"){
+      /* nothing after the writing — any urls left behind by a layout change stay
+         in the file but are not published */
+    } else if (sec.layout === "stack" && urls.length){
+      /* STACKED — one block per image: picture, whose it is, what they said.
+         No swiping; each one gets its own moment down the page. */
+      /* Each pet is a CARD — a bordered box holding the painting and its
+         details, so it reads as one object rather than a loose image with text
+         under it. Tables, because Outlook's engine ignores a bordered div. */
+      const cardW   = s.cardstyle === "none" ? 0 : (s.cardstyle === "hairline" ? 1 : 2);
+      const cardPad = cardW ? 14 : 0;
+      const cardBg  = s.cardbg || paper;
+      const picW    = inner - (cardPad + cardW) * 2;
+
+      /* no text-transform — these labels are yours to word, so "name:" stays
+         lowercase and "NAME:" stays shouted, exactly as typed */
+      const labSty = "font-family:" + MONO + ";font-size:11px;letter-spacing:.1em;color:" + muted + ";";
+      const valSty = "font-family:" + BODY + ";font-size:" + fsz + "px;line-height:" + lead +
+                     ";color:" + ink + ";letter-spacing:0;text-transform:none;";
+
+      urls.forEach((raw, i) => {
+        const u = resolveUrl(raw);
+        if (!u) return;
+        const d = petFor(sec, raw) || {};
+
+        let inner_ =
+          '<img src="' + esc(emailSrc(u, picW)) + '" alt="' + esc(d.name || altFor(raw, sec.heading, i)) + '" width="' + picW + '" ' +
+          'style="display:block;width:100%;max-width:' + picW + 'px;height:auto;' + imgBorder + '">';
+
+        if (d.name)
+          inner_ += '<p style="margin:' + (cardW ? 12 : 12) + 'px 0 0;' + labSty + '">' +
+                    esc(s.namelabel || "name:") + ' <span style="' + valSty + '">' +
+                    inlineMarkup(esc(d.name), accent) + "</span></p>";
+        if (d.words)
+          inner_ += '<p style="margin:7px 0 0;' + labSty + '">' +
+                    esc(s.biolabel || "word from the owner:") + ' <span style="' + valSty + '">' +
+                    inlineMarkup(esc(d.words), accent).replace(/\n/g, "<br>") + "</span></p>";
+
+        const card = cardW
+          ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" ' +
+            'style="width:100%;border-collapse:separate;"><tr><td style="background:' + cardBg +
+            ';border:' + cardW + 'px solid ' + ink + ';' + (rad ? "border-radius:" + rad + "px;" : "") +
+            'padding:' + cardPad + 'px;">' + inner_ + "</td></tr></table>"
+          : inner_;
+
+        row(card, (i === 0 && block ? "4px" : "18px") + " " + padX + "px 0");
+      });
+    } else if (urls.length === 1){
+      /* one scan — just show it, full width, nothing to swipe */
+      row(
+        '<img src="' + esc(emailSrc(resolveUrl(urls[0]), inner)) + '" alt="' + esc(altFor(urls[0], sec.heading, 0)) + '" width="' + inner + '" ' +
+        'style="display:block;width:100%;max-width:' + inner + 'px;height:auto;' + imgBorder + '">',
+        (block ? "4px" : "0") + " " + padX + "px 0"
+      );
+    } else if (urls.length > 1){
+      let strip = "";
+      if (s.swipelabel) strip += '<p style="' + swipeSty + '">' + esc(s.swipetext || "swipe \u2192") + "</p>";
+
+      /* THE GALLERY.
+         overflow-x gives a real thumb-swipe on iOS Mail / Apple Mail / Gmail app.
+         Clients that ignore it wrap the images onto separate lines and the reader
+         scrolls down instead — that is the fallback, and it is fine.
+
+         Scrolling is LINEAR by default: no scroll-snap, which is the thing that
+         yanks you to the next picture when you flick.
+
+         We deliberately do NOT set -webkit-overflow-scrolling at all. Setting it
+         to "auto" forces WebKit's old non-accelerated path, which on Apple Mail
+         for iPhone feels sticky and stuttery (reported 15 Sep; Gmail on Android
+         was unaffected because it doesn't use WebKit). The property has been
+         deprecated since iOS 13 and momentum is the default, so the fix is to
+         leave it alone and let iOS scroll the way iOS scrolls. Momentum is not
+         the same thing as snapping — it's just how a thumb-flick is supposed to
+         feel. Turn snapping back on in Look if you ever want it. */
+      const snap = s.scrollmode === "snap";
+      strip +=
+        '<div style="overflow-x:auto;overflow-y:hidden;white-space:nowrap;' +
+        (snap ? "scroll-snap-type:x mandatory;" : "") +
+        'overscroll-behavior-x:contain;font-size:0;line-height:0;max-width:100%;">';
+
+      const bleed  = s.galleryedge === "full";
+      const gWidth = bleed ? W : inner;               // room the strip actually has
+      const peekPx = Math.round(gWidth * peek / 100);
+      const widest = widestAspect(urls);
+
+      urls.forEach((raw, i) => {
+        const u = resolveUrl(raw);
+        if (!u) return;                     // unknown name — skip, flagged in the size bar
+        const gap = (i === urls.length - 1 ? "0" : gapPx + "px");
+        const snapAlign = snap ? "scroll-snap-align:start;" : "";
+        if (widest){
+          /* percent of the row, scaled by this image's shape. Height stays auto,
+             so they all land on the same height and the whole thing follows the
+             screen width instead of being nailed to a desktop pixel size. */
+          const d = IMG_SIZE[u];
+          const pct = peek * (d.w / d.h) / widest;
+          const px  = Math.round(gWidth * pct / 100);     // for clients that need a number
+          strip +=
+            '<img src="' + esc(emailSrc(u, px)) + '" alt="' + esc(altFor(u, sec.heading, i)) + '" ' +
+            'width="' + px + '" ' +
+            'style="display:inline-block;vertical-align:top;width:' + pct.toFixed(2) + '%;' +
+            'max-width:' + px + 'px;height:auto;' + imgBorder + snapAlign +
+            'margin:0 ' + gap + ' 0 0;">';
+        } else {
+          strip +=
+            '<img src="' + esc(emailSrc(u, peekPx)) + '" alt="' + esc(altFor(u, sec.heading, i)) + '" width="' + peekPx + '" ' +
+            'style="display:inline-block;vertical-align:top;width:' + peek + '%;max-width:' + peekPx + 'px;' +
+            'height:auto;' + imgBorder + snapAlign +
+            'margin:0 ' + gap + ' 0 0;">';
+        }
+      });
+      strip += "</div>";
+      row(strip, (block ? "4px" : "0") + " " + (bleed ? "0" : padX + "px") + " 0");
+    }
+
+    let after = "";
+    if (sec.caption) after += '<p style="' + capStyle + '">' + inlineMarkup(esc(sec.caption), ink) + "</p>";
+    if (sec.linkText && sec.linkUrl){
+      const face = "font-family:" + MONO + ";font-size:11px;letter-spacing:.1em;text-transform:uppercase;";
+      let a;
+      if (s.btnstyle === "solid"){
+        a = '<a href="' + esc(sec.linkUrl) + '" style="' + face + 'display:inline-block;background:' + accent +
+            ';color:' + paper + ';text-decoration:none;padding:11px 18px;' + (rad ? "border-radius:" + rad + "px;" : "") + '">' +
+            esc(sec.linkText) + " &rarr;</a>";
+      } else if (s.btnstyle === "outline"){
+        a = '<a href="' + esc(sec.linkUrl) + '" style="' + face + 'display:inline-block;border:1px solid ' + accent +
+            ';color:' + accent + ';text-decoration:none;padding:10px 17px;' + (rad ? "border-radius:" + rad + "px;" : "") + '">' +
+            esc(sec.linkText) + " &rarr;</a>";
+      } else {
+        a = '<a href="' + esc(sec.linkUrl) + '" style="color:' + accent +
+            ';text-decoration:none;border-bottom:1px solid ' + accent + ';padding-bottom:2px;">' +
+            esc(sec.linkText) + " &rarr;</a>";
+      }
+      after += '<p style="margin:12px 0 0;' + (s.btnstyle === "text" ? face : "") + '">' + a + "</p>";
+    }
+    if (after) row(after, "0 " + padX + "px 0");
+  });
+
+  /* ---- sign-off ---- */
+  const linkList = parseLinks(s.links);
+  if (s.signoff || linkList.length || s.unsub){
+    rule("30px");
+    if (s.signoff) row(alignC ? '<div style="text-align:center;">' + paragraphs(s.signoff, pStyle, accent) + "</div>" : paragraphs(s.signoff, pStyle, accent), "0 " + padX + "px 0");
+    if (linkList.length){
+      const html = linkList.map(l =>
+        '<a href="' + esc(l.url) + '" style="color:' + accent + ';text-decoration:none;border-bottom:1px solid ' + line + ';">' + esc(l.label) + "</a>"
+      ).join('<span style="color:' + line + ';"> &nbsp;·&nbsp; </span>');
+      row('<p style="margin:6px 0 0;font-family:' + MONO + ';font-size:11.5px;letter-spacing:.06em;line-height:2;' +
+          (alignC ? "text-align:center;" : "") + '">' + html + "</p>", "10px " + padX + "px 0");
+    }
+    if (s.unsub){
+      row('<p style="margin:0;font-family:' + MONO + ';font-size:10px;letter-spacing:.05em;color:' + muted + ';">' +
+        '<a href="{{ unsubscribe_link }}" style="color:' + muted + ';">unsubscribe</a></p>', "18px " + padX + "px 0");
+    }
+  }
+
+  return (
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" ' +
+    'style="width:100%;background:' + paper + ';margin:0;padding:0;">' +
+      '<tr><td align="center" style="padding:0;">' +
+        /* table-layout:fixed matters. The swipe strip holds fixed-width images on
+           one nowrap line; with the default auto layout a table cell grows to its
+           content, so 28 images dragged the whole email out to ~12000px wide and
+           the reader got a horizontal scrollbar. Fixed layout pins the column to
+           the table width and lets the strip scroll inside it, as intended. */
+        '<table role="presentation" width="' + W + '" cellpadding="0" cellspacing="0" border="0" ' +
+        'style="width:100%;max-width:' + W + 'px;table-layout:fixed;background:' + paper + ';">' +
+          out.join("") +
+          '<tr><td style="padding:0 ' + padX + 'px 34px;font-size:0;line-height:0;">&nbsp;</td></tr>' +
+        "</table>" +
+      "</td></tr>" +
+    "</table>"
+  );
+}
+
+/* Squeeze the whitespace between tags. Never touches text inside them. */
+function minify(html){
+  return html.replace(/>\s+</g, "><").replace(/\s{2,}/g, " ").trim();
+}
+
+/* ------------------------------------------------------------------ *
+ * FORM  <->  STATE
+ * ------------------------------------------------------------------ */
+const secWrap = document.getElementById("sections");
+
+/* A slim bar above every section so a new one can go exactly where you want it,
+   instead of only on the end. The buttons say what you get, so you never have to
+   add one and then hunt for a layout dropdown. */
+function insertBar(at){
+  const d = document.createElement("div");
+  d.className = "insbar";
+  d.innerHTML =
+    '<span class="insline"></span>' +
+    '<button class="tiny ghost" data-new="words" data-at="' + at + '">+ words</button>' +
+    '<button class="tiny ghost" data-new="gallery" data-at="' + at + '">+ words &amp; images</button>' +
+    '<button class="tiny ghost" data-new="stack" data-at="' + at + '">+ pet portraits</button>' +
+    '<button class="tiny ghost" data-new="recs" data-at="' + at + '">+ recommendations</button>' +
+    '<span class="insline"></span>';
+  d.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-new]");
+    if (!b) return;
+    e.preventDefault();
+    const sec = newSection();
+    sec.layout = b.dataset.new;
+    if (sec.layout === "stack") sec.heading = "pet portraits";
+    if (sec.layout === "recs")  sec.heading = "what I've been consuming";
+    S.sections.splice(+b.dataset.at, 0, sec);
+    renderSections(); update();
+    const fresh = secWrap.querySelectorAll("fieldset")[+b.dataset.at];
+    if (fresh){
+      fresh.scrollIntoView({ behavior:"smooth", block:"center" });
+      const h = fresh.querySelector('[data-f="heading"]');
+      if (h) setTimeout(() => h.focus(), 300);
+    }
+  });
+  return d;
+}
+
+function renderSections(){
+  secWrap.innerHTML = "";
+  S.sections.forEach((sec, i) => {
+    secWrap.appendChild(insertBar(i));
+    const fs = document.createElement("fieldset");
+    fs.innerHTML =
+      "<legend>Section " + (i + 1) + "</legend>" +
+      '<div class="sec-head">' +
+        '<span class="n">' + (sec.heading ? esc(sec.heading) : "untitled") + "</span>" +
+        '<button class="tiny ghost" data-act="up" ' + (i === 0 ? "disabled" : "") + ">&uarr;</button>" +
+        '<button class="tiny ghost" data-act="down" ' + (i === S.sections.length - 1 ? "disabled" : "") + ">&darr;</button>" +
+        '<button class="tiny danger" data-act="del">remove</button>' +
+      "</div>" +
+      '<label>Heading</label><input type="text" data-f="heading" value="' + esc(sec.heading) + '" placeholder="the sketchbook">' +
+      "<label>What you want to say</label>" +
+      '<textarea data-f="body" rows="5" placeholder="Write about it here.">' + esc(sec.body) + "</textarea>" +
+      '<p class="hint">Blank line = new paragraph. **bold** and [link](url) work.</p>' +
+      '<label>Layout</label>' +
+      '<select data-f="layout">' +
+        '<option value="words"' + (sec.layout === "words" ? " selected" : "") + '>Just words — no images</option>' +
+        '<option value="gallery"' + (sec.layout === "gallery" || !sec.layout ? " selected" : "") + '>Words + a swipe gallery</option>' +
+        '<option value="stack"' + (sec.layout === "stack" ? " selected" : "") + '>Pet portraits — a card each, with a name and their words</option>' +
+        '<option value="recs"' + (sec.layout === "recs" ? " selected" : "") + '>Recommendations — a list of links</option>' +
+      "</select>" +
+      (sec.layout === "words" || sec.layout === "recs" ? "" :
+      "<label>Image URLs or filenames — one per line</label>" +
+      '<textarea data-f="urls" class="urls" rows="5" placeholder="https://cdn.shopify.com/…/scan-01.jpg?width=1200">' + esc(sec.urls) + "</textarea>" +
+      '<p class="hint">Shopify → Content → Files. Copy each link, then add <b>?width=1200</b> on the end so the scans don\'t take a minute to load on mobile data.</p>' +
+      '<div class="thumbs" data-thumbs></div>' +
+      '<div class="petlist" data-pets></div>') +
+      '<div class="reclist" data-recs></div>' +
+      '<label>Caption under the gallery (optional)</label><input type="text" data-f="caption" value="' + esc(sec.caption) + '">' +
+      '<div class="grid2" style="margin-top:4px">' +
+        '<div><label>Link text (optional)</label><input type="text" data-f="linkText" value="' + esc(sec.linkText) + '" placeholder="see the full page"></div>' +
+        '<div><label>Link URL</label><input type="url" data-f="linkUrl" value="' + esc(sec.linkUrl) + '" placeholder="https://…"></div>' +
+      "</div>";
+
+    fs.addEventListener("change", (e) => {
+      if (e.target.dataset.f === "layout"){
+        S.sections[i].layout = e.target.value;
+        renderSections(); update();
+      }
+    });
+    fs.addEventListener("input", (e) => {
+      const f = e.target.dataset.f;
+      if (!f || f === "layout") return;
+      S.sections[i][f] = e.target.value;
+      if (f === "heading") fs.querySelector(".n").textContent = e.target.value || "untitled";
+      if (f === "urls") drawThumbs(fs, i);
+      if (f === "layout"){ renderSections(); }
+      update();
+    });
+    fs.addEventListener("click", (e) => {
+      const act = e.target.dataset.act;
+      if (!act) return;
+      e.preventDefault();
+      if (act === "del"){
+        if (S.sections.length === 1) S.sections = [ newSection() ];
+        else S.sections.splice(i, 1);
+      }
+      if (act === "up")   S.sections.splice(i - 1, 0, S.sections.splice(i, 1)[0]);
+      if (act === "down") S.sections.splice(i + 1, 0, S.sections.splice(i, 1)[0]);
+      renderSections(); update();
+    });
+    drawThumbs(fs, i);
+    drawPets(fs, i);
+    drawRecs(fs, i);
+    secWrap.appendChild(fs);
+  });
+  secWrap.appendChild(insertBar(S.sections.length));
+}
+
+/* ---- recommendations: a kind, a title, a link, and an optional line -------- */
+function drawRecs(fs, i){
+  const box = fs.querySelector("[data-recs]");
+  if (!box) return;
+  const sec = S.sections[i];
+  if (sec.layout !== "recs"){ box.innerHTML = ""; return; }
+  sec.recs = sec.recs || [];
+
+  const opts = (k) => REC_KINDS.map(o =>
+    '<option value="' + o + '"' + (o === k ? " selected" : "") + ">" + o + "</option>").join("");
+
+  box.innerHTML =
+    sec.recs.map((r, n) => {
+      const known = REC_KINDS.includes(r.kind);
+      return '<div class="recrow" data-n="' + n + '">' +
+        '<div class="recline">' +
+          '<select data-r="kind">' + opts(known ? r.kind : "other") + "</select>" +
+          '<input type="text" data-r="custom" class="reccustom" placeholder="call it what you like" ' +
+            'value="' + esc(known ? "" : (r.kind || "")) + '"' + (known ? " hidden" : "") + ">" +
+          '<input type="text" data-r="title" placeholder="what it\'s called" value="' + esc(r.title || "") + '">' +
+        "</div>" +
+        '<input type="url" data-r="url" placeholder="paste the link" value="' + esc(r.url || "") + '">' +
+        '<input type="text" data-r="note" placeholder="one line on why (optional)" value="' + esc(r.note || "") + '">' +
+        '<button class="tiny danger recdel" data-recdel="' + n + '">remove</button>' +
+      "</div>";
+    }).join("") +
+    (sec.recs.length ? "" : '<p class="hint" style="margin:2px 0 8px">Nothing recommended yet.</p>') +
+    '<div class="petadd"><button data-recadd="1">+ add a recommendation</button>' +
+      '<span class="hint" style="margin:0">a song, a film, a book, anything</span></div>';
+
+  box.oninput = box.onchange = (e) => {
+    const f = e.target.dataset.r;
+    if (!f) return;
+    const row = e.target.closest(".recrow");
+    const n = +row.dataset.n;
+    const rec = sec.recs[n];
+    if (f === "kind"){
+      const custom = row.querySelector('[data-r="custom"]');
+      if (e.target.value === "other"){
+        custom.hidden = false;           // let them name it themselves
+        rec.kind = custom.value || "";
+        custom.focus();
+      } else {
+        custom.hidden = true;
+        rec.kind = e.target.value;
+      }
+    } else if (f === "custom"){
+      rec.kind = e.target.value;
+    } else {
+      rec[f] = e.target.value;
+    }
+    update();
+  };
+
+  box.onclick = (e) => {
+    const del = e.target.closest("[data-recdel]");
+    if (del){
+      e.preventDefault();
+      const n = +del.dataset.recdel;
+      const r = sec.recs[n];
+      if (!confirm("Remove " + (r.title ? '"' + r.title + '"' : "this recommendation") + "?")) return;
+      sec.recs.splice(n, 1);
+      drawRecs(fs, i); update();
+      return;
+    }
+    if (!e.target.closest("[data-recadd]")) return;
+    e.preventDefault();
+    sec.recs.push({ kind:"song", title:"", url:"", note:"" });
+    drawRecs(fs, i); update();
+    const rows = box.querySelectorAll(".recrow");
+    const last = rows[rows.length - 1];
+    if (last) last.querySelector('[data-r="title"]').focus();
+  };
+}
+
+/* ---- stacked sections: a name and the owner's words per image -------------
+   Keyed by the image's filename (or url), so reordering can't scramble which
+   words belong to which painting. Pre-filled by gallery.py from the pet form. */
+function drawPets(fs, i){
+  const box = fs.querySelector("[data-pets]");
+  if (!box) return;
+  const sec = S.sections[i];
+  if (sec.layout !== "stack"){ box.innerHTML = ""; return; }
+
+  const urls = lines(sec.urls);
+  sec.pets = sec.pets || {};
+  /* No early return on an empty section — the add form IS the way you start one,
+     so it has to be there before there is anything to show. */
+
+  const petOpts = Object.keys(PET_DB).sort((a, b) =>
+      (PET_DB[a].pet || "").toLowerCase() < (PET_DB[b].pet || "").toLowerCase() ? -1 : 1)
+    .map(e => '<option value="' + esc(petLabel(e)) + '">').join("");
+  const imgOpts = Object.keys(IMG_LIB).sort()
+    .map(k => '<option value="' + esc(k) + '">').join("");
+
+  box.innerHTML =
+    '<datalist id="pets-dl-' + i + '">' + petOpts + "</datalist>" +
+    '<datalist id="imgs-dl-' + i + '">' + imgOpts + "</datalist>" +
+    urls.map((u, n) => {
+      const d = petFor(sec, u) || { name:"", words:"" };
+      const t = thumbUrl(u);
+      return '<div class="petrow" data-u="' + esc(u) + '">' +
+        (t ? '<img src="' + esc(t) + '" alt="">' : '<div class="pet-nope">?</div>') +
+        '<div class="petfields">' +
+          '<input type="text" data-p="pick" list="pets-dl-' + i + '" class="pick" ' +
+            'placeholder="' + (Object.keys(PET_DB).length
+              ? "find them in the pet entries…" : "load pets.json to search entries") + '">' +
+          '<label class="petlab">name:</label>' +
+          '<input type="text" data-p="name" placeholder="what to call them" value="' + esc(d.name) + '">' +
+          '<label class="petlab">word from the owner:</label>' +
+          '<textarea data-p="words" rows="3" placeholder="their story — theirs or one you made up">' + esc(d.words) + "</textarea>" +
+        "</div>" +
+        '<span class="petn">' + (n + 1) + "</span>" +
+        '<button class="tiny danger petdel" data-del="' + esc(u) + '">remove</button>' +
+      "</div>";
+    }).join("") +
+    (urls.length ? "" :
+      '<p class="hint" style="margin:2px 0 8px">No pets in this section yet. ' +
+      'Pick a painting and whose pet it is, then hit add.</p>') +
+    '<div class="petadd">' +
+      '<input type="text" data-add="img" list="imgs-dl-' + i + '" placeholder="1 — pick the painting">' +
+      '<input type="text" data-add="pet" list="pets-dl-' + i + '" placeholder="2 — pick whose pet it is">' +
+      '<button data-add="go">+ add this pet</button>' +
+    "</div>" +
+    '<p class="hint">Name and bio are yours to edit — type straight over them, or write a ' +
+    'story from scratch for a stray that never came through the form.<br>' +
+    'Or name your scans after the owner\'s email before running <b>prep</b> and they arrive ' +
+    'filled in.</p>';
+
+  box.oninput = (e) => {
+    const f = e.target.dataset.p;
+    if (!f) return;
+    const row = e.target.closest(".petrow");
+    /* write back to whichever key already exists, so a filename-keyed entry
+       from gallery.py isn't duplicated under the full url */
+    /* Always settle on the FILENAME as the key. A full url carries a ?v= that
+       changes when an image is re-uploaded, which would orphan the details. */
+    const raw = row.dataset.u;
+    const key = (sec.pets && sec.pets[raw]) ? raw : baseName(raw);
+    sec.pets[key] = sec.pets[key] || { name:"", words:"" };
+
+    if (f === "pick"){
+      /* Choosing someone from the entries fills both boxes. Typed by hand it does
+         nothing until it matches, so you can't half-apply an entry. */
+      const email = petFromLabel(e.target.value);
+      if (!email) return;
+      const d = PET_DB[email];
+      sec.pets[key] = { name: d.pet || "", words: d.words || "" };
+      row.querySelector('[data-p="name"]').value  = sec.pets[key].name;
+      row.querySelector('[data-p="words"]').value = sec.pets[key].words;
+      e.target.value = "";
+      update();
+      return;
+    }
+    sec.pets[key][f] = e.target.value;
+    update();
+  };
+
+  box.onclick = (e) => {
+    const del = e.target.closest("[data-del]");
+    if (del){
+      e.preventDefault();
+      const u = del.dataset.del;
+      const d = petFor(sec, u);
+      if (!confirm("Remove " + (d && d.name ? d.name : "this pet") + " from the section?" +
+                   ((d && (d.name || d.words)) ? "\n\nThe name and words go with it." : ""))) return;
+      sec.urls = lines(sec.urls).filter(x => x !== u).join("\n");
+      delete sec.pets[u];
+      const ta = fs.querySelector('[data-f="urls"]');
+      if (ta) ta.value = sec.urls;
+      drawThumbs(fs, i); drawPets(fs, i); update();
+      return;
+    }
+
+    if (!e.target.closest('[data-add="go"]')) return;
+    e.preventDefault();
+    const imgEl = box.querySelector('[data-add="img"]');
+    const petEl = box.querySelector('[data-add="pet"]');
+    const img = imgEl.value.trim();
+
+    if (!img){ imgEl.focus(); flash("pick a painting first"); return; }
+    if (!resolveUrl(img)){
+      flash(Object.keys(IMG_LIB).length
+        ? "no image called that — pick one from the list"
+        : "load library.json first, then the paintings appear in that list");
+      imgEl.focus(); return;
+    }
+    if (lines(sec.urls).includes(img)){ flash("that painting is already in this section"); return; }
+
+    const email = petFromLabel(petEl.value);
+    sec.urls = lines(sec.urls).concat([img]).join("\n");
+    sec.pets[img] = email
+      ? { name: PET_DB[email].pet || "", words: PET_DB[email].words || "" }
+      : { name: petEl.value.trim(), words: "" };
+
+    const ta = fs.querySelector('[data-f="urls"]');
+    if (ta) ta.value = sec.urls;
+    drawThumbs(fs, i); drawPets(fs, i); update();
+    flash(email ? "added " + PET_DB[email].pet : "added");
+  };
+}
+
+/* ---- reorder images by dragging a thumbnail, or with the ◀ ▶ buttons -------
+   The textarea is still the source of truth; these controls just rewrite it. */
+function thumbUrl(u){
+  const r = resolveUrl(u);
+  return r ? r + (r.includes("?") ? "&" : "?") + "width=160" : "";
+}
+
+function drawThumbs(fs, i, markN){
+  const box = fs.querySelector("[data-thumbs]");
+  if (!box) return;
+  const urls = lines(S.sections[i].urls);
+  if (!urls.length){ box.innerHTML = ""; return; }
+
+  box.innerHTML = urls.map((u, n) => {
+    const t = thumbUrl(u);
+    return '<div class="thumb' + (n === markN ? " just" : "") + (t ? "" : " missing") +
+      '" draggable="true" data-n="' + n + '" title="' + esc(u) + '">' +
+      '<span class="idx">' + (n + 1) + "</span>" +
+      (t ? '<img src="' + esc(t) + '" alt="">'
+         : '<div class="nope">not in<br>library</div>') +
+      '<div class="bar">' +
+        '<button data-m="l"' + (n === 0 ? " disabled" : "") + ' title="move left">&#9664;</button>' +
+        '<button data-m="r"' + (n === urls.length - 1 ? " disabled" : "") + ' title="move right">&#9654;</button>' +
+        '<button data-m="x" class="x" title="remove">&times;</button>' +
+      "</div>" +
+    "</div>";
+  }).join("");
+
+  const commit = (arr, markN) => {
+    S.sections[i].urls = arr.join("\n");
+    const ta = fs.querySelector('[data-f="urls"]');
+    if (ta) ta.value = S.sections[i].urls;
+    const sl = box.scrollLeft;
+    drawThumbs(fs, i, markN);
+    const b2 = fs.querySelector("[data-thumbs]");
+    if (b2) b2.scrollLeft = sl;        // innerHTML wipes scroll; put it back
+    drawPets(fs, i);
+    update();
+  };
+
+  box.onclick = (e) => {
+    const b = e.target.closest("button[data-m]");
+    if (!b) return;
+    e.preventDefault();
+    const thumb = b.closest(".thumb");
+    const n = +thumb.dataset.n;
+    const a = lines(S.sections[i].urls);
+    const m = b.dataset.m;
+
+    /* A nudge shifts this image one slot sideways. If we left the strip where it
+       was, the image would slide out from under the pointer and you'd have to
+       chase it. So we scroll the strip by exactly one slot in the same direction:
+       the image keeps its place on screen while its place in the ORDER changes,
+       and the same button stays under the cursor for the next click. */
+    const step = thumb.offsetWidth + 8;          // 8 = the flex gap
+    const keep = box.scrollLeft;
+    let shift = 0;
+
+    if (m === "x"){
+      /* deleting an image loses its place in the order and, on a pet card, the
+         name and words with it — worth one keypress to confirm */
+      const extra = (S.sections[i].pets && petFor(S.sections[i], a[n]))
+        ? "\n\nIts name and words go too." : "";
+      if (!confirm("Remove image " + (n + 1) + " from this section?" + extra)) return;
+      a.splice(n, 1);
+    }
+    if (m === "l" && n > 0)              { a.splice(n - 1, 0, a.splice(n, 1)[0]); shift = -step; }
+    if (m === "r" && n < a.length - 1)   { a.splice(n + 1, 0, a.splice(n, 1)[0]); shift =  step; }
+
+    commit(a, m === "x" ? n : n + (shift > 0 ? 1 : shift < 0 ? -1 : 0));
+    box.scrollLeft = keep + shift;
+  };
+
+  /* Everything below binds to the box ELEMENT, which survives a redraw (we only
+     replace its innerHTML). Without this guard every nudge would add another set
+     of listeners, and one drop would end up reordering several times over. */
+  if (box.dataset.wired) return;
+  box.dataset.wired = "1";
+
+  /* Wheel / two-finger scroll over the strip moves the strip sideways instead of
+     the page. We hand the gesture back once the row reaches either end, so the
+     pointer resting here never traps the page. */
+  box.addEventListener("wheel", (e) => {
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!d) return;
+    const max = box.scrollWidth - box.clientWidth;
+    if (max <= 0) return;
+    const room = (d < 0 && box.scrollLeft > 0) || (d > 0 && box.scrollLeft < max - 0.5);
+    if (!room) return;
+    e.preventDefault();
+    box.scrollLeft = Math.max(0, Math.min(max, box.scrollLeft + d));
+  }, { passive: false });
+
+  let from = null;
+  box.addEventListener("dragstart", (e) => {
+    const t = e.target.closest(".thumb");
+    if (!t) return;
+    from = +t.dataset.n;
+    t.classList.add("drag");
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", String(from));   // Firefox needs a payload
+  });
+  box.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    const t = e.target.closest(".thumb");
+    box.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
+    if (t) t.classList.add("over");
+  });
+  box.addEventListener("dragleave", (e) => {
+    const t = e.target.closest(".thumb");
+    if (t) t.classList.remove("over");
+  });
+  box.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const t = e.target.closest(".thumb");
+    if (t === null || from === null) return;
+    const to = +t.dataset.n;
+    if (to === from) { drawThumbs(fs, i); return; }
+    const a = lines(S.sections[i].urls);
+    a.splice(to, 0, a.splice(from, 1)[0]);
+    from = null;
+    commit(a);
+  });
+  box.addEventListener("dragend", () => { from = null; drawThumbs(fs, i); });
+}
+
+function bindTopLevel(){
+  document.querySelectorAll("[data-k]").forEach(el => {
+    el.addEventListener("input", () => {
+      S[el.dataset.k] = (el.type === "checkbox") ? el.checked : el.value;
+      /* colours have two controls on the same key — a swatch and a hex box.
+         Push the new value into the sibling so they never disagree. */
+      document.querySelectorAll('[data-k="' + el.dataset.k + '"]').forEach(o => {
+        if (o !== el && o.type !== "checkbox" && o.value !== el.value) o.value = el.value;
+      });
+      update();
+    });
+  });
+
+  document.getElementById("presets").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-preset]");
+    if (!b) return;
+    e.preventDefault();
+    Object.assign(S, PRESETS[b.dataset.preset] || {});
+    fillTopLevel(); update();
+    flash("look: " + b.textContent.trim());
+  });
+}
+
+/* Whole looks, applied in one click. Only the appearance keys — never your words. */
+const PRESETS = {
+  quiet:   { paper:"#FAF8F2", ink:"#14140F", accent:"#14140F", muted:"#5F5C56", line:"#B9B5AA",
+             font:"sans", headfont:"body", fontsize:"16", leading:"1.62", titlesize:"27",
+             width:"600", pad:"22", align:"left", rulestyle:"hairline", btnstyle:"text",
+             radius:"0", gap:"10", border:true },
+  inkbone: { paper:"#F3F1EA", ink:"#141414", accent:"#8A1F1F", muted:"#6B6459", line:"#CFC8B8",
+             font:"serif", headfont:"serif", fontsize:"17", leading:"1.72", titlesize:"34",
+             width:"600", pad:"34", align:"center", rulestyle:"thick", btnstyle:"outline",
+             radius:"0", gap:"10", border:true },
+  night:   { paper:"#14140F", ink:"#F2EFE6", accent:"#E8C547", muted:"#95907F", line:"#3A382E",
+             font:"sans", headfont:"sans", fontsize:"16", leading:"1.7", titlesize:"34",
+             width:"600", pad:"22", align:"left", rulestyle:"hairline", btnstyle:"solid",
+             radius:"10", gap:"10", border:false },
+  gallery: { paper:"#FFFFFF", ink:"#1A1A1A", accent:"#1A1A1A", muted:"#7A7A7A", line:"#E2E2E2",
+             font:"serif", headfont:"sans", fontsize:"16", leading:"1.85", titlesize:"27",
+             width:"680", pad:"34", align:"center", rulestyle:"none", btnstyle:"text",
+             radius:"0", gap:"28", border:false },
+  riso:    { paper:"#FFF7E4", ink:"#1B1B3A", accent:"#FF4B3E", muted:"#6E6A86", line:"#1B1B3A",
+             font:"sans", headfont:"mono", fontsize:"16", leading:"1.6", titlesize:"42",
+             width:"600", pad:"22", align:"left", rulestyle:"dotted", btnstyle:"solid",
+             radius:"22", gap:"18", border:true }
+};
+function fillTopLevel(){
+  document.querySelectorAll("[data-k]").forEach(el => {
+    const v = S[el.dataset.k];
+    if (el.type === "checkbox") el.checked = !!v;
+    else el.value = v == null ? "" : v;
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * PREVIEW + SIZE
+ * ------------------------------------------------------------------ */
+const iframe = document.getElementById("preview");
+const sizeEl = document.getElementById("size");
+let lastHtml = "";
+
+function update(){
+  /* Kick off measuring for anything we haven't sized yet. Whatever is already
+     known is used straight away; the rest triggers one more pass when it lands. */
+  const all = S.sections.reduce((a, x) => a.concat(lines(x.urls)), []);
+  measure(all, update);
+
+  lastHtml = minify(buildEmail(S));
+
+  /* The preview shows the generated markup verbatim — the only thing added is a
+     body background, so what you see is genuinely what gets pasted. */
+  iframe.srcdoc =
+    '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    "<style>html,body{margin:0;padding:0;background:" + (S.paper || "#FAF8F2") + ";}</style>" +
+    "</head><body>" + lastHtml + "</body></html>";
+
+  const bytes = new Blob([lastHtml]).size;
+  const kb = (bytes / 1024).toFixed(1);
+  const imgs = S.sections.reduce((n, x) => n + lines(x.urls).length, 0);
+  let note = "";
+  let warn = false;
+  const missing = S.sections.reduce((n, x) => n + unresolved(lines(x.urls)).length, 0);
+  if (missing){
+    note = " — " + missing + " image name" + (missing === 1 ? "" : "s") +
+           " not in the library, load it with “load image library”";
+    warn = true;
+  }
+  if (bytes > 50 * 1024){ note = " — over Shopify's 50KB limit, cut a section"; warn = true; }
+  else if (bytes > 40 * 1024){ note = " — getting close to Shopify's 50KB limit"; warn = true; }
+  sizeEl.className = "size" + (warn ? " warn" : "");
+  sizeEl.innerHTML = "<b>" + kb + " KB</b> of html · " + imgs + " image" + (imgs === 1 ? "" : "s") +
+    " · " + S.sections.filter(x => x.heading || x.body || lines(x.urls).length).length + " sections" + note;
+}
+
+/* ------------------------------------------------------------------ *
+ * BUTTONS
+ * ------------------------------------------------------------------ */
+document.getElementById("add-section").addEventListener("click", () => {
+  S.sections.push(newSection());
+  renderSections(); update();
+  secWrap.lastElementChild.scrollIntoView({ behavior:"smooth", block:"center" });
+});
+
+document.getElementById("add-pets").addEventListener("click", () => {
+  const sec = newSection();
+  sec.heading = "pet portraits";
+  sec.layout  = "stack";
+  S.sections.push(sec);
+  renderSections(); update();
+  secWrap.lastElementChild.scrollIntoView({ behavior:"smooth", block:"center" });
+});
+
+document.getElementById("pv-width").addEventListener("change", (e) => {
+  const wide = e.target.value === "640";
+  iframe.classList.toggle("wide", wide);
+  document.body.classList.toggle("pv-wide", wide);
+});
+
+const copied = document.getElementById("copied");
+function flash(msg){
+  copied.textContent = msg;
+  setTimeout(() => { copied.textContent = ""; }, 2600);
+}
+
+document.getElementById("copy").addEventListener("click", async () => {
+  try{
+    await navigator.clipboard.writeText(lastHtml);
+    flash("copied — paste it into the block");
+  }catch(err){
+    /* clipboard API needs a secure context; fall back to a select-all textarea */
+    const ta = document.createElement("textarea");
+    ta.value = lastHtml;
+    ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    flash("copied");
+  }
+});
+
+function saveBlob(name, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function slug(){
+  return (S.title || "issue").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "issue";
+}
+document.getElementById("download").addEventListener("click", () => {
+  saveBlob(slug() + ".html",
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(S.title) + "</title></head><body>" + lastHtml + "</body></html>",
+    "text/html");
+});
+document.getElementById("save").addEventListener("click", () => {
+  saveBlob(slug() + ".json", JSON.stringify(S, null, 2), "application/json");
+});
+document.getElementById("load").addEventListener("click", () => document.getElementById("file").click());
+document.getElementById("file").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const data = JSON.parse(r.result);
+      S = Object.assign(BLANK(), data);
+      if (!Array.isArray(S.sections) || !S.sections.length) S.sections = [ newSection() ];
+      S.sections = S.sections.map(x => Object.assign(newSection(), x));
+      fillTopLevel(); renderSections(); update();
+      flash("loaded " + f.name);
+    }catch(err){ alert("That file didn't read as a saved issue.\n\n" + err.message); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+});
+document.getElementById("loadlib").addEventListener("click", () => document.getElementById("libfile").click());
+document.getElementById("libfile").addEventListener("change", (e) => {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  let imgs = 0, pets = 0, done = 0;
+
+  files.forEach(f => {
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        const data = JSON.parse(r.result);
+        /* library.json maps name -> "https://…"; pets.json maps email -> {pet,…}.
+           Tell them apart by what the values look like, so either file can be
+           picked in either order and you never have to say which is which. */
+        for (const k in data){
+          const v = data[k];
+          if (typeof v === "string"){ IMG_LIB[k] = v; imgs++; }
+          else if (v && typeof v === "object" && ("pet" in v)){ PET_DB[k] = v; pets++; }
+        }
+      }catch(err){ alert("Couldn't read " + f.name + "\n\n" + err.message); }
+      if (++done === files.length){
+        renderSections(); update();
+        const bits = [];
+        if (imgs) bits.push(imgs + " images");
+        if (pets) bits.push(pets + " pet entries");
+        flash(bits.length ? "loaded " + bits.join(" and ") : "nothing recognised in those files");
+      }
+    };
+    r.readAsText(f);
+  });
+  e.target.value = "";
+});
+
+document.getElementById("clear").addEventListener("click", () => {
+  if (!confirm("Clear everything and start an empty issue?")) return;
+  S = BLANK(); fillTopLevel(); renderSections(); update();
+});
+document.getElementById("demo").addEventListener("click", () => { S = DEMO(); fillTopLevel(); renderSections(); update(); });
+
+/* ------------------------------------------------------------------ *
+ * EXAMPLE ISSUE — placeholder images so the swipe is visible on first open
+ * ------------------------------------------------------------------ */
+function ph(w, h, label, bg, fg){
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' +
+    '<rect width="100%" height="100%" fill="' + bg + '"/>' +
+    '<text x="50%" y="50%" font-family="monospace" font-size="34" fill="' + fg + '" ' +
+    'text-anchor="middle" dominant-baseline="middle">' + label + "</text></svg>";
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+function DEMO(){
+  const s = BLANK();
+  s.kicker = "Issue 01 · August 2026";
+  s.title  = "what I've been drawing";
+  s.intro  = "No algorithm, no likes, no one deciding whether you see this. It just turns up once a month.\n\nThis one's mostly sketchbook.";
+  s.sections = [
+    {
+      heading:"the sketchbook",
+      body:"Filled a whole book this month, which is the first time that's happened since January. Most of it is snakes, which I'm told is a phase.\n\nA few of these will end up as **flash** — the rest just live here.",
+      urls:[ ph(900,1150,"scan 01","#EDE9DE","#14140F"),
+             ph(900,1150,"scan 02","#E3E7E0","#14140F"),
+             ph(900,1150,"scan 03","#EFE2DC","#14140F"),
+             ph(900,1150,"scan 04","#E6E2EC","#14140F") ].join("\n"),
+      caption:"ballpoint, mostly at the kitchen table",
+      linkText:"book one of these", linkUrl:"https://fatmum.co.uk"
+    },
+    {
+      heading:"paintings",
+      body:"Two oils that took far too long and one gouache that took an afternoon. Guess which one I like.",
+      urls:[ ph(1100,900,"painting 01","#DFE4DC","#14140F"),
+             ph(1100,900,"painting 02","#EAE0D4","#14140F"),
+             ph(1100,900,"painting 03","#DCE0E8","#14140F") ].join("\n"),
+      caption:"all three are for sale — reply if you want one",
+      linkText:"", linkUrl:""
+    }
+  ];
+  s.signoff = "That's it. See you at the end of September.\n\n— Aron";
+  s.links = "book a tattoo | https://fatmum.co.uk\nthe shop | https://fatmum.co.uk\ninstagram | https://instagram.com/_fatmum_";
+  return s;
+}
+
+/* ------------------------------------------------------------------ *
+ * GO
+ * ------------------------------------------------------------------ */
+S = DEMO();
+bindTopLevel();
+fillTopLevel();
+renderSections();
+update();
+</script>
+<script>Object.assign(IMG_LIB, {"ed-1-01-sketchbook-01.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-01.jpg?v=1789492237", "ed-1-01-sketchbook-01.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-01.png?v=1789478188", "ed-1-01-sketchbook-02.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-02.jpg?v=1789492237", "ed-1-01-sketchbook-02.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-02.png?v=1789478188", "ed-1-01-sketchbook-03.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-03.jpg?v=1789492237", "ed-1-01-sketchbook-03.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-03.png?v=1789478188", "ed-1-01-sketchbook-04.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-04.jpg?v=1789492238", "ed-1-01-sketchbook-04.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-04.png?v=1789478188", "ed-1-01-sketchbook-05.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-05.jpg?v=1789492237", "ed-1-01-sketchbook-05.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-05.png?v=1789478188", "ed-1-01-sketchbook-06.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-06.jpg?v=1789492237", "ed-1-01-sketchbook-06.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-06.png?v=1789478188", "ed-1-01-sketchbook-07.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-07.jpg?v=1789492238", "ed-1-01-sketchbook-07.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-07.png?v=1789478188", "ed-1-01-sketchbook-08.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-08.jpg?v=1789492237", "ed-1-01-sketchbook-08.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-08.png?v=1789478188", "ed-1-01-sketchbook-09.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-09.jpg?v=1789492237", "ed-1-01-sketchbook-09.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-09.png?v=1789478188", "ed-1-01-sketchbook-10.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-10.jpg?v=1789492237", "ed-1-01-sketchbook-10.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-10.png?v=1789478188", "ed-1-01-sketchbook-11.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-11.jpg?v=1789492237", "ed-1-01-sketchbook-11.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-11.png?v=1789478188", "ed-1-01-sketchbook-12.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-12.jpg?v=1789492237", "ed-1-01-sketchbook-12.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-12.png?v=1789478188", "ed-1-01-sketchbook-13.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-13.jpg?v=1789492237", "ed-1-01-sketchbook-13.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-13.png?v=1789478188", "ed-1-01-sketchbook-14.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-14.jpg?v=1789492237", "ed-1-01-sketchbook-14.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-14.png?v=1789478189", "ed-1-01-sketchbook-15.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-15.jpg?v=1789492238", "ed-1-01-sketchbook-15.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-15.png?v=1789478188", "ed-1-01-sketchbook-16.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-16.jpg?v=1789492237", "ed-1-01-sketchbook-16.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-16.png?v=1789478188", "ed-1-01-sketchbook-17.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-17.jpg?v=1789492237", "ed-1-01-sketchbook-17.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-17.png?v=1789478282", "ed-1-01-sketchbook-18.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-18.jpg?v=1789492237", "ed-1-01-sketchbook-18.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-18.png?v=1789478282", "ed-1-01-sketchbook-19.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-19.jpg?v=1789492237", "ed-1-01-sketchbook-19.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-19.png?v=1789478281", "ed-1-01-sketchbook-20.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-20.jpg?v=1789492237", "ed-1-01-sketchbook-20.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-20.png?v=1789478282", "ed-1-01-sketchbook-21.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-21.jpg?v=1789492237", "ed-1-01-sketchbook-21.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-21.png?v=1789478282", "ed-1-01-sketchbook-22.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-22.jpg?v=1789492237", "ed-1-01-sketchbook-22.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-22.png?v=1789478282", "ed-1-01-sketchbook-23.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-23.jpg?v=1789492237", "ed-1-01-sketchbook-23.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-23.png?v=1789478282", "ed-1-01-sketchbook-24.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-24.jpg?v=1789492237", "ed-1-01-sketchbook-24.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-24.png?v=1789478282", "ed-1-01-sketchbook-25.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-25.jpg?v=1789492237", "ed-1-01-sketchbook-25.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-25.png?v=1789478282", "ed-1-01-sketchbook-26.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-26.jpg?v=1789492237", "ed-1-01-sketchbook-26.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-26.png?v=1789478282", "ed-1-01-sketchbook-27.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-27.jpg?v=1789492237", "ed-1-01-sketchbook-27.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-27.png?v=1789478282", "ed-1-01-sketchbook-28.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-28.jpg?v=1789492237", "ed-1-01-sketchbook-28.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-01-sketchbook-28.png?v=1789478282", "ed-1-02-pet-portaits-01.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-02-pet-portaits-01.jpg?v=1789492237", "ed-1-02-pet-portaits-01.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-02-pet-portaits-01.png?v=1789478282", "ed-1-02-pet-portaits-02.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-02-pet-portaits-02.jpg?v=1789492237", "ed-1-02-pet-portaits-02.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-02-pet-portaits-02.png?v=1789478281", "ed-1-02-pet-portaits-03.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-02-pet-portaits-03.jpg?v=1789492237", "ed-1-02-pet-portaits-03.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-02-pet-portaits-03.png?v=1789478282", "ed-1-02-pet-portaits-04.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-02-pet-portaits-04.jpg?v=1789492237", "ed-1-02-pet-portaits-04.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-02-pet-portaits-04.png?v=1789478282", "ed-1-b-01-pet-portaits-01.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-b-01-pet-portaits-01.jpg?v=1789492237", "ed-1-b-01-pet-portaits-01.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-b-01-pet-portaits-01.png?v=1789484901", "ed-1-b-01-pet-portaits-02.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-b-01-pet-portaits-02.jpg?v=1789492237", "ed-1-b-01-pet-portaits-02.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-b-01-pet-portaits-02.png?v=1789484901", "ed-1-b-01-pet-portaits-03.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-b-01-pet-portaits-03.jpg?v=1789492237", "ed-1-b-01-pet-portaits-03.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-b-01-pet-portaits-03.png?v=1789484901", "ed-1-b-01-pet-portaits-04.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-b-01-pet-portaits-04.jpg?v=1789492237", "ed-1-b-01-pet-portaits-04.png": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-b-01-pet-portaits-04.png?v=1789484901", "ed-1-c-01-pet-portaits-01.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-c-01-pet-portaits-01.jpg?v=1789492305", "ed-1-c-01-pet-portaits-02.jpg": "https://cdn.shopify.com/s/files/1/0520/7123/5759/files/ed-1-c-01-pet-portaits-02.jpg?v=1789492305"});</script><style>
+#save,#download,#loadlib,#libfile{display:none!important}
+.nlph{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;align-items:center}
+.nlph .st{font-size:12px;opacity:.75}
+.nlpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin:6px 0;max-height:320px;overflow:auto;padding:4px;border:1px solid #B9B5AA}
+.nlpick img{width:100%;aspect-ratio:1;object-fit:contain;background:#eee;cursor:pointer;display:block}
+.nlpick .on{outline:3px solid #14140F;outline-offset:-3px;opacity:.45}
+.nltog{display:none}
+@media (max-width:900px){
+  #preview-pane{position:static}
+  body:not(.nlpv) #preview-pane{display:none}
+  body.nlpv #editor{display:none}
+  body.nlpv #preview{min-height:72vh;width:100%;max-width:390px}
+  .nltog{display:block;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;font:600 14px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;padding:13px 18px;background:#14140F;color:#FAF8F2;border:0;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  if (window.parent === window) return;                     // opened on its own: the builder works as before
+  const send = (m) => window.parent.postMessage(Object.assign({ fmnl: 1 }, m), "*");
+  let tm = null, loaded = false, picks = null;
+  const _update = update;
+  update = function(){ _update.apply(this, arguments); if (!loaded) return; clearTimeout(tm); tm = setTimeout(() => send({ t: "state", s: S, html: lastHtml }), 500); };
+  const _render = renderSections;
+  renderSections = function(){
+    _render.apply(this, arguments);
+    document.querySelectorAll("#sections > fieldset").forEach((fs, i) => {
+      const ta = fs.querySelector('textarea[data-f="urls"]');
+      if (!ta) return;
+      const hint = ta.nextElementSibling; if (hint && hint.classList.contains("hint")) hint.textContent = "Add photos from this phone or Mac, pick ones already on Shopify, or paste links (one per line).";
+      const bar = document.createElement("div"); bar.className = "nlph";
+      bar.innerHTML = '<button class="tiny" data-nlup="' + i + '">＋ add photos</button><button class="tiny ghost" data-nllib="' + i + '">already on Shopify</button><span class="st" data-nlst="' + i + '"></span><input type="file" accept="image/*" multiple hidden data-nlfile="' + i + '">';
+      ta.before(bar);
+      if (picks && picks.i === i) bar.after(pickGrid(i));
+    });
+  };
+  function stat(i, msg){ const el = document.querySelector('[data-nlst="' + i + '"]'); if (el) el.textContent = msg; }
+  function addUrl(i, url){
+    const sec = S.sections[i]; if (!sec) return;
+    const have = lines(sec.urls); if (have.includes(url)) return;
+    sec.urls = (sec.urls.trim() ? sec.urls.trim() + "\n" : "") + url;
+    renderSections(); update();
+  }
+  /* shrink before sending: long edge 1600, PNG only when the picture really has see-through bits */
+  function shrink(file){
+    return new Promise((ok, no) => {
+      const img = new Image(), u = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(u);
+        const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        const x = c.getContext("2d"); x.drawImage(img, 0, 0, c.width, c.height);
+        let clear = false;
+        if (/png|webp|gif/.test(file.type)) { const d = x.getImageData(0, 0, c.width, c.height).data; for (let p = 3; p < d.length; p += 16) if (d[p] < 250) { clear = true; break; } }
+        const type = clear ? "image/png" : "image/jpeg", url = c.toDataURL(type, 0.88);
+        ok({ name: file.name.replace(/\.[^.]+$/, "") + (clear ? ".png" : ".jpg"), type: type, data: url.split(",")[1] });
+      };
+      img.onerror = () => { URL.revokeObjectURL(u); no(new Error("can't read " + file.name)); };
+      img.src = u;
+    });
+  }
+  const waiting = {};
+  let seq = 0;
+  function upload(i, files){
+    let n = 0;
+    const next = async () => {
+      if (n >= files.length) { stat(i, "✓ added " + files.length); return; }
+      const f = files[n++]; stat(i, "uploading " + n + " of " + files.length + "…");
+      try {
+        const one = await shrink(f), id = ++seq;
+        const r = await new Promise((ok) => { waiting[id] = ok; send({ t: "upload", id: id, name: one.name, type: one.type, data: one.data }); });
+        if (r.url) addUrl(i, r.url); else { stat(i, "⚠ " + (r.error || "didn't upload")); return; }
+      } catch (e) { stat(i, "⚠ " + e.message); return; }
+      next();
+    };
+    next();
+  }
+  let lib = null;
+  function pickGrid(i){
+    const g = document.createElement("div"); g.className = "nlpick";
+    if (!lib) { g.textContent = "loading your Shopify pictures…"; return g; }
+    if (lib.error) { g.textContent = "⚠ " + lib.error; return g; }
+    const have = lines(S.sections[i].urls).map(baseName);
+    g.innerHTML = lib.files.map((f) => '<img loading="lazy" src="' + esc(f.url + (f.url.includes("?") ? "&" : "?") + "width=160") + '" data-nlpick="' + esc(f.url) + '"' + (have.includes(baseName(f.url)) ? ' class="on"' : "") + ">").join("") || "no pictures yet";
+    return g;
+  }
+  document.addEventListener("click", (e) => {
+    const up = e.target.closest("[data-nlup]"), lb = e.target.closest("[data-nllib]"), pk = e.target.closest("[data-nlpick]");
+    if (up) { e.preventDefault(); document.querySelector('[data-nlfile="' + up.dataset.nlup + '"]').click(); }
+    if (lb) { e.preventDefault(); const i = Number(lb.dataset.nllib); picks = picks && picks.i === i ? null : { i: i }; if (picks && !lib) send({ t: "files" }); renderSections(); }
+    if (pk) { e.preventDefault(); const fs = pk.closest("fieldset"), i = [...document.querySelectorAll("#sections > fieldset")].indexOf(fs); if (i >= 0) addUrl(i, pk.dataset.nlpick); }
+  }, true);
+  document.addEventListener("change", (e) => {
+    const f = e.target.closest("[data-nlfile]"); if (!f || !f.files.length) return;
+    upload(Number(f.dataset.nlfile), [...f.files]); f.value = "";
+  }, true);
+  window.addEventListener("message", (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data || {};
+    if (m.t === "load") {
+      if (m.lib) Object.assign(IMG_LIB, m.lib);
+      S = Object.assign(BLANK(), m.s || {});
+      if (!Array.isArray(S.sections) || !S.sections.length) S.sections = [newSection()];
+      S.sections = S.sections.map((x) => Object.assign(newSection(), x));
+      loaded = true; fillTopLevel(); renderSections(); update();
+      if (m.dark) document.documentElement.style.colorScheme = "light";
+    }
+    if (m.t === "uploaded" && waiting[m.id]) { waiting[m.id](m); delete waiting[m.id]; }
+    if (m.t === "files") { lib = m.r || { error: "no answer" }; if (picks) renderSections(); }
+  });
+  const tog = document.createElement("button"); tog.className = "nltog"; tog.textContent = "Preview";
+  tog.onclick = () => { const on = document.body.classList.toggle("nlpv"); tog.textContent = on ? "Edit" : "Preview"; window.scrollTo(0, 0); };
+  document.body.appendChild(tog);
+  send({ t: "ready" });
+})();
+</script>
+</body>
+</html>

@@ -41,6 +41,7 @@ html{-webkit-text-size-adjust:100%}
 .nt-pop{position:sticky;bottom:40px;z-index:6;display:flex;gap:var(--s2);flex-wrap:wrap;background:var(--face);padding:var(--s2) var(--s2);border-top:1px solid var(--hl)}
 .nt-st-title{font-weight:700;font-size:var(--t3)}.nt-st-h{font-weight:700}
 .rf-chips{display:flex;gap:var(--s2);overflow-x:auto;padding:var(--s2);background:var(--panel2);border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.nws{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--win);color:var(--tx);z-index:5}.nws-bar{display:flex;align-items:center;gap:var(--s2);padding:calc(6px + env(safe-area-inset-top)) var(--s3) 6px;background:var(--face);border-bottom:2px solid var(--dk);flex:none}.nws-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nws-bar .mp-x{cursor:pointer;font-size:20px;padding:0 var(--s2)}#nwsfr{flex:1;width:100%;border:0;background:#fff;display:block}.nws-in{overflow:auto;padding:var(--s3);flex:1;max-width:820px;width:100%;margin:0 auto;box-sizing:border-box}.nws .li .btn{flex:none;margin-left:var(--s1)}
 body.podfull{padding:0!important;background:var(--mbg);overflow:hidden;overscroll-behavior:none}
 body.podfull #tbar,body.podfull #bean,body.podfull .ptr,body.podfull #menu{display:none!important}
 body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}body.podfull .win>.title{display:none}body.podfull .win>.body{padding:0;margin:0;background:none;border:0}
@@ -445,7 +446,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
-const OFFICE_ONLY = ["deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave"];   // these live only in the office script
+const OFFICE_ONLY = ["deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlSave", "nlDel", "nlFiles", "nlUpload"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (STANDALONE) {
@@ -969,7 +970,7 @@ function startGone(r) {
 
 // ── windows ──
 const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["music", "🎵", "Music"],
-  ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
+  ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]];
 APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
 
@@ -6379,6 +6380,88 @@ function tvSheetHtml() {
   }
   return '<div class="mp-shade" data-a="tvsheetx"></div><div class="mp-sheet">' + body + '<div class="mp-sho dim" data-a="tvsheetx">Cancel</div></div>';
 }
+// ── 📰 Newsletter: the old builder inside the app. Drafts live in the office (Drive) with a copy here, photos go to Shopify Files ──
+let NWS = store.get("nws", {}), NWSQ = store.get("nwsq", []), NWSDEL = store.get("nwsdel", []), nwsHtml = {}, nwsBusy = false, nwsErr = "";
+const nwsSave = () => { store.set("nws", NWS); store.set("nwsq", NWSQ); store.set("nwsdel", NWSDEL); };
+const nwsId = () => "nl-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+async function nwsSync() {
+  if (!STANDALONE || nwsBusy || !navigator.onLine) return;
+  nwsBusy = true;
+  try {
+    for (const id of NWSDEL.slice()) { await call("nlDel", KEY, id); NWSDEL = NWSDEL.filter((x) => x !== id); }
+    for (const id of NWSQ.slice()) {
+      const rec = NWS[id];
+      if (!rec) { NWSQ = NWSQ.filter((x) => x !== id); continue; }
+      const sentAt = rec.at, r = await call("nlSave", KEY, rec);
+      if (NWS[id] && NWS[id].at === sentAt) NWSQ = NWSQ.filter((x) => x !== id);   // edited again while sending: send again
+      if (r && r.kept) NWS[id] = Object.assign(r.kept, { synced: 1 });   // the other device had a newer edit
+    }
+    const r = await call("nlList", KEY), all = (r && r.issues) || {};
+    for (const id in all) if (!NWSDEL.includes(id) && (!NWS[id] || (all[id].at || 0) > (NWS[id].at || 0)) && !NWSQ.includes(id)) NWS[id] = all[id];
+    for (const id in NWS) if (!all[id] && !NWSQ.includes(id) && NWS[id].synced) delete NWS[id];   // deleted on the other device
+    for (const id in all) if (NWS[id]) NWS[id].synced = 1;
+    nwsErr = "";
+  } catch (e) { nwsErr = e.message; }
+  nwsBusy = false; nwsSave();
+  const w = stack[stack.length - 1]; if (w && w.kind === "news" && !w.arg) render();
+}
+function nwsTouch(id) { if (!NWSQ.includes(id)) NWSQ.push(id); nwsSave(); clearTimeout(nwsTouch.t); nwsTouch.t = setTimeout(nwsSync, 2500); }
+function winNews(id) {
+  const bar = (mid, right) => '<div class="nws-bar"><span class="mp-x" data-a="' + (id ? "nwslist" : "nwsclose") + '">' + (id ? "‹" : "✕") + "</span><b>" + mid + "</b>" + (right || "") + "</div>";
+  if (id) return '<div class="nws">' + bar('📰 &nbsp;<span id="nwst"></span>', '<button class="btn raised" data-a="nwscopy">Copy for Shopify</button>') + '<iframe id="nwsfr" src="newsletter.html" title="newsletter"></iframe></div>';
+  const list = Object.values(NWS).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const rows = list.map((r) => '<div class="li" data-a="nwsopen" data-arg="' + esc(r.id) + '"><div class="lab"><b>' + esc(r.title || "Untitled") + '</b><div class="dim">' + esc(r.at ? ago(r.at) : "") + (r.kb ? " · " + r.kb + " KB" : "") + (NWSQ.includes(r.id) ? " · not saved to the office yet" : "") + '</div></div><button class="btn raised" data-a="nwsdup" data-arg="' + esc(r.id) + '" title="Copy this issue">⧉</button><button class="btn raised" data-a="nwsdel" data-arg="' + esc(r.id) + '" title="Delete">🗑</button></div>').join("");
+  return '<div class="nws nws-l">' + bar("📰 Newsletter") + '<div class="nws-in">' +
+    '<div class="row" style="gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s3)"><button class="btn raised" data-a="nwsnew">＋ New issue</button><button class="btn raised" data-a="nwsimp">Open an issue.json file</button><input type="file" id="nwsfile" accept=".json,application/json" hidden></div>' +
+    (nwsErr ? '<div class="card sunk bad" style="margin-bottom:var(--s3)">⚠ Couldn\'t reach the office: ' + esc(nwsErr) + ". Your drafts are safe on this device.</div>" : "") +
+    (rows ? '<div class="list sunk">' + rows + "</div>" : '<div class="card sunk">No issues yet. Make one, write it, add photos, then Copy for Shopify and paste it into a Custom HTML block in Shopify Email.</div>') +
+    '<div class="dim" style="margin-top:var(--s3)">What you see in the preview is exactly what Shopify sends. Drafts save as you type and show on every device.</div></div></div>';
+}
+const id0 = () => { const w = stack[stack.length - 1]; return w && w.kind === "news" ? w.arg : ""; };
+function nwsAfter() {
+  const w = stack[stack.length - 1], fr = $("nwsfr"), t = $("nwst");
+  if (t && w && NWS[w.arg]) t.textContent = NWS[w.arg].title || "Untitled";
+  const f = $("nwsfile");
+  if (f && !f.dataset.on) { f.dataset.on = 1; f.onchange = () => { const x = f.files[0]; if (!x) return; const rd = new FileReader(); rd.onload = () => { try { const s = JSON.parse(rd.result); if (!s || !Array.isArray(s.sections)) throw new Error(); const id = nwsId(); NWS[id] = { id: id, title: s.title || x.name.replace(/\.json$/, ""), at: Date.now(), s: s }; nwsTouch(id); open_("news", id); } catch (e) { toast("⚠ That file isn't a saved newsletter issue."); } }; rd.readAsText(x); f.value = ""; }; }
+  if (!id0()) { if (!nwsAfter.synced) { nwsAfter.synced = 1; nwsSync(); } } else nwsAfter.synced = 0;
+}
+window.addEventListener("message", async (e) => {
+  const m = e.data || {}, fr = $("nwsfr");
+  if (!m.fmnl || !fr || e.source !== fr.contentWindow) return;
+  const w = stack[stack.length - 1], id = w && w.kind === "news" ? w.arg : "";
+  const reply = (x) => fr.contentWindow.postMessage(x, "*");
+  if (m.t === "ready" && id) reply({ t: "load", s: (NWS[id] || {}).s || null });
+  if (m.t === "state" && id && NWS[id]) {
+    nwsHtml[id] = m.html;
+    const s = JSON.stringify(m.s);
+    if (s === JSON.stringify(NWS[id].s)) return;
+    Object.assign(NWS[id], { s: m.s, title: (m.s.title || "").trim() || "Untitled", at: Date.now(), kb: Math.round(new Blob([m.html]).size / 102.4) / 10 });
+    const t = $("nwst"); if (t) t.textContent = NWS[id].title;
+    nwsTouch(id);
+  }
+  if (m.t === "upload") {
+    let r;
+    try { r = await call("nlUpload", KEY, m.name, m.type, m.data); } catch (err) { r = { error: err.message }; }
+    reply(Object.assign({ t: "uploaded", id: m.id }, r || { error: "no answer" }));
+  }
+  if (m.t === "files") { let r; try { r = await call("nlFiles", KEY); } catch (err) { r = { error: err.message }; } reply({ t: "files", r: r }); }
+});
+function nwsAct(a, arg) {
+  if (a === "nwsclose") return back();
+  if (a === "nwslist") { back(); setTimeout(nwsSync, 0); return; }
+  if (a === "nwsnew") { const id = nwsId(); NWS[id] = { id: id, title: "Untitled", at: Date.now(), s: null }; nwsSave(); return open_("news", id); }
+  if (a === "nwsopen") return open_("news", arg);
+  if (a === "nwsimp") return $("nwsfile").click();
+  if (a === "nwsdup") { const o = NWS[arg]; if (!o) return; const id = nwsId(); NWS[id] = { id: id, title: (o.title || "Untitled") + " (copy)", at: Date.now(), kb: o.kb, s: JSON.parse(JSON.stringify(Object.assign({}, o.s || {}, { title: ((o.s || {}).title || "") }))) }; nwsTouch(id); return render(); }
+  if (a === "nwsdel") { const o = NWS[arg]; if (!o) return; return ask("Delete “" + (o.title || "Untitled") + "”? It goes from every device.", () => { delete NWS[arg]; NWSQ = NWSQ.filter((x) => x !== arg); if (!NWSDEL.includes(arg)) NWSDEL.push(arg); nwsSave(); render(); nwsSync(); }); }
+  if (a === "nwscopy") {
+    const w = stack[stack.length - 1], h = w && nwsHtml[w.arg];
+    if (!h) return toast("⚠ Still loading, try again in a second.");
+    const ok = () => toast("Copied ✓ In Shopify Email add a Custom HTML block and paste it in.");
+    const fall = () => { const ta = document.createElement("textarea"); ta.value = h; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); let done = false; try { done = document.execCommand("copy"); } catch (e) {} ta.remove(); done ? ok() : toast("⚠ Couldn't copy here. Use the copy email html button under the preview."); };
+    if (navigator.clipboard) navigator.clipboard.writeText(h).then(ok, fall); else fall();
+  }
+}
 function winTube() {
   const tab = tvNav[0].t, tabs = [["latest", "Latest"], ["channels", "Channels"], ["transcribe", "Transcribe"], ["downloads", "Downloads"]];
   const top = '<div class="mp-top"><span class="mp-x" data-a="tvclose">✕</span><div class="mp-tabs">' + tabs.map((x) => '<span class="' + (tab === x[0] ? "on" : "") + '" data-a="tvtab" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div></div>";
@@ -6526,6 +6609,7 @@ function useFeedback(type) {                   // 🙄 / 💡: one box, optional
 
 function winTitle(w) {
   if (w.kind === "eis") return "Choose my 3";
+  if (w.kind === "news") return "Newsletter";
   if (w.kind === "papp") return paLabel(w.arg);
   if (w.kind === "palock") return "Locked";
   if (w.kind === "patag") return "My tags";
@@ -6566,7 +6650,7 @@ function badge(kind) {
   return 0;
 }
 
-const MF_ICONS = { todo: "M4 4h16v16H4zM8 12l3 3 5-6", bookings: "M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 20c0-4 3-6 7-6s7 2 7 6z", inbox: "M3 6h18v12H3zM3 6l9 7 9-7",
+const MF_ICONS = { news: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4", todo: "M4 4h16v16H4zM8 12l3 3 5-6", bookings: "M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 20c0-4 3-6 7-6s7 2 7 6z", inbox: "M3 6h18v12H3zM3 6l9 7 9-7",
   cal: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h2M12 13h2M16 13h2M8 16h2M12 16h2", notes: "M6 3h9l4 4v14H6zM9 10h7M9 13h7M9 16h5", today: "M5 4h14v17H5zM9 4v2h6V4M8 11h8M8 15h6",
   ipod: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", tube: "M3 6h18v12H3zM10 9l5 3-5 3z", settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2",
   plans: "M4 20L20 4M20 4h-7M20 4v7", habits: "M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-5 1-8z", admin: "M3 6h7l2 2h9v11H3z", links: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
@@ -6584,7 +6668,7 @@ function mfHome() {                                        // the MF's home scre
     '<div class="mflist">' + items + paDesk() + '</div></div><div class="mfart"></div></div>';
 }
 function render() {
-  const topK = stack.length ? stack[stack.length - 1].kind : "", podOn = topK === "ipod" || topK === "tube";   // the player and videos fill the whole screen
+  const topK = stack.length ? stack[stack.length - 1].kind : "", podOn = topK === "ipod" || topK === "tube" || topK === "news";   // the player and videos fill the whole screen
   if (podOn !== document.body.classList.contains("podfull")) { document.body.classList.toggle("podfull", podOn); if (topK === "ipod") { podLibTried = 0; setTimeout(() => podLoadLib(true), 0); } if (topK === "tube") setTimeout(() => { tvLoadChannels(); tvLoadLib(); }, 0); }
   $("clock").textContent = pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()) + paBattery();
   setStatus((DRY ? "TEST · " : "") + (D && D.now ? "updated " + ago(D.now) : ""));
@@ -6606,6 +6690,7 @@ function render() {
     useScan();
     if (w.kind === "ipod") podAfter();
     if (w.kind === "tube") tvAfter();
+    if (w.kind === "news") nwsAfter();
   }
   drawCharts();
   beanDraw();
@@ -6628,7 +6713,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, thread: winThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
+    snail: winSnail, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, thread: winThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -7158,7 +7243,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("f26d293fe6") ? "app f26d293fe6" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("4af3f96b0b") ? "app 4af3f96b0b" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -8042,6 +8127,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "thpick") setPref("theme", arg);
   else if (a === "thmode") setPref("thmode", arg);
   else if (a === "thstyle") { setPref("style", arg); window.scrollTo(0, 0); }
+  else if (a.startsWith("nws")) nwsAct(a, arg);
   else if (a.startsWith("pod")) podAct(a, arg);
   else if (a.startsWith("tv")) tvAct(a, arg);
   else if (a.startsWith("soc")) socAct(a, arg, t);
