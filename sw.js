@@ -1,5 +1,5 @@
 // Fat Mum 95: keeps the app itself on the phone so it opens with no signal.
-const V = "fm95-01f2d8d5c7";
+const V = "fm95-8d234ceeae";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png", "newsletter.html"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
