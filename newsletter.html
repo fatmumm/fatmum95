@@ -59,12 +59,12 @@
   button:active{transform:translate(2px,2px); box-shadow:none}
   button.ghost{background:#fff}
   button.tiny{padding:4px 8px; font-size:10px; box-shadow:1px 1px 0 var(--ink)}
-  .ord{display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin:0 0 10px}
+  .ord{display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin:0 0 10px; color:var(--ink)}
   .ord:empty{display:none}
-  .ord-l{font-size:10px; text-transform:uppercase; letter-spacing:.1em; opacity:.6; margin-right:2px}
-  .ord-c{display:inline-flex; align-items:center; border:1px solid var(--ink); background:#fff; font-size:10px; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap}
-  .ord-c button{border:0; box-shadow:none; background:none; padding:6px 9px; font-size:15px; line-height:1; cursor:pointer; color:inherit}
-  .ord-c button:disabled{opacity:.25; cursor:default}
+  .ord-l{font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--ink); font-weight:700; margin-right:2px}
+  .ord-c{display:inline-flex; align-items:center; border:1px solid var(--ink); background:var(--paper); color:var(--ink); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap}
+  .ord .ord-c button{border:0; box-shadow:none; background:none; padding:6px 9px; font-size:15px; font-weight:700; line-height:1; cursor:pointer; color:var(--ink)}
+  .ord .ord-c button:disabled{opacity:.3; cursor:default}
   button.danger{background:#fff; color:#8a1c11; border-color:#8a1c11; box-shadow:1px 1px 0 #8a1c11}
 
   .sec-head{display:flex; align-items:center; gap:6px; margin-bottom:2px}
@@ -745,7 +745,7 @@ function buildEmail(s){
   const hp = {
     kicker: s.kicker ? '<p style="' + kicker + '">' + inlineMarkup(esc(s.kicker), accent) + "</p>" : "",
     title:  s.title ? '<h1 style="' + h1Style + '">' + inlineMarkup(esc(s.title), accent) + "</h1>" : "",
-    small:  s.small ? '<p style="margin:4px 0 0;font-family:' + BODY + ';font-size:12px;line-height:1.5;color:' + muted + ';">' + inlineMarkup(esc(s.small), accent).replace(/\n/g, "<br>") + "</p>" : "",
+    small:  s.small ? '<p style="margin:6px 0 0;font-family:' + BODY + ';font-size:13px;line-height:1.5;color:' + ink + ';">' + inlineMarkup(esc(s.small), accent).replace(/\n/g, "<br>") + "</p>" : "",
     intro:  s.intro ? paragraphs(s.intro, pStyle, accent) : ""
   };
   const hasHead = !!(hp.kicker || hp.title || hp.small);
@@ -1729,6 +1729,10 @@ html.nlth #preview-pane{background:var(--grey);border-color:var(--line)}
 html.nlth .pv-foot{background:var(--paper);border-color:var(--line)}
 html.nlth .insline,html.nlth hr.rule{background:var(--line);border-color:var(--line)}
 html.nlth .nlpick .on{outline-color:var(--sel)}
+html.nlth .ord,html.nlth .ord-l{color:var(--ink)!important}
+html.nlth .ord-c{background:var(--fbg)!important;color:var(--ink)!important;border-color:var(--ink)!important}
+html.nlth .ord .ord-c button{background:none!important;color:var(--ink)!important;box-shadow:none!important;border:0!important}
+html.nlth .ord .ord-c button:hover:not(:disabled){background:var(--sel)!important;color:var(--seltx)!important}
 html.nlmf *{font-family:Monaco,Menlo,"DejaVu Sans Mono","Droid Sans Mono","Roboto Mono",monospace!important}
 html.nlmf button{box-shadow:none!important;text-transform:uppercase;letter-spacing:.06em}
 html.nlmf fieldset{border-width:2px;border-color:var(--ink)}
