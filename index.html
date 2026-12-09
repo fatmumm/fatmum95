@@ -397,9 +397,10 @@ const cssv = (n, d) => (getComputedStyle(document.documentElement).getPropertyVa
 const CHART = { a: "#1d3fbf", b: "#d97a1f", get grid() { return cssv("--line", "#e2e2e2"); }, get ink() { return cssv("--tx2", "#333"); } };
 
 // ── storage (never required: a private tab just starts empty) ──
+var KV_SET = null, KV_DEV = "";                 // filled in by the 🔁 sync below (store.set tells it what changed)
 const store = {
   get(k, d) { try { const v = localStorage.getItem("fm95." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem("fm95." + k, JSON.stringify(v)); } catch (e) { if (!store.warned) { store.warned = true; setTimeout(() => { try { toast("⚠ This phone's app storage is full, so changes may not be saved."); } catch (x) {} }, 500); } } }
+  set(k, v) { if (KV_SET && KV_SET[k]) kvDirty(k); try { localStorage.setItem("fm95." + k, JSON.stringify(v)); } catch (e) { if (!store.warned) { store.warned = true; setTimeout(() => { try { toast("⚠ This phone's app storage is full, so changes may not be saved."); } catch (x) {} }, 500); } } }
 };
 
 // the installed app keeps its key on the phone only (from the setup link's #fragment, never sent to GitHub)
@@ -558,8 +559,8 @@ async function fromServer(ms) {                // the home server's copy: only i
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 1200);
   try {
     const j = await fetch(serverUrl() + "/sync", { method: "POST", body: JSON.stringify({ k: KEY }), signal: ctl.signal }).then((r) => r.json());
-    const at = Number(j.at || 0) * 1000;
-    if (!j.ok || !j.result || at < store.get("lastWrite", 0) || Date.now() - at > 30 * 60000) return null;
+    const at = Number(j.at || 0) * 1000, skew = j.now ? Date.now() - j.now * 1000 : 0;   // how far this phone's clock is off the server's
+    if (!j.ok || !j.result || at < store.get("lastWrite", 0) - skew || (j.now ? j.now * 1000 : Date.now()) - at > 30 * 60000) return null;
     return j.result;
   } finally { clearTimeout(t); }
 }
@@ -1208,7 +1209,7 @@ function winSettings() {
   const box = (on) => '<span class="bx sunk" style="width:20px;height:20px;display:inline-block;text-align:center;line-height:16px;font-weight:700;flex:none">' + (on ? "✓" : "") + "</span>";
   const row = (ico, label, ctl) => '<div class="li"><span class="ico">' + ico + '</span><span class="lab">' + label + "</span>" + ctl + "</div>";
   const colourOpts = Object.keys(BADGE_COLOURS).map((k) => [k, BADGE_COLOURS[k][0]]);
-  let h = thSettings() + '<div class="h">Icons</div><div class="lv sunk"><div class="li" data-a="open" data-arg="icons" style="cursor:pointer"><span class="ico">🎨</span><span class="lab">Change any icon<div class="dim">Win 95 pixel icons, emoji or your own pictures. Syncs to every device.</div></span><span class="st">›</span></div></div>' + '<div class="h">Badge colours</div><div class="lv sunk">' +
+  let h = '<div class="h">Sync</div><div class="lv sunk">' + kvLine() + "</div>" + thSettings() + '<div class="h">Icons</div><div class="lv sunk"><div class="li" data-a="open" data-arg="icons" style="cursor:pointer"><span class="ico">🎨</span><span class="lab">Change any icon<div class="dim">Win 95 pixel icons, emoji or your own pictures. Syncs to every device.</div></span><span class="st">›</span></div></div>' + '<div class="h">Badge colours</div><div class="lv sunk">' +
     [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["todo", "✅", "To-do"], ["bookings", "👥", "Clients"]].map(([k, i, l]) => row(i, l, sel("badge_" + k, pref("badge_" + k), colourOpts))).join("") + "</div>";
   h += '<div class="h">Icons on the desktop</div><div class="dim" style="margin-bottom:var(--s2)">Untick the ones you don\'t use. They stay in the Start menu.</div><div class="lv sunk">' +
     APPS.map((x) => '<div class="li" data-a="prefhide" data-arg="' + x[0] + '">' + box(!pref("hide").includes(x[0])) + '<span class="lab">' + appIcon(x[0], 20, true) + " " + esc(x[2]) + "</span></div>").join("") + "</div>";
@@ -1527,6 +1528,7 @@ function paAction(a, arg) {                     // → true when it was one of o
   if (a === "pareal") { paIco(arg, "real"); render(); return true; }
   if (a === "pareset") { paIco(arg, ""); paSet("pname", arg, ""); render(); return true; }
   if (a === "icopick") { open_("iconpick", arg); return true; }
+  if (a === "kvnow") { kvDirtySet.size || kvQ.length ? kvSync() : (kvSync(), notesSync()); toast("Syncing…"); return true; }
   if (a === "icoset") { const i = arg.indexOf("|"), j = arg.indexOf("|", i + 1), g = arg.slice(0, i), k = arg.slice(i + 1, j), v = arg.slice(j + 1);
     if (g === "pkg") paIco(k, v); else icoSet(g, k, v); stack.pop(); render(); toast("🎨 Icon changed. Your other devices get it next sync."); return true; }
   if (a === "icoshuffle") { const ids = Object.keys(PX), rnd = () => "px:" + ids[Math.floor(Math.random() * ids.length)], o = icoPicks();
@@ -1998,6 +2000,186 @@ async function nsrv(path, body, ms) {
     return j;
   } catch (e) { srvFail(e); throw e; } finally { clearTimeout(t); }
 }
+// ── 🔁 Same everywhere: settings + his own content sync through the home server (kv.py) ──
+// Every synced key is split into cells (one setting, one plan, one time-log entry). Each change is an op with an id,
+// the server numbers them (seq) and the last one to reach the server wins per cell. Device clocks are never used.
+// Loading the app never sends anything: only his own changes do, so a wiped or new device can't overwrite good data.
+const KV_KEYS = ["prefs", "tlog", "twhat", "tfri", "tshorts", "tbest", "plans", "plantpl", "links", "ideas", "ideasgone", "t3log", "t3pick", "t3seen", "t3today", "t3plus",
+  "ctodo", "eisurg", "rings", "snmake", "sheetmo", "coffee", "tatdone", "flpick", "frfav", "frxf", "fredit", "frboards", "refopt", "hookdraft",
+  "rhide", "beanhide", "beanseen", "admhide", "seenClients", "tvpos", "nfolders"];   // not "use": usage counts are per device, the server adds them up
+KV_SET = {}; KV_KEYS.forEach((k) => { KV_SET[k] = 1; });
+const KV_SV = {};                                   // bump a key's number when its shape changes: older apps then only read it
+const KV_SKIP = { prefs: { server: 1 } };            // this device only, inside a synced key
+KV_DEV = (() => {
+  const ua = navigator.userAgent, id = store.get("devid", "") || (() => { const d = Math.random().toString(36).slice(2, 10); store.set("devid", d); return d; })();
+  const kind = window.FMShell ? "Jelly" : /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad" : /Mac/.test(ua) ? "Mac" : /Android/.test(ua) ? "Android" : "PC";
+  return kind + "·" + id;
+})();
+let kvBase = store.get("kvbase", {}), kvQ = store.get("kvq", []), kvSeq = store.get("kvseq", 0), kvJoined = store.get("kvjoined", 0), kvSrvSv = store.get("kvsv", {});
+let kvLast = store.get("kvlast", 0), kvBusy = false, kvAgain = false, kvErr = "", kvApplying = false, kvBeating = false, KV_LIVE = [], kvFp = "";
+const kvDirtySet = new Set();
+const KV_VARS = {
+  prefs: (v) => { prefs = Object.assign({}, PREF_DEFAULTS, v, { server: prefs.server }); try { applyTheme(); } catch (e) {} },
+  tlog: (v) => { TLOG = v || []; }, twhat: (v) => { TWHAT = v || {}; }, tfri: (v) => { TFRI = v || {}; }, tshorts: (v) => { TSHORTS = v || {}; }, tbest: (v) => { TBEST = v || 0; },
+  plans: (v) => { PLANS = v || []; }, plantpl: (v) => { PLANTPL = v || {}; }, links: (v) => { LINKS = v || []; }, ideas: (v) => { IDEAS = v || []; },
+  t3log: (v) => { T3LOG = v || {}; }, t3pick: (v) => { T3PICK = v || []; }, t3seen: (v) => { T3SEEN = v || {}; }, ctodo: (v) => { CTODO = v || {}; }, eisurg: (v) => { EISURG = v || {}; },
+  rings: (v) => { RINGS = Object.assign({}, RINGS, v || {}); }, flpick: (v) => { flPick = v || {}; }, frfav: (v) => { FRFAV = v || {}; }, frxf: (v) => { FRXF = v || {}; },
+  fredit: (v) => { FREDIT = v || {}; }, frboards: (v) => { FRB = v || {}; }, refopt: (v) => { RO = Object.assign({}, RO, v || {}); },
+  hookdraft: (v) => { HD = Object.assign({ id: "", hook: "", body: "", aw: "" }, v || {}); }, nfolders: (v) => { NFOLDERS = v || []; },
+};
+const kvJ = JSON.stringify, kvObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const kvIdArr = (v) => Array.isArray(v) && v.length > 0 && v.every((x) => kvObj(x) && (typeof x.id === "string" || typeof x.id === "number")) && new Set(v.map((x) => String(x.id))).size === v.length;
+function kvHash(s) {                                   // cyrb53: a short fingerprint of a value
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+function kvFlat(k, v) {                               // value → {cell name: value}
+  const out = {}, skip = KV_SKIP[k] || {};
+  const go = (x, path, d) => {
+    if (d < 3 && kvObj(x)) { out[kvJ(path.concat("~"))] = "o"; Object.keys(x).forEach((key) => { if (!(d === 0 && skip[key]) && x[key] !== undefined) go(x[key], path.concat("k" + key), d + 1); }); }
+    else if (d < 3 && kvIdArr(x)) { out[kvJ(path.concat("~"))] = "a"; out[kvJ(path.concat("@"))] = x.map((y) => String(y.id)); x.forEach((y) => { out[kvJ(path.concat("i" + y.id))] = y; }); }
+    else out[kvJ(path)] = x === undefined ? null : x;
+  };
+  if (v !== undefined && v !== null) go(v, [], 0);
+  return out;
+}
+function kvBuild(cells) {                             // {cell name: value} → value (undefined when there's nothing)
+  const kids = {};
+  Object.keys(cells).forEach((c) => { let a; try { a = JSON.parse(c); } catch (e) { return; } for (let i = 0; i < a.length; i++) { const p = kvJ(a.slice(0, i)); (kids[p] = kids[p] || new Set()).add(a[i]); } });
+  const build = (path) => {
+    const t = cells[kvJ(path.concat("~"))], segs = [...(kids[kvJ(path)] || [])];
+    if (t === "o") { const o = {}; segs.filter((s) => s[0] === "k").forEach((s) => { const v = build(path.concat(s)); if (v !== undefined) o[s.slice(1)] = v; }); return o; }
+    if (t === "a") {
+      const have = {}; segs.filter((s) => s[0] === "i").forEach((s) => { const v = cells[kvJ(path.concat(s))]; if (v !== undefined) have[s.slice(1)] = v; });
+      const order = (cells[kvJ(path.concat("@"))] || []).filter((id) => have[id] !== undefined), seen = new Set(order);
+      return order.concat(Object.keys(have).filter((id) => !seen.has(id)).sort()).map((id) => have[id]);
+    }
+    return cells[kvJ(path)];
+  };
+  return build([]);
+}
+const kvRO = (k) => (KV_SV[k] || 1) < (kvSrvSv[k] || 0);
+function kvPending(k) { const s = new Set(); kvQ.forEach((op) => { if (op.k === k) { Object.keys(op.set || {}).forEach((c) => s.add(c)); (op.del || []).forEach((c) => s.add(c)); } }); return s; }
+function kvDirty(k) { if (kvApplying) return; kvDirtySet.add(k); kvSoon(2500); }
+function kvSoon(ms) { clearTimeout(kvSoon.t); kvSoon.t = setTimeout(kvSync, ms); }
+function kvWrite(k, v) {                               // a value from the server: store it + the app's variable, without sending it back
+  kvApplying = true;
+  try {
+    if (KV_SKIP[k] && kvObj(v)) { const old = store.get(k, {}) || {}; Object.keys(KV_SKIP[k]).forEach((s) => { if (old[s] !== undefined) v[s] = old[s]; }); }
+    store.set(k, v); if (KV_VARS[k]) KV_VARS[k](v);
+  } finally { kvApplying = false; }
+}
+function kvMakeOps() {                                // his changes since the last sync → ops in the outbox (kvq)
+  if (!kvJoined) return;
+  [...kvDirtySet].forEach((k) => {
+    kvDirtySet.delete(k);
+    if (kvRO(k)) { kvJoined = 0; store.set("kvjoined", 0); return; }   // a newer app owns this key's shape: read only here, so take the server's copy back
+    const cur = kvFlat(k, store.get(k)), base = kvBase[k] || (kvBase[k] = {}), set = {}, del = [];
+    Object.keys(cur).forEach((c) => { const h = kvHash(kvJ(cur[c])); if (base[c] !== h) { set[c] = cur[c]; base[c] = h; } });
+    Object.keys(base).forEach((c) => { if (!(c in cur)) { del.push(c); delete base[c]; } });
+    if (Object.keys(set).length || del.length) kvQ.push({ id: KV_DEV + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), k: k, sv: KV_SV[k] || 1, set: set, del: del });
+  });
+  store.set("kvq", kvQ); store.set("kvbase", kvBase);
+}
+function kvJoin(all) {                                // first sync on this device (or the server was reset): the server wins, anything it never had is added
+  KV_KEYS.forEach((k) => {
+    const srv = all[k] || {}, mine = kvFlat(k, store.get(k)), pend = kvPending(k), add = {}, cells = {}, base = {};
+    Object.keys(srv).forEach((c) => { if (srv[c] !== null) { cells[c] = srv[c]; base[c] = kvHash(kvJ(srv[c])); } });
+    if (!kvRO(k)) Object.keys(mine).forEach((c) => { if (!(c in srv) || pend.has(c)) { add[c] = mine[c]; cells[c] = mine[c]; base[c] = kvHash(kvJ(mine[c])); } });
+    kvBase[k] = base;
+    if (Object.keys(add).length) kvQ.push({ id: KV_DEV + "-j" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), k: k, sv: KV_SV[k] || 1, set: add, del: [] });
+    if (Object.keys(srv).length) { const v = kvBuild(cells); if (v !== undefined && kvJ(v) !== kvJ(store.get(k))) kvWrite(k, v); }
+  });
+  kvJoined = 1; store.set("kvjoined", 1); store.set("kvq", kvQ); store.set("kvbase", kvBase);
+}
+function kvApply(keys) {                              // other devices' changes → this device (cells with an unsent change here keep this device's value)
+  let changed = false;
+  Object.keys(keys).forEach((k) => {
+    if (!KV_SET[k]) return;
+    const ch = keys[k], pend = kvPending(k), cells = kvFlat(k, store.get(k)), base = kvBase[k] || (kvBase[k] = {});
+    let diff = false;
+    Object.keys(ch).forEach((c) => {
+      const v = ch[c];
+      if (v === null) delete base[c]; else base[c] = kvHash(kvJ(v));
+      if (pend.has(c)) return;
+      if (v === null) { if (c in cells) { delete cells[c]; diff = true; } } else if (kvJ(cells[c]) !== kvJ(v)) { cells[c] = v; diff = true; }
+    });
+    if (diff) { const v = kvBuild(cells); kvWrite(k, v === undefined ? null : v); changed = true; }
+  });
+  store.set("kvbase", kvBase);
+  return changed;
+}
+function kvBeat() {                                   // ▶ now playing, as a heartbeat that runs out by itself
+  let st = null; try { st = typeof MP !== "undefined" ? MP.state() : null; } catch (e) {}
+  const t = st && st.track, on = !!(t && st.playing);
+  if (on) { kvBeating = true; return { kind: "np", ttl: 45, data: { t: String(t.title || "").slice(0, 120), a: String(t.artist || t.album || "").slice(0, 120), pos: st.pos || 0, dur: st.dur || 0 } }; }
+  if (kvBeating) { kvBeating = false; return { kind: "np", stop: 1 }; }
+  return null;
+}
+async function kvSync() {
+  clearTimeout(kvSoon.t);
+  if (!STANDALONE || !serverUrl() || !KEY) return;
+  if (kvBusy) { kvAgain = true; return; }
+  kvMakeOps();
+  if (srvDown()) { kvErr = "offline"; return; }
+  kvBusy = true; kvAgain = false;
+  const sent = kvQ.slice(0, 300), joining = !kvJoined;
+  try {
+    const r = await nsrv("/kv/sync", { dev: KV_DEV, ops: sent, since: joining ? 0 : kvSeq, beat: kvBeat() }, 20000);
+    const res = r.res || {};
+    let redo = false;
+    kvQ = kvQ.filter((op) => { const x = res[op.id]; if (x === "old") redo = true; return !x; });   // ok, dup, old, bad: the server has answered for these
+    store.set("kvq", kvQ);
+    kvSrvSv = r.sv || {}; store.set("kvsv", kvSrvSv);
+    let changed = false;
+    if (joining || r.reset || redo) { if (joining || r.reset) { kvJoin(r.keys || {}); changed = true; } else { kvJoined = 0; kvAgain = true; } }
+    else changed = kvApply(r.keys || {});
+    kvSeq = r.seq || 0; store.set("kvseq", kvSeq);
+    kvLast = Date.now(); store.set("kvlast", kvLast); kvErr = "";
+    const live = r.live || [], liveChanged = kvJ(live.map((x) => [x.dev, x.data && x.data.t, x.data && x.data.a])) !== kvJ(KV_LIVE.map((x) => [x.dev, x.data && x.data.t, x.data && x.data.a]));
+    KV_LIVE = live;
+    if (changed || liveChanged) { const ae = document.activeElement; if (!ae || !/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) render(); }
+    else if ($("kvline")) $("kvline").outerHTML = kvLine();
+    kvFingerprint();
+    if (kvQ.length || kvDirtySet.size) kvAgain = true;
+  } catch (e) { kvErr = e.name === "AbortError" || e instanceof TypeError ? "server not reachable" : String(e.message || e); }
+  finally { kvBusy = false; if (kvAgain) kvSoon(400); }
+}
+function kvFlush() {                                  // the app is being closed or hidden: send what's waiting right now
+  if (!STANDALONE || !serverUrl() || !KEY || !kvJoined) return;
+  kvMakeOps(); if (!kvQ.length) return;
+  try { fetch(serverUrl() + "/kv/sync", { method: "POST", body: JSON.stringify({ k: KEY, dev: KV_DEV, ops: kvQ.slice(0, 100), since: kvSeq }), keepalive: true }).catch(() => {}); } catch (e) {}
+}
+async function kvFingerprint() {                      // 4 letters from everything that should match: same code on two devices = same data
+  try {
+    const parts = [];
+    KV_KEYS.forEach((k) => { const c = kvFlat(k, store.get(k)); Object.keys(c).sort().forEach((n) => parts.push(k + n + kvHash(kvJ(c[n])))); });
+    Object.keys(NOTES).sort().forEach((id) => { if (!NOTES[id].deleted) parts.push("n" + id + ":" + (NOTES[id].srv || 0)); });
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts.join("\n")));
+    const fp = [...new Uint8Array(b)].slice(0, 2).map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+    if (fp !== kvFp) { kvFp = fp; if ($("kvline")) $("kvline").outerHTML = kvLine(); }
+  } catch (e) {}
+  return kvFp;
+}
+function kvLine() {                                   // ⚙️ Settings: "Sync 7F3A · synced 2 min ago · 0 waiting"
+  if (!STANDALONE || !serverUrl()) return '<div id="kvline" class="dim">Sync: add the home server first.</div>';
+  const wait = kvQ.length + kvDirtySet.size + NQ.length;
+  const when = !kvLast ? "not synced yet" : Date.now() - kvLast < 60000 ? "synced just now" : "synced " + ago(kvLast);
+  return '<div id="kvline" class="li" data-a="kvnow" style="cursor:pointer"><span class="ico">🔁</span><span class="lab"><b style="font-family:monospace;letter-spacing:2px">Sync ' + (kvFp || "····") + "</b> · " + when + " · " + wait + " waiting" +
+    (kvErr ? ' · <span style="color:#a00000">' + esc(kvErr) + "</span>" : "") + '<div class="dim">Same 4 letters on two devices = they match. Tap to sync now.</div></span></div>';
+}
+function kvLiveBar() {                                // ▶ a song playing on another device
+  const np = KV_LIVE.filter((x) => x.kind === "np" && x.data && x.data.t);
+  return np.map((x) => '<div class="card sunk" style="margin-bottom:var(--s2);padding:var(--s1) var(--s2)">▶ <b>' + esc(x.data.t) + "</b>" + (x.data.a ? " · " + esc(x.data.a) : "") + ' <span class="dim">on ' + esc(String(x.dev).split("·")[0]) + "</span></div>").join("");
+}
+setTimeout(kvSync, 1200);
+setInterval(() => { if (!document.hidden) kvSync(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) kvFlush(); else kvSync(); });
+window.addEventListener("pagehide", kvFlush);
+window.addEventListener("online", () => setTimeout(kvSync, 500));
+
 const idb = () => idb.p || (idb.p = new Promise((ok, no) => { const r = indexedDB.open("fm95", 3); r.onupgradeneeded = () => { ["photos", "refs", "flashi"].forEach((n) => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "id" }); }); }; r.onsuccess = () => ok(r.result); r.onerror = () => { idb.p = null; no(r.error); }; }));
 async function idbDo(mode, fn, store) { const db = await idb(); return new Promise((ok) => { const tx = db.transaction(store || "photos", mode), q = fn(tx.objectStore(store || "photos")); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => ok(null); }); }
 const idbGet = (id) => idbDo("readonly", (st) => st.get(id));
@@ -2014,11 +2196,13 @@ async function notesSync() {
     for (const ph of (await idbAll()) || []) if (ph.pending) { await nsrv("/notes/photo/put", { id: ph.id, data: ph.data }, 30000); ph.pending = false; await idbPut(ph); }
     for (const id of NQ.slice()) {
       if (!NOTES[id]) { NQ = NQ.filter((x) => x !== id); continue; }
-      const sentAt = NOTES[id].updated, r = await nsrv("/notes/save", { note: NOTES[id] });
+      const sentAt = NOTES[id].updated, r = await nsrv("/notes/save", { note: NOTES[id], base: NOTES[id].srv || 0, dev: KV_DEV });
       if (!r.note || r.note.id !== id) throw new Error("odd answer from the server");
       if (r.note.deleted) { nForget(id); notesSave(); continue; }
       if (NOTES[id].blocks && r.note.updated === NOTES[id].updated && JSON.stringify(r.note.blocks || []) !== JSON.stringify(NOTES[id].blocks)) { r.note.blocks = NOTES[id].blocks; r.note.folder = NOTES[id].folder; }   // an older server that doesn't keep blocks yet
       if (NOTES[id].updated === sentAt) { NOTES[id] = r.note; NQ = NQ.filter((x) => x !== id); }   // edited again meanwhile: send that next round
+      else NOTES[id].srv = r.note.srv;                                     // ...but this device has now seen the server's version, so no false conflict
+      if (r.copy) toast("Two devices changed the same note. Both versions are kept (look for \"Conflict copy\").");
       notesSave();
     }
     const l = await nsrv("/notes/list", { since: nState.since });
@@ -2027,7 +2211,7 @@ async function notesSync() {
       if (n.deleted) { nForget(n.id); return; }
       const mine = NOTES[n.id];
       if (mine && !n.blocks && mine.blocks && mine.updated === n.updated) { n.blocks = mine.blocks; n.folder = mine.folder; }
-      if (!mine || (!NQ.includes(n.id) && (mine.updated || 0) <= n.updated)) NOTES[n.id] = n;
+      if (!mine || !NQ.includes(n.id)) NOTES[n.id] = n;                 // the server's copy is the master unless this device has an unsent edit
     });
     nState.since = l.now; nState.last = Date.now(); nState.err = ""; ok = true;
     store.set("notesSince", nState.since); store.set("notesLast", nState.last);
@@ -2042,7 +2226,7 @@ async function notesSync() {
 function notesFlush() {                        // the app is being closed/hidden: send what's waiting right now
   if (!STANDALONE || !serverUrl()) return;
   if ($("nted")) nSaveNow();
-  NQ.forEach((id) => { if (NOTES[id]) fetch(serverUrl() + "/notes/save", { method: "POST", body: JSON.stringify({ k: KEY, note: NOTES[id] }), keepalive: true }).catch(() => {}); });
+  NQ.forEach((id) => { if (NOTES[id]) fetch(serverUrl() + "/notes/save", { method: "POST", body: JSON.stringify({ k: KEY, note: NOTES[id], base: NOTES[id].srv || 0, dev: KV_DEV }), keepalive: true }).catch(() => {}); });
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) notesFlush(); else setTimeout(notesSync, 500); });
 window.addEventListener("pagehide", notesFlush);
@@ -4106,7 +4290,10 @@ setTimeout(() => tSyncSoon(4000), 3000);
 document.addEventListener("visibilitychange", () => { if (document.hidden && (TLOG.length || PLANS.length || LINKS.length || IDEAS.length || Object.keys(T3LOG).length || /"id"/.test(JSON.stringify(rgStrip(RINGS))))) { clearTimeout(tSyncSoon.t); tSyncNow(); } });
 setTimeout(() => {
   const empty = !TLOG.length && !LINKS.length && !Object.keys(TFRI).length && !PLANS.filter((p) => !p.auto).length;
-  if (empty && KEY && !store.get("trestask", 0)) { store.set("trestask", 1); tRestore(false); }
+  if (empty && KEY && !store.get("trestask", 0)) setTimeout(() => {          // the home server sync gets first go (8s): only ask about the office backup if that brought nothing back
+    if (store.get("trestask", 0) || TLOG.length + PLANS.length + LINKS.length + IDEAS.length) return;
+    store.set("trestask", 1); tRestore(false);
+  }, 8000);
 }, 1200);
 function tSlim() {                             // home time card: sketchbook hours this week (painting has no target any more)
   const mon = tMonday(), h = tHours("draw", mon, todayISO()), pct = Math.min(100, Math.round(100 * h / 6));
@@ -7050,7 +7237,7 @@ function winPod() {
 window.fmShellMusic = (json) => {                         // the player changed (or a second went by while playing)
   let n; try { n = JSON.parse(json); } catch (e) { return; }
   const old = podSt; podSt = n;
-  if (MPN && (!old || !old.track || !n.track || old.track.path !== n.track.path || old.playing !== n.playing)) { clearTimeout(playsSync.t); playsSync.t = setTimeout(playsSync, 1500); }
+  if (MPN && (!old || !old.track || !n.track || old.track.path !== n.track.path || old.playing !== n.playing)) { clearTimeout(playsSync.t); playsSync.t = setTimeout(playsSync, 1500); kvSoon(800); }
   const top = stack[stack.length - 1]; if (!top || top.kind !== "ipod") return;
   const same = old && old.track && n.track && old.track.path === n.track.path && old.playing === n.playing && old.shuffle === n.shuffle && old.repeat === n.repeat;
   if (same && $("podfill")) {                              // just the clock moved: no full redraw
@@ -7752,7 +7939,7 @@ function render() {
   if (!stack.length) {
     render.lastKey = null;
     if (document.activeElement && document.activeElement.id === "tswhat") { const el = $("tsel"), r = tRunning(); if (el && r) el.textContent = " · " + tHM(Date.now() - r.s) + " since " + tClock(r.s); return; }
-    setMain((sheetBroken() ? '<div class="card sunk bad" style="margin-bottom:var(--s3)">⚠ Your bookings aren\'t loading. The Read tab in the sheet has an error, so Clients may look empty. Nothing is lost.</div>' : "") + (SHELL ? paOffBar() + paRunBar() : "") + (MF() ? mfHome() + '<div style="display:none">' : t3Card() + '<div class="desk">') + APPS.filter((a) => !pref("hide").includes(a[0])).map((a) => { const n = badge(a[0]), c = BADGE_COLOURS[pref("badge_" + a[0]) || "red"] || BADGE_COLOURS.red; return '<div class="icon" data-a="open" data-arg="' + a[0] + '"><div class="ic">' + appIcon(a[0], 40) + "</div>" + (n && c[1] ? '<b class="badge" style="background:' + c[1] + ";color:" + c[2] + '">' + n + "</b>" : "") + "<span>" + a[2] + "</span></div>"; }).join("") + paDesk() + "</div>" + (MF() ? "" : habitWidget() + wxCard()));
+    setMain((sheetBroken() ? '<div class="card sunk bad" style="margin-bottom:var(--s3)">⚠ Your bookings aren\'t loading. The Read tab in the sheet has an error, so Clients may look empty. Nothing is lost.</div>' : "") + (SHELL ? paOffBar() + paRunBar() : "") + kvLiveBar() + (MF() ? mfHome() + '<div style="display:none">' : t3Card() + '<div class="desk">') + APPS.filter((a) => !pref("hide").includes(a[0])).map((a) => { const n = badge(a[0]), c = BADGE_COLOURS[pref("badge_" + a[0]) || "red"] || BADGE_COLOURS.red; return '<div class="icon" data-a="open" data-arg="' + a[0] + '"><div class="ic">' + appIcon(a[0], 40) + "</div>" + (n && c[1] ? '<b class="badge" style="background:' + c[1] + ";color:" + c[2] + '">' + n + "</b>" : "") + "<span>" + a[2] + "</span></div>"; }).join("") + paDesk() + "</div>" + (MF() ? "" : habitWidget() + wxCard()));
   } else {
     const w = stack[stack.length - 1];
     if ((w.kind === "note" && nEditing()) || (w.kind === "blead" && document.activeElement && /^(blk_|bltag)/.test(document.activeElement.id || "")) || (w.kind === "ref" && $("rvc") && RV && RV.i === Number(w.arg))) { drawCharts(); beanDraw(); boxBadge(); return; }
@@ -8395,7 +8582,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("8f9fdcdaaa") ? "app 8f9fdcdaaa" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("c061819b67") ? "app c061819b67" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
