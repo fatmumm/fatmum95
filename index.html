@@ -7134,7 +7134,7 @@ function nwsStatsHtml(arg) {
   const got = Math.max(0, c.sent - c.failed), af = iss && NWSST.after && NWSST.after[iss.id];
   return '<div class="card sunk" style="margin-bottom:var(--s3)"><b>' + esc(c.subject || "No subject") + '</b><div class="dim">Sent ' + esc(nwsDay(c.at)) + (iss ? " · written as “" + esc(iss.title || "Untitled") + "”" : "") + "</div></div>" +
     grid(tile(nwsN(c.sent), "sent") + tile(nwsPct(c.opened, got), nwsN(c.opened) + " opened") + tile(nwsPct(c.uclicks, got), nwsN(c.uclicks) + " clicked a link") +
-      (c.replies != null ? tile(nwsN(c.replies), c.replies === 1 ? "replied" : "replied") : "") + tile(nwsN(c.unsub), "unsubscribed") + tile(nwsN(c.spam), "marked as spam") + tile(nwsN(c.failed), "didn't arrive") + tile("£" + nwsN(Math.round(c.sales)), nwsN(c.orders) + " orders")) +
+      (c.replies != null ? tile(nwsN(c.replies), c.replies === 1 ? "replied" : "replied") : "") + tile(nwsN(c.unsub), "unsubscribed") + tile(got ? (Math.round(c.spam / got * 10000) / 100) + "%" : "0%", "spam rate · " + nwsN(c.spam) + " marked as spam") + tile(nwsN(c.failed), "didn't arrive") + tile("£" + nwsN(Math.round(c.sales)), nwsN(c.orders) + " orders")) +
     (iss ? '<h3 style="margin:var(--s4) 0 var(--s2)">After the email</h3>' + (af ? grid(tile(nwsN(af.visits), "came to the site") + tile(nwsN(af.flash), "signed up for the flash zip") + tile(nwsN(af.joins), "joined a list") + tile(nwsN(af.bookings), "booked in")) :
       '<div class="card sunk">Nobody yet. Issues written from today have their fatmum.co.uk links labelled, so visits, flash zip sign-ups, joins and bookings from them get counted here. Older issues went out without the labels.</div>') : "") +
     nwsRoboHtml(iss ? iss.id : "c:" + c.id) +
@@ -8077,7 +8077,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("656b29db78") ? "app 656b29db78" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("7097a39e71") ? "app 7097a39e71" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
