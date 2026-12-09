@@ -96,7 +96,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-get{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--mline)}.mp-get img.gc,.mp-get .mp-noart.gc{width:84px;height:84px;flex:none;border-radius:6px;object-fit:cover;font-size:28px}
 .mp-getx{flex:1;min-width:0}.mp-getx b{display:block}.mp-getx span{display:block;font-size:13px;color:var(--mdim)}.mp-getx .mp-btns{justify-content:flex-start;margin:8px 0 0}.mp-getx .mp-btn{padding:7px 12px;font-size:13px}
 .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px 12px}
-.tv-card{cursor:pointer;min-width:0}.tv-th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--mcard)}.tv-th img{width:100%;height:100%;object-fit:cover;display:block}.tv-th.fm{aspect-ratio:2/3}.mp.tv .mp-tabs{gap:0}.tv-grid.fm-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}.fm-grid .tv-card b{font-size:13px}.fm-np{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-style:normal;font-size:13px;opacity:.7}.mp.tv .mp-tabs span{padding:7px 7px;font-size:13.5px}.fm-head{display:flex;gap:12px;margin:6px 0 10px}.fm-head img{width:110px;border-radius:8px;align-self:flex-start}.fm-head b{display:block;font-size:1.15em}.fm-head span{display:block;opacity:.7;font-size:.85em;margin:2px 0 6px}.fm-head p{margin:0;font-size:.9em;line-height:1.35}.mp-row.on{background:var(--mcard)}
+.tv-card{cursor:pointer;min-width:0}.tv-th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--mcard)}.tv-th img{width:100%;height:100%;object-fit:cover;display:block}.tv-th.fm{aspect-ratio:2/3}.mp.tv .mp-tabs{gap:0}.tv-vid.yt iframe,#tvytp{width:100%;height:100%;border:0;display:block}.fm-v img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;flex:none}.tv-grid.fm-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}.fm-grid .tv-card b{font-size:13px}.fm-np{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-style:normal;font-size:13px;opacity:.7}.mp.tv .mp-tabs span{padding:7px 7px;font-size:13.5px}.fm-head{display:flex;gap:12px;margin:6px 0 10px}.fm-head img{width:110px;border-radius:8px;align-self:flex-start}.fm-head b{display:block;font-size:1.15em}.fm-head span{display:block;opacity:.7;font-size:.85em;margin:2px 0 6px}.fm-head p{margin:0;font-size:.9em;line-height:1.35}.mp-row.on{background:var(--mcard)}
 .tv-th em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:12px;color:#fff;background:rgba(0,0,0,.8);padding:1px 5px;border-radius:4px}
 .tv-b{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.75);padding:2px 6px;border-radius:4px}.tv-b.ok{background:var(--mon);color:var(--montx)}
 .tv-vid{display:block;width:calc(100% + 24px);margin:0 -12px;aspect-ratio:16/9;background:#000}.tv-modes{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.tv-modes span{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--mcard);color:var(--mdim);cursor:pointer}.tv-modes span.on{background:var(--mpri);color:var(--mprit)}.tv-exit{display:none}.mp.tv.theatre .mp-top,.mp.tv.theatre .mp-back,.mp.tv.theatre .tv-info,.mp.tv.theatre .mp-btns,.mp.tv.theatre .tv-text,.mp.tv.theatre .tv-modes,.mp.tv.theatre .mp-mini{display:none!important}.mp.tv.theatre .tv-exit{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 6px;font-size:13px;color:var(--mdim);min-width:0}.mp.tv.theatre .tv-exit span{flex:none;padding:5px 11px;border-radius:14px;background:var(--mcard);color:var(--mtx);cursor:pointer}.mp.tv.theatre .tv-exit b{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp.tv.theatre .mp-body{display:flex;align-items:center;justify-content:center;padding:0 12px 12px;overflow:hidden;flex:1;max-width:none}.mp.tv.theatre .tv-vid{width:min(100%,calc(80vh * 16 / 9),calc((100vh - 110px) * 16 / 9))!important;max-width:100%;max-height:calc(100vh - 110px)!important;margin:0 auto!important;aspect-ratio:16/9;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.25)}
@@ -7488,12 +7488,12 @@ function tvScreen() {
   if (s.t === "watch") {
     const v = s.v, sv = tvSaved(s.kind, v.id), ready = s.kind === "st" || sv || (s.kind === "ch" ? v.state === "ready" && v.path : v.state === "ready");
     const dl = tvDlNow && tvDlNow.id === v.id ? '<span class="mp-btn">Downloading ' + tvDlNow.pct + "%</span>" : sv ? '<span class="mp-btn on" data-a="tvundl">✓ Downloaded</span>' : ready && s.kind !== "st" ? '<span class="mp-btn" data-a="tvdl">⬇ Download</span>' : "";
-    const player = ready ? '<video id="tvvid" class="tv-vid" controls playsinline preload="metadata" poster="' + esc(tvPic(s.kind, v)) + '"></video>'
+    const player = v.yt ? '<div class="tv-vid yt"><div id="tvytp"></div></div>' : ready ? '<video id="tvvid" class="tv-vid" controls playsinline preload="metadata" poster="' + esc(tvPic(s.kind, v)) + '"></video>'
       : '<div class="tv-vid wait"><img src="' + esc(tvPic(s.kind, v)) + '" alt=""><div>' + (v.state && v.state !== "ready" ? "Getting it ready… " + (v.pct || 0) + "%" : '<span class="mp-btn pri" data-a="tvget">Get it ready</span>') + "</div></div>";
     const tr = s.kind === "tr" ? '<div class="mp-btns"><span class="mp-btn" data-a="tvcopy">Copy text</span><span class="mp-btn" data-a="tvrecat">' + esc(v.category || "Category") + '</span><span class="mp-btn" data-a="tvdel">Delete</span></div><div class="tv-text" id="tvtext">' + esc(s.text || "Loading the words…").replace(/\n/g, "<br>") + "</div>" : "";
     const md = tvMode === "theatre" ? "theatre" : "normal";
-    const modes = ready ? '<div class="tv-modes">' + [["normal", "Normal"], ["theatre", "Theatre"], ["full", "Full screen"], ["audio", "🎧 Audio only"]].map((x) => '<span class="' + (md === x[0] ? "on" : "") + '" data-a="tvmode" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" : "";
-    return player + modes + '<div class="tv-info"><b>' + esc(v.title || "") + "</b><span>" + esc(v.channel || "") + (v.dur ? " · " + tvDur(v.dur) : "") + '</span></div><div class="mp-btns">' + dl + (s.kind === "st" ? "" : '<span class="mp-btn" data-a="tvyt">YouTube ↗</span>') + "</div>" + tr;
+    const modes = ready && !v.yt ? '<div class="tv-modes">' + [["normal", "Normal"], ["theatre", "Theatre"], ["full", "Full screen"], ["audio", "🎧 Audio only"]].map((x) => '<span class="' + (md === x[0] ? "on" : "") + '" data-a="tvmode" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" : "";
+    return player + modes + '<div class="tv-info"><b>' + esc(v.title || "") + "</b><span>" + esc(v.channel || "") + (v.dur ? " · " + tvDur(v.dur) : "") + '</span></div><div class="mp-btns">' + dl + (s.kind === "st" && !v.yt ? "" : '<span class="mp-btn" data-a="tvyt">YouTube ↗</span>') + "</div>" + tr;
   }
   return "";
 }
@@ -7558,16 +7558,37 @@ async function fmLoadMeta(s) {
     try { const j = await fmGet(fmU(ad, "meta/" + s.type + "/" + s.id)); if (j && j.meta) { s.meta = j.meta; break; } } catch (e) {}
   }
   if (!s.meta) s.meta = s.item || { id: s.id, type: s.type, name: "" };
-  if (s.type !== "series" || !(s.meta.videos || []).length) fmLoadStreams(s, s.id);
+  if (!(s.meta.videos || []).length) fmLoadStreams(s, s.id);
   fmRe();
 }
 async function fmLoadStreams(s, vid) {
-  s.vid = vid; s.streams = null; s.hidden = 0; fmRe();
-  const out = []; let hid = 0;
+  s.vid = vid; s.streams = null; s.hidden = 0; s.nope = 0; fmRe();
+  const out = []; let hid = 0, nope = 0;
+  const take = (x, from) => { if (x.ytId) out.push({ ad: from, name: x.name || "▶ Play", title: x.title || "YouTube", yt: x.ytId }); else if (x.url && fmOk(x.url)) out.push({ ad: from, name: x.name || "", title: x.title || x.description || "", url: x.url }); else if (x.infoHash) hid++; else nope++; };
+  const ep = s.meta && (s.meta.videos || []).find((e) => e.id === vid);
+  if (fmYt(vid)) out.push({ ad: "YouTube", name: "▶ Play", title: "", yt: fmYt(vid) });
+  (ep && ep.streams || []).forEach((x) => take(x, (s.meta && s.meta.name) || ""));
   await Promise.all(fmAddons().filter((ad) => fmHas(ad, "stream", s.type, vid)).map(async (ad) => {
-    try { const j = await fmGet(fmU(ad, "stream/" + s.type + "/" + vid)); (j.streams || []).forEach((x) => { if (x.url && fmOk(x.url)) out.push({ ad: ad.m.name, name: x.name || "", title: x.title || x.description || "", url: x.url }); else hid++; }); } catch (e) {}
+    try { const j = await fmGet(fmU(ad, "stream/" + s.type + "/" + vid)); (j.streams || []).forEach((x) => take(x, ad.m.name)); } catch (e) {}
   }));
-  if (s.vid === vid) { s.streams = out; s.hidden = hid; fmRe(); }
+  if (s.vid === vid) { s.streams = out; s.hidden = hid; s.nope = nope; fmRe(); }
+}
+const fmYt = (id) => /^yt_id:/.test(id || "") ? id.split(":").pop() : "";   // a YouTube add-on video: Stremio plays these itself, so do we
+let fmYtP = null, fmYtT = null;
+function fmYtPlayer(s) {                                         // YouTube's own player in our screen, carrying on where he stopped
+  const v = s.v, key = "st:" + v.id, pos = store.get("tvpos", {})[key] || 0;
+  const make = () => {
+    if (!$("tvytp")) return;
+    fmYtP = new YT.Player("tvytp", { width: "100%", height: "100%", videoId: v.yt, playerVars: { playsinline: 1, rel: 0, autoplay: 1, start: pos > 5 ? Math.floor(pos) : 0 } });
+    clearInterval(fmYtT);
+    fmYtT = setInterval(() => {
+      if (!$("tvytp")) { clearInterval(fmYtT); return; }
+      try { const t = fmYtP.getCurrentTime && fmYtP.getCurrentTime(); if (t > 1) { const p = store.get("tvpos", {}); if (p[key] !== Math.floor(t)) { p[key] = Math.floor(t); store.set("tvpos", p); } } } catch (e) {}
+    }, 4000);
+  };
+  if (window.YT && YT.Player) return make();
+  const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if (prev) try { prev(); } catch (e) {} make(); };
+  if (!$("ytapi")) { const sc = document.createElement("script"); sc.id = "ytapi"; sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc); }
 }
 function fmRecent(w) {                                          // Continue watching: newest first, 12 kept, every device
   const v = w.v; if (!v.meta) return;
@@ -7593,19 +7614,25 @@ function fmScreen(s) {
   }
   if (s.t === "film") {
     const m = s.meta; if (!m) return '<div class="mp-msg">Loading…</div>';
-    const eps = s.type === "series" ? (m.videos || []).filter((x) => x.season !== 0) : [], seasons = [...new Set(eps.map((x) => x.season))].sort((a, b) => a - b);
+    const vids = m.videos || [], eps = vids.filter((x) => x.season), seasons = [...new Set(eps.map((x) => x.season))].filter((n) => n !== 0).sort((a, b) => a - b);
+    const flat = !seasons.length && vids.length ? vids.slice().sort((a, b) => String(b.released || "").localeCompare(String(a.released || ""))) : [];
     if (seasons.length && s.season == null) s.season = seasons[0];
     let h = '<div class="fm-head">' + (m.poster ? '<img src="' + esc(m.poster) + '" alt="">' : "") + "<div><b>" + esc(m.name || "") + "</b><span>" + esc([m.releaseInfo || m.year || "", m.runtime || "", (m.genres || []).slice(0, 3).join(", ")].filter(Boolean).join(" · ")) + "</span><p>" + esc((m.description || "").slice(0, 600)) + "</p></div></div>";
     if (seasons.length) {
       h += '<div class="tv-chips">' + seasons.map((n) => '<span class="' + (s.season === n ? "on" : "") + '" data-a="tvfmseason" data-arg="' + n + '">Season ' + n + "</span>").join("") + "</div>";
       h += eps.filter((x) => x.season === s.season).sort((a, b) => (a.episode || a.number || 0) - (b.episode || b.number || 0)).map((x) => '<div class="mp-row' + (s.vid === x.id ? " on" : "") + '" data-a="tvfmep" data-arg="' + esc(x.id) + '"><div class="mp-noart sm">' + esc(String(x.episode || x.number || "▶")) + "</div><div><b>" + esc(x.name || x.title || "Episode " + (x.episode || "")) + "</b><span>" + esc((x.released || "").slice(0, 10)) + "</span></div></div>").join("");
     }
-    if (s.vid) {
+    if (flat.length) {
+      h += '<div class="mp-title">Videos</div>' + flat.slice(0, s.more || 60).map((x) => '<div class="mp-row fm-v' + (s.vid === x.id ? " on" : "") + '" data-a="tvfmep" data-arg="' + esc(x.id) + '">' + (x.thumbnail || x.thumbnailHigh ? '<img loading="lazy" src="' + esc(x.thumbnailHigh || x.thumbnail) + '" alt="">' : '<div class="mp-noart sm">▶</div>') + "<div><b>" + esc(x.title || x.name || "") + "</b><span>" + esc((x.released || "").slice(0, 10)) + "</span></div></div>").join("") +
+        (flat.length > (s.more || 60) ? '<div class="mp-msg"><span class="mp-btn" data-a="tvfmmore">Show more</span></div>' : "");
+    }
+    if (s.vid && !(fmYt(s.vid) && s.streams && s.streams.length === 1)) {
       h += '<div class="mp-title">Play</div>';
       if (s.streams === null) h += '<div class="mp-msg">Asking your add-ons…</div>';
       else if (!s.streams.length) h += '<div class="mp-msg">' + (fmAddons().some((ad) => fmHas(ad, "stream", s.type, s.vid)) ? "No direct links from your add-ons for this one." : "None of your add-ons gives streams for this. Add one that does in ⚙️ Settings.") + "</div>";
       else h += s.streams.map((x, i) => '<div class="mp-row" data-a="tvfmplay" data-arg="' + i + '"><div class="mp-noart sm">▶</div><div><b>' + esc((x.name || x.ad).replace(/\n/g, " ")) + "</b><span>" + esc(x.ad + (x.title ? " · " + x.title.replace(/\n/g, " ") : "")) + "</span></div></div>").join("");
-      if (s.hidden) h += '<div class="mp-msg dim">' + s.hidden + " torrent link" + (s.hidden === 1 ? "" : "s") + " not shown. This player only plays direct links.</div>";
+      if (s.hidden) h += '<div class="mp-msg dim">' + s.hidden + " torrent link" + (s.hidden === 1 ? "" : "s") + " not shown.</div>";
+      if (s.nope) h += '<div class="mp-msg dim">' + s.nope + " link" + (s.nope === 1 ? "" : "s") + " that only open in another app.</div>";
     }
     return h;
   }
@@ -7629,12 +7656,14 @@ async function fmAct(a, arg) {
     tvGo(scr); return fmLoadMeta(scr);
   }
   if (a === "tvfmseason") { s.season = Number(arg); return tvRender(); }
-  if (a === "tvfmep") return fmLoadStreams(s, arg);
+  if (a === "tvfmep") { await fmLoadStreams(s, arg); if (fmYt(arg) && s.streams && s.streams.length === 1) return fmAct("tvfmplay", "0"); return; }
+  if (a === "tvfmmore") { s.more = (s.more || 60) + 60; return tvRender(); }
   if (a === "tvfmplay") {
     const x = s.streams && s.streams[Number(arg)]; if (!x) return;
     const ep = s.type === "series" && (s.meta.videos || []).find((e) => e.id === s.vid);
     const title = (s.meta.name || "") + (ep ? " · S" + ep.season + "E" + (ep.episode || ep.number || "") + (ep.name || ep.title ? " " + (ep.name || ep.title) : "") : "");
-    return tvGo({ t: "watch", kind: "st", v: { id: s.vid, title: title, channel: x.ad, url: x.url, poster: (ep && ep.thumbnail) || s.meta.background || s.meta.poster || "", meta: { id: s.meta.id || s.id, type: s.type, name: s.meta.name } } });
+    if (!ep && s.vid !== s.id) { const e2 = (s.meta.videos || []).find((e) => e.id === s.vid); if (e2 && !e2.season) { return tvGo({ t: "watch", kind: "st", v: { id: s.vid, yt: x.yt || "", title: e2.title || e2.name || s.meta.name, channel: s.meta.name, url: x.url || "", poster: e2.thumbnailHigh || e2.thumbnail || s.meta.poster || "", meta: { id: s.meta.id || s.id, type: s.type, name: s.meta.name } } }); } }
+    return tvGo({ t: "watch", kind: "st", v: { id: s.vid, yt: x.yt || "", title: title, channel: x.ad, url: x.url || "", poster: (ep && (ep.thumbnailHigh || ep.thumbnail)) || s.meta.background || s.meta.poster || "", meta: { id: s.meta.id || s.id, type: s.type, name: s.meta.name } } });
   }
 }
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && e.target.id === "fmq") fmSearch(e.target.value); if (e.key === "Enter" && e.target && (e.target.id === "fmadd" || e.target.id === "fmaddset")) fmAdd(e.target.value); });
@@ -7858,6 +7887,8 @@ function winTube() {
   return '<div class="mp tv' + (th ? " theatre" : "") + '">' + (th ? tvBar() : "") + top + '<div class="mp-body" id="tvscr">' + (tvNav.length > 1 ? '<div class="mp-back" data-a="tvback">‹ Back</div>' : "") + tvScreen() + "</div>" + (tvSheet ? tvSheetHtml() : "") + "</div>";
 }
 async function tvAfter() {                                  // the video player: downloaded copy first, else stream; carry on where you stopped
+  const s0 = tvNav[tvNav.length - 1], yp = $("tvytp");
+  if (yp && s0.t === "watch" && s0.v.yt && !yp.dataset.ready) { yp.dataset.ready = "1"; fmRecent(s0); fmYtPlayer(s0); if (MPN) { try { MP.state().playing && MP.cmd("toggle"); } catch (e) {} } else if (podSt && podSt.playing) MP.cmd("toggle"); return; }
   const el = $("tvvid"), s = tvNav[tvNav.length - 1];
   if (!el || el.dataset.ready || s.t !== "watch") return;
   el.dataset.ready = "1";
@@ -7921,7 +7952,7 @@ async function tvAct(a, arg) {
   }
   if (a === "tvdl") return tvDownload(s);
   if (a === "tvundl") return ask("Remove this video from this device? You can download it again.", async () => { try { await (await caches.open("fm-video")).delete(VKEY(s.kind, s.v.id)); } catch (e) {} tvDl = tvDl.filter((d) => !(d.kind === s.kind && d.id === s.v.id)); store.set("tvdl", tvDl); tvRender(); });
-  if (a === "tvyt") return window.open("https://www.youtube.com/watch?v=" + s.v.id, "_blank");
+  if (a === "tvyt") return window.open("https://www.youtube.com/watch?v=" + (s.v.yt || s.v.id), "_blank");
   if (a === "tvgo") {
     const url = ($("tvlink") && $("tvlink").value || "").trim(); if (!url) return toast("Paste a YouTube link first.");
     try { await nsrv("/musicrecs/tube/transcribe", { url: url }); toast("On its way. Watch the bar."); } catch (e) { return toast("⚠ " + (e.message || "Couldn't reach the server.")); }
@@ -8757,7 +8788,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("67917eb011") ? "app 67917eb011" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("3020c16131") ? "app 3020c16131" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
