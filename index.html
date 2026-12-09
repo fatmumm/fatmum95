@@ -284,6 +284,7 @@ button,input,textarea,select{font-family:inherit;font-size:var(--t3);color:var(-
 .menu .items{flex:1}.menu .it{padding:var(--s3);cursor:pointer;min-height:48px;box-sizing:border-box;display:flex;align-items:center}.menu .it:active{background:var(--sel);color:var(--seltx)}
 .desk{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:var(--s3) var(--s2);padding:var(--s3) var(--s2)}
 .icon{text-align:center;color:var(--desktx);cursor:pointer;min-width:0;height:88px;position:relative}
+.pxi{image-rendering:pixelated;image-rendering:crisp-edges}.pxgrid{display:flex;flex-wrap:wrap;gap:4px}.pxgrid span{padding:4px;border:2px solid transparent;cursor:pointer;line-height:0}.pxgrid span.on{border-color:var(--sel);background:var(--face)}
 .icon .ic{width:52px;height:52px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:var(--t5);line-height:1;background:var(--face);border:2px solid;border-color:var(--hl) var(--blk) var(--blk) var(--hl);box-shadow:inset -1px -1px var(--sh),inset 1px 1px var(--hl2)}
 .icon .ic>i{font-style:normal;display:block;width:32px;height:32px;line-height:32px;font-size:28px;text-align:center;overflow:hidden}
 .icon span{display:inline-block;max-width:100%;margin-top:var(--s1);padding:1px var(--s1);font-size:var(--t2);line-height:1.15;text-shadow:1px 1px var(--dsh);overflow-wrap:anywhere}
@@ -977,6 +978,148 @@ function startGone(r) {
 }
 
 // ── windows ──
+// ── 🎨 Pixel icons: Fat Mum 95's own Win 95 style pack (16x16, one letter per pixel, "." = see-through). His picks sync through the notes (nmeta_icons) ──
+const PX_PAL = {"k": "#000", "w": "#fff", "s": "#c0c0c0", "g": "#808080", "n": "#000080", "b": "#0000ff", "t": "#008080", "c": "#00ffff", "r": "#ff0000", "m": "#800000", "y": "#ffff00", "o": "#808000", "G": "#008000", "l": "#00ff00", "p": "#800080", "f": "#ff00ff", "h": "#ffc890", "d": "#804000", "e": "#c08040"};
+const PX = {
+  folder: ["Computer", "................|................|..kkkkk.........|.kyyyyyk........|.kyyyyyykkkkkkk.|.kywwwwwwwwwwwyk|.kywyyyyyyyyyyyk|.kyyyyyyyyyyyyyk|.kyyyyyyyyyyyyok|.kyyyyyyyyyyyyok|.kyyyyyyyyyyyyok|.kyyyyyyyyyyyyok|.kyooooooooooook|.kkkkkkkkkkkkkkk|................|................"],
+  folderopen: ["Computer", "................|................|..kkkkk.........|.kyyyyyk........|.kyyyyyykkkkkk..|.kyoooooooooook.|.kyokkkkkkkkkkkk|.kyokyyyyyyyyyyk|.kyky.yyyyyyyyk.|.kykyyyyyyyyyyk.|.kkyyyyyyyyyyk..|.kkyyyyyyyyyyk..|.kyyyyyyyyyyk...|.kkkkkkkkkkkk...|................|................"],
+  floppy: ["Computer", "................|.kkkkkkkkkkkkkk.|.knnswwwwwwwsnnk|.knnswwwwwwwsnnk|.knnswwwwwwwsnnk|.knnswwwwwwwsnnk|.knnsssssssssnnk|.knnnnnnnnnnnnnk|.knnnssssssssnnk|.knnnskkssssssnk|.knnnskkssssssnk|.knnnskkssssssnk|.knnnssssssssnnk|.kkkkkkkkkkkkkkk|................|................"],
+  crt: ["Computer", "................|.kkkkkkkkkkkkkk.|.kssssssssssssgk|.kskkkkkkkkkkksg|.kskttttttttksgk|.kskttcttttttksg|.kskttttttttksgk|.kskttttttttksgk|.kskkkkkkkkkkksg|.ksssssssssslrsg|.kggggggggggggk.|....kssssssk....|...kkkkkkkkkk...|..kssssssssssk..|..kkkkkkkkkkkk..|................"],
+  computer: ["Computer", "..kkkkkkkkkkkk..|..ksssssssssgk..|..kskkkkkkkksgk.|..ksknnnnnnksgk.|..ksknnnnnnksgk.|..kskkkkkkkksgk.|..ksssssssssgk..|..kggggggggggk..|................|.kkkkkkkkkkkkkk.|.ksssssssssslsgk|.ksggggggggsssgk|.ksssssssssssgk.|.kggggggggggggk.|.kkkkkkkkkkkkkk.|................"],
+  printer: ["Computer", "................|....kkkkkkkk....|....kwwwwwwk....|....kwkkkkwk....|....kwwwwwwk....|..kkkkkkkkkkkk..|.kssssssssssssk.|.ksssssssssslsk.|.kssssssssssssk.|.kggggggggggggk.|.kgkwwwwwwwwkgk.|.kkkwkkkkkkwkkk.|....kwwwwwwk....|....kkkkkkkk....|................|................"],
+  bin: ["Computer", "................|......kkkk......|..kkkkkkkkkkkk..|..ksssssssssgk..|..kkkkkkkkkkkk..|...kswsgswsgk...|...kswsgswsgk...|...kswsgswsgk...|...kswsgswsgk...|...kswsgswsgk...|...kswsgswsgk...|...kswsgswsgk...|...kswsgswsgk...|...kkkkkkkkkk...|................|................"],
+  cd: ["Computer", "................|.....kkkkkk.....|...kkcwwwwskk...|..kcccwwwwsssk..|..kccwwwwwwssk..|.kcwwwwkkwwwwssk|.kwwwwk..kwwwwsk|.kwwwwk..kwwwwfk|.kswwwwkkwwwwffk|..kssswwwwwwfk..|..ksssswwwwffk..|...kkssswwwkk...|.....kkkkkk.....|................|................|................"],
+  clock: ["Computer", "................|.....kkkkkk.....|...kkwwwwwwkk...|..kwwwwkwwwwwk..|..kwwwwkwwwwwk..|.kwwwwwkwwwwwwk.|.kwwwwwkwwwwwwk.|.kkwwwwkkkkkwkk.|.kwwwwwwwwwwwwk.|.kwwwwwwwwwwwwk.|..kwwwwwwwwwwk..|..kwwwwkwwwwwk..|...kkwwwwwwkk...|.....kkkkkk.....|................|................"],
+  calculator: ["Computer", "..kkkkkkkkkkkk..|..ksssssssssgk..|..kkkkkkkkkkkk..|..klllllllllgk..|..kkkkkkkkkkkk..|..ksssssssssgk..|..kwkwkwkwkrkk..|..ksssssssssgk..|..kwkwkwkwkrkk..|..ksssssssssgk..|..kwkwkwkwkrkk..|..ksssssssssgk..|..kwkwkwkwkwkk..|..kggggggggggk..|..kkkkkkkkkkkk..|................"],
+  notepad: ["Computer", "..kkkkkkkkkkk...|..kgkgkgkgkgk...|..kwwwwwwwwwkk..|..kwkkkkkkkwwk..|..kwwwwwwwwwwk..|..kwkkkkkkkkwk..|..kwwwwwwwwwwk..|..kwkkkkkkwwwk..|..kwwwwwwwwwwk..|..kwkkkkkkkkwk..|..kwwwwwwwwwwk..|..kwkkkkwwwwwk..|..kwwwwwwwwwwk..|..kkkkkkkkkkkk..|................|................"],
+  paint: ["Computer", "................|...........kk...|..........kssk..|.........ksssk..|........kdddk...|.......kdddk....|......kdddk.....|.....kkkdk......|....krrrk.......|...krrrrk.......|..krrrrrk.......|..krrrrk........|..krrkk.........|..kkk...........|................|................"],
+  gears: ["Computer", "................|......kkkk......|...kk.kssk.kk...|..ksskksskksk...|..ksssssssssk...|...ksskkkssk....|..kssk...kssk...|kksssk...ksskk..|kssssk...ksssk..|..ksskkkksssk...|...ksssssssk....|..kssksskssk....|..kk.kssk.kk....|......kkkk......|................|................"],
+  padlock: ["Computer", "................|.....kkkkkk.....|....kssssssk....|...kssk..kssk...|...ksk....ksk...|...ksk....ksk...|..kkkkkkkkkkkk..|..kyyyyyyyyyok..|..kyyyykkyyyok..|..kyyyykkyyyok..|..kyyyyykyyyok..|..kyyyyykyyyok..|..kyyyyyyyyyok..|..kkkkkkkkkkkk..|................|................"],
+  key: ["Computer", "................|................|..kkkk..........|.kyyyyk.........|.kykkyyk........|.kykkyykkkkkkkk.|.kyyyyyyyyyyyyk.|.kyyyyykkkkykyk.|..kyyyk....k.k..|...kkk..........|................|................|................|................|................|................"],
+  search: ["Computer", "................|...kkkkk........|..kcccwck.......|.kcccccwck......|.kcccccccck.....|.kcccccccck.....|.kcccccccck.....|..kcccccck......|...kkkkkkk......|........kkk.....|.........kkk....|..........kkk...|...........kkk..|............kk..|................|................"],
+  help: ["Computer", "................|..kkkkkkkkkkk...|..knnnnnnnnnnk..|..knnnwwwwnnnk..|..knnwnnnwnnnk..|..knnnnnnwnnnk..|..knnnnnwnnnnk..|..knnnnwnnnnnk..|..knnnnwnnnnnk..|..knnnnnnnnnnk..|..knnnnwnnnnnk..|..kkkkkkkkkkkk..|..kwwwwwwwwwwk..|..kkkkkkkkkkkk..|................|................"],
+  window: ["Computer", "................|.kkkkkkkkkkkkkk.|.knnnnnnnnnswsk.|.kkkkkkkkkkkkkk.|.kwwwwwwwwwwwsk.|.kwssssswwwwwsk.|.kwwwwwwwwwwwsk.|.kwsssswwwwwwsk.|.kwwwwwwwwwwwsk.|.kwssssssswwwsk.|.kwwwwwwwwwwwsk.|.ksssssssssssgk.|.kkkkkkkkkkkkkk.|................|................|................"],
+  network: ["Computer", "................|.kkkkk....kkkkk.|.kcnck....kcnck.|.kkkkk....kkkkk.|..kgk......kgk..|..kgk......kgk..|..kgkkkkkkkkgk..|......kgk.......|......kgk.......|....kkkkkk......|....kccnck......|....kkkkkk......|...kssssssk.....|...kkkkkkkk.....|................|................"],
+  phone: ["Talk", "................|................|..kkkkkkkkkkkk..|.krrrrrrrrrrrrk.|krrkkkkkkkkkkrrk|krk..kkkkkk..krk|.k..krrrrrrk..k.|...krrrkkrrrk...|...krrkwwkrrk...|..krrrkwwkrrrk..|..krrrrkkrrrrk..|..krrrrrrrrrrk..|..kkkkkkkkkkkk..|................|................|................"],
+  mailbox: ["Talk", "................|...........kk...|...........krk..|....kkkkkkkkrrk.|...kssssssssk...|..kswwwwwwwsk...|..kswkkkkkwsgk..|..kswwwwwwwsgk..|..ksssssssssgk..|..kkkkkkkkkkkk..|......kdk.......|......kdk.......|......kdk.......|.....kkdkk......|....kGGGGGk.....|................"],
+  envelope: ["Talk", "................|................|................|.kkkkkkkkkkkkkk.|.kkwwwwwwwwwwkk.|.kwkwwwwwwwwkwk.|.kwwkwwwwwwkwwk.|.kwwwkwwwwkwwwk.|.kwwwwkrrkwwwwk.|.kwwwkwrrwkwwwk.|.kwwkwwwwwwkwwk.|.kwkwwwwwwwwkwk.|.kkkkkkkkkkkkkk.|................|................|................"],
+  chat: ["Talk", "................|.kkkkkkkkkk.....|.kwwwwwwwwk.....|.kwkkkkkkwk.....|.kwwwwwwwwk.....|.kwkkkkwkkkkkkk.|.kkkwkkkwccccccc|...kk..kcnnnnnck|.......kcccccck.|.......kcnnnccck|.......kcccccck.|.......kkkkkkkk.|............kk..|.............k..|................|................"],
+  megaphone: ["Talk", "................|............k...|..........kkk...|........kkssk...|......kkssssk.k.|..kkkkssssssk..k|..krrkssssssk...|..krrkssssssk.kk|..kkkkssssssk...|....kkkkssssk..k|....kgk.kkssk.k.|....kgk...kkk...|....kkk.....k...|................|................|................"],
+  dish: ["Talk", "................|..kk............|..kskk..........|..ksssk.....k...|...ksssk...k....|...kssssk.k.....|....kssssk......|....ksssssk.....|.....kssssskk...|......ksssssk...|.......kkkkk....|........kgk.....|.......kgggk....|......kkkkkkk...|................|................"],
+  radio: ["Talk", "................|.............k..|............k...|...........k....|..kkkkkkkkkkkkk.|.kdddddddddddddk|.kdkkkkkkddsssdk|.kdkgkgkgkdskkdk|.kdkkgkgkkdskkdk|.kdkgkgkgkdsssdk|.kdkkkkkkkdddddk|.kdddddddddddddk|..kkkkkkkkkkkkk.|..kk.......kk...|................|................"],
+  tv: ["Talk", "....k.....k.....|.....k...k......|......k.k.......|.kkkkkkkkkkkkkk.|.kdddddddddddddk|.kdkkkkkkkkkdssk|.kdkccccccckdkdk|.kdkcwcccccdkdsk|.kdkccccccckdkdk|.kdkccccccckdssk|.kdkkkkkkkkkddk.|.kdddddddddddddk|.kkkkkkkkkkkkkk.|..kk........kk..|................|................"],
+  camera: ["Things", "................|................|....kkkk........|...kssssk.......|.kkkkkkkkkkkkkk.|.ksssssssskykssk|.ksssskkkkssssgk|.ksssknnnnksssgk|.ksskncwnnnksssg|.ksskncnnnnksssk|.ksssknnnnksssgk|.ksssskkkksssssk|.kggggggggggggk.|.kkkkkkkkkkkkkk.|................|................"],
+  film: ["Things", "................|.kkkkkkkkkkkkkk.|.kwkwkwkwkwkwkwk|.kkkkkkkkkkkkkk.|.kccckkccckkccck|.kcwckkcwckkcwck|.kccckkccckkccck|.kkkkkkkkkkkkkk.|.kwkwkwkwkwkwkwk|.kkkkkkkkkkkkkk.|................|................|................|................|................|................"],
+  cassette: ["Things", "................|................|.kkkkkkkkkkkkkk.|.kgggggggggggggk|.kgwwwwwwwwwwwgk|.kgwkkkwwwkkkwgk|.kgwkskwwwkskwgk|.kgwkkkwwwkkkwgk|.kgwwwwwwwwwwwgk|.kgggggggggggggk|.kggkgggggggkggk|.kkkkkkkkkkkkkk.|................|................|................|................"],
+  headphones: ["Things", "................|.....kkkkkk.....|...kkggggggkk...|..kgg......ggk..|.kgk........kgk.|.kgk........kgk.|.kgk........kgk.|kkkkk......kkkkk|krrrk......krrrk|krrrk......krrrk|krrrk......krrrk|kkkkk......kkkkk|................|................|................|................"],
+  note: ["Things", "................|......kkkkkkkkk.|......kkkkkkkkk.|......k.......k.|......k.......k.|......k.......k.|......k.......k.|......k.......k.|...kkkk....kkkk.|..kkkkk...kkkkk.|..kkkkk...kkkkk.|...kkk.....kkk..|................|................|................|................"],
+  vinyl: ["Things", "................|.....kkkkkk.....|...kkkgkkkgkk...|..kkgkkkkkkkgk..|..kkkkkkkkkkkk..|.kkgkkkrrkkkkgk.|.kkkkkrwwrkkkkk.|.kkkkkrwwrkkkkk.|.kgkkkkrrkkkkkk.|..kkkkkkkkkkgk..|..kkgkkkkkkkkk..|...kkkkkgkkkk...|.....kkkkkk.....|................|................|................"],
+  walkman: ["Things", "..kkkkkkkkkkk...|..kbbbbbbbbbk...|..kbkkkkkkkbk...|..kbkwwwwwkbk...|..kbkwkwkwkbk...|..kbkwwwwwkbk...|..kbkkkkkkkbk...|..kbbbbbbbbbk...|..kbsbsbsbsbk...|..kbbbbbbbbbk...|..kbbbbbbbbbk...|..kkkkkkkkkkk...|......kk........|.......kk.......|........kkk.....|................"],
+  books: ["Things", "................|................|..kkk.kkk.......|..krk.kGk..kkk..|..krk.kGk..knk..|..krk.kGk.kkkk..|..kwk.kwk.knnk..|..krk.kGk.knnk..|..krk.kGk.kwnk..|..krk.kGk.knnk..|..krk.kGk.knnk..|..krk.kGk.knnk..|.kkkkkkkkkkkkkk.|.kddddddddddddk.|.kkkkkkkkkkkkkk.|................"],
+  newspaper: ["Things", "................|.kkkkkkkkkkkkk..|.kwwwwwwwwwwwkk.|.kwkkkkkkkkkwkwk|.kwwwwwwwwwwwkwk|.kwkkkkwsssswkwk|.kwwwwwwsssswkwk|.kwkkkkwsssswkwk|.kwwwwwwwwwwwkwk|.kwkkkkkkkkkwkwk|.kwwwwwwwwwwwkwk|.kwkkkkkkkwwwkwk|.kwwwwwwwwwwwkk.|.kkkkkkkkkkkkk..|................|................"],
+  calendar: ["Things", "................|...k.....k......|..kkkkkkkkkkkk..|..krrrrrrrrrrk..|..krrrrrrrrrrk..|..kkkkkkkkkkkk..|..kwwwwwwwwwwk..|..kwkwkwkwkwwk..|..kwwwwwwwwwwk..|..kwkwkrkwkwwk..|..kwwwwwwwwwwk..|..kwkwkwkwwwwk..|..kwwwwwwwwwwk..|..kkkkkkkkkkkk..|................|................"],
+  map: ["Things", "................|.kkkkkkkkkkkkkk.|.kyyyyykyyyyyyk.|.kyGGyykyycyyyk.|.kyGGGykyccyyyk.|.kyyGyykyccyyyk.|.kyyyyykyyyyryk.|.kyyycykyyyrrrk.|.kyyccykyyyyryk.|.kyyyyykyGGyyyk.|.kyyyyykyGGyyyk.|.kyyyyykyyyyyyk.|.kkkkkkkkkkkkkk.|................|................|................"],
+  globe: ["Things", "................|.....kkkkkk.....|...kkbbGGbbkk...|..kbbGGGGbbbbk..|..kbbbGGbbGGbk..|.kbbbbbGbbGGGbk.|.kGGbbbbbbbGGbk.|.kGGGbbbbbbbbbk.|.kbGGbbbbGGbbbk.|.kbbbbbbGGGGbbk.|..kbbbbbbGGbbk..|..kbbbbbbbbbbk..|...kkbbbbbbkk...|.....kkkkkk.....|................|................"],
+  moneybag: ["Things", "................|......kkkk......|.......kk.......|......kddk......|.....kkkkkk.....|....kddddddk....|...kddddddddk...|..kddddyddddk...|..kdddyyyddddk..|..kdddyddddddk..|..kddddyyddddk..|..kdddddydddddk.|..kdddyyyddddk..|...kddddddddk...|....kkkkkkkk....|................"],
+  coins: ["Things", "................|................|................|........kkkkk...|.......kyyyyok..|.......kkkkkkk..|.kkkkk.kyyyyok..|kyyyyokkkkkkkk..|kkkkkkkkyyyyok..|kyyyyokkkkkkkk..|kkkkkkkkyyyyok..|kyyyyokkkkkkkk..|kkkkkkk.........|................|................|................"],
+  piggy: ["Things", "................|................|......kkkkkk....|....kkffffffk...|...kffffkkfffk..|..kfffffffffffk.|kkffkffffffffffk|kffffffffffffffk|kffffffffffffffk|.kkfffffffffffk.|..kffffffffffk..|...kfkkkkkkfk...|...kkk....kkk...|................|................|................"],
+  bag: ["Things", "................|......kkkk......|.....k....k.....|.....k....k.....|...kkkkkkkkkk...|...krrrrrrrrk...|...krrrrrrrrk...|...krrwwwwrrk...|...krrwrrwrrk...|...krrwwwwrrk...|...krrrrrrrrk...|...krrrrrrrrk...|...kkkkkkkkkk...|................|................|................"],
+  gift: ["Things", "................|....kk...kk.....|...kyyk.kyyk....|....kyykyyk.....|..kkkkkkkkkkkk..|..kbbbbyybbbbk..|..kbbbbyybbbbk..|..kkkkkkkkkkkk..|...kbbbyybbbk...|...kbbbyybbbk...|...kbbbyybbbk...|...kbbbyybbbk...|...kkkkkkkkkk...|................|................|................"],
+  ticket: ["Things", "................|................|................|.kkkkkkkkkkkkkk.|.kyyyyyykyyyyyyk|kyykkkkykyyyyyk.|.kyyyyyykyykyyk.|.kyykkkykyykyyk.|.kyyyyyykyyyyyk.|.kyykkkykyykyyk.|kyyyyyyykyyyyyk.|.kkkkkkkkkkkkkk.|................|................|................|................"],
+  ring: ["Things", "................|......kkkk......|.....kccwck.....|......kkkk......|....kkkkkkkk....|...kyyyyyyyyk...|..kyyk....kyyk..|..kyk......kyk..|..kyk......kyk..|..kyk......kok..|..kyyk....kook..|...kyyooooook...|....kkkkkkkk....|................|................|................"],
+  pen: ["Things", "................|............kk..|...........kbbk.|..........kbbbk.|.........kbbbk..|........kbbbk...|.......kbbbk....|......kbbbk.....|.....kbbbk......|....ksbbk.......|....kssk........|...kkkk.........|...kk...........|................|................|................"],
+  brush: ["Things", "................|................|............kk..|...........kdk..|..........kdk...|.........kdk....|........kdk.....|.......kssk.....|......kssk......|.....kffk.......|....kfffk.......|...kfffk........|..kkkkk.........|................|................|................"],
+  scissors: ["Things", "................|................|..kk.......kk...|..kk.......kk...|...kk.....kk....|....kk...kk.....|.....kk.kk......|......kkk.......|.....kk.kk......|...kkkk.kkkk....|..krrkk.kkrrk...|..kr.rk.kr.rk...|..krrrk.krrrk...|...kkk...kkk....|................|................"],
+  pin: ["Things", "................|......kkkk......|.....krrrrk.....|.....krwrrk.....|.....krrrrk.....|......kkkk......|.......kk.......|.......kk.......|.......kk.......|.......kk.......|.......k........|................|................|................|................|................"],
+  machine: ["Tattoo", "................|..kkkkkkkkkk....|..ksssssssssk...|..kskkkkkkkkk...|..ksk.kkk.kkk...|..ksk.krk.krk...|..ksk.krk.krk...|..ksk.krk.krk...|..ksk.kkk.kkk...|..kskkkkkkkkkk..|..kssssssssssk..|..kkkkkkkkkkkk..|........kk......|........kk......|........kk......|.........k......"],
+  needle: ["Tattoo", "................|................|..kk............|..kssk..........|...ksssk........|....ksssk.......|.....ksssk......|......ksssk.....|.......ksssk....|........ksssk...|.........kssk...|..........kk....|................|................|................|................"],
+  flash: ["Tattoo", ".kkkkkkkkkkkkkk.|.kwwwwwwwwwwwwk.|.kwkkkwwwwrrwwk.|.kwkrkwwwrrrrwk.|.kwkkkwwwwrrwwk.|.kwwwwwwwwwGwwk.|.kwwnnwwwwwwwwk.|.kwnnnnwwkkkwwk.|.kwwnnwwwkykwwk.|.kwwwwwwwkkkwwk.|.kwrwwrwwwwwwwk.|.kwwrrwwwbbbwwk.|.kwwwwwwwwwwwwk.|.kkkkkkkkkkkkkk.|................|................"],
+  ink: ["Tattoo", "................|................|......kkkk......|......kssk......|......kkkk......|.....kgggk......|....kkkkkkk.....|...kkkkkkkkk....|..kkkwkkkkkkk...|..kkkwkkkkkkk...|..kkkkkkkkkkk...|..kkkkkkkkkkk...|...kkkkkkkkk....|................|................|................"],
+  rose: ["Tattoo", "................|.....kkkkkk.....|....krrrrmrk....|...krmrrrrmrk...|...krrmmmrrrk...|...krmrrrmrrk...|....krrmrrrk....|.....kkkkkk.....|.......kGk......|..kkk..kGk......|..kGGk.kGk.kk...|...kGGkkGkkGk...|....kkkGGGkk....|.......kGk......|.......kGk......|................"],
+  heart: ["Tattoo", "................|..kkk....kkk....|.krrrk..krrrk...|krrwrrkkrrrrrk..|krwrrrrrrrrrrk..|krrrrrrrrrrrrk..|kkkkkkkkkkkkkkkk|kyyyyyyyyyyyyyyk|kkkkkkkkkkkkkkkk|.krrrrrrrrrrrk..|..krrrrrrrrrk...|...krrrrrrrk....|....krrrrrk.....|.....krrrk......|......krk.......|.......k........"],
+  dagger: ["Tattoo", ".......kk.......|......kwsk......|......kwsk......|......kwsk......|......kwsk......|......kwsk......|......kwsk......|......kwsk......|...kkkkkkkkkk...|...kyyyyyyyyk...|...kkkkkkkkkk...|......kddk......|......kddk......|......kddk......|.......kk.......|................"],
+  swallow: ["Tattoo", "................|................|..kkk...........|.knnnk..........|knnwnnk.........|.kkknnnk...kkkk.|....knnnkkknnnk.|...krrnnnnnnnk..|...krrwwnnnnk...|....kwwwwnnk....|.....kkkknnnk...|........knnkk...|........knk.....|.........k......|................|................"],
+  skull: ["Tattoo", "................|....kkkkkkkk....|...kwwwwwwwwk...|..kwwwwwwwwwwk..|..kwwwwwwwwwwk..|..kwkkkwwkkkwk..|..kwkkkwwkkkwk..|..kwkkkwwkkkwk..|..kwwwwkkwwwwk..|...kwwwkkwwwk...|....kwwwwwwk....|....kwkwkwkk....|....kkwkwkwk....|.....kkkkkk.....|................|................"],
+  snake: ["Tattoo", "................|..........kkkk..|.........kGGGGk.|.........kGkGGk.|........kGGGGGkr|........kGGGk...|...kkkkkkGGk....|..kGGGGGGGk.....|.kGGkkkkkk......|.kGk............|.kGGkkkkkkk.....|..kGGGGGGGGk....|...kkkkkkGGk....|.........kk.....|................|................"],
+  anchor: ["Tattoo", "................|.......kk.......|......k..k......|......k..k......|.......kk.......|....kkkkkkkk....|.......kk.......|.......kk.......|.......kk.......|..k....kk....k..|.kk....kk....kk.|..kk...kk...kk..|...kkk.kk.kkk...|.....kkkkkk.....|................|................"],
+  eye: ["Tattoo", "................|................|................|.....kkkkkk.....|...kkwwwwwwkk...|..kwwwkkkkwwwk..|.kwwwkbbbbkwwwk.|kwwwkbbkkbbkwwwk|.kwwwkbbbbkwwwk.|..kwwwkkkkwwwk..|...kkwwwwwwkk...|.....kkkkkk.....|................|................|................|................"],
+  moon: ["Tattoo", "................|.....kkkk.......|...kkyyyk.......|..kyyyyk........|.kyyyyk.........|.kyyyk..........|kyyyyk..........|kyyyyk..........|kyyyyk..........|.kyyyyk.........|.kyyyyyk........|..kyyyyykk..k...|...kkyyyyykkk...|.....kkkkkk.....|................|................"],
+  star: ["Tattoo", "................|.......kk.......|.......kk.......|......kyyk......|......kyyk......|kkkkkkkyykkkkkkk|.kyyyyyyyyyyyyk.|..kyyyyyyyyyyk..|...kyyyyyyyyk...|...kyyyyyyyyk...|..kyyyyyyyyyyk..|..kyyyykkyyyyk..|.kyyykk..kkyyyk.|.kkkk......kkkk.|................|................"],
+  flame: ["Tattoo", "................|.......k........|......krk.......|......krk.......|.....krrk..k....|....krrrrkkrk...|...krrrrrrrrk...|...krryrrrrrk...|..krryyrryrrrk..|..krryyyyyyrrk..|..krryywwyyrrk..|..kryywwwwyyrk..|...kryywwyyrk...|....kkkkkkkk....|................|................"],
+  lightning: ["Tattoo", "................|........kkkkk...|.......kyyyyk...|......kyyyyk....|.....kyyyyk.....|....kyyyykkkk...|...kyyyyyyyyk...|...kkkkkyyyk....|.......kyyk.....|......kyyk......|.....kyyk.......|....kyk.........|....kk..........|................|................|................"],
+  house: ["Life", "................|.......kk.......|......krrk......|.....krrrrk.....|....krrrrrrk....|...krrrrrrrrk...|..kkkkkkkkkkkk..|...kwwwwwwwwk...|...kwkkwwkkwk...|...kwkcwwkdwk...|...kwkkwwkdwk...|...kwwwwwkdwk...|...kwwwwwkdwk...|...kkkkkkkkkk...|..GGGGGGGGGGGG..|................"],
+  coffee: ["Life", "................|....k..k........|.....k..k.......|....k..k........|................|..kkkkkkkkkk....|..kwwwwwwwwkkk..|..kwddddddwk.k..|..kwwwwwwwwk.k..|..kwwwwwwwwkkk..|..kwwwwwwwwk....|...kwwwwwwk.....|.kkkkkkkkkkkkk..|..kkkkkkkkkkk...|................|................"],
+  pizza: ["Life", "................|..kkkkkkkkkkkk..|..keeeeeeeeeek..|..kyyyyyyyyyyk..|...kyyrryyyyk...|...kyyrryyryk...|....kyyyyyrk....|....kyryyyyk....|.....kyyyyk.....|.....kyyryk.....|......kyyk......|......kyyk......|.......kk.......|................|................|................"],
+  beer: ["Life", "................|...kkkkkkkk.....|..kwwwwwwwwk....|..kwwwwwwwwk....|..kyyyyyyyykkk..|..kyywyyyyyk.k..|..kyyyyywyyk.k..|..kyywyyyyyk.k..|..kyyyyyyyyk.k..|..kyyyywyyykkk..|..kyyyyyyyyk....|..kyyyyyyyyk....|..kkkkkkkkkk....|................|................|................"],
+  plant: ["Life", "................|......kk........|.....kGGk..kk...|....kGGGGkkGGk..|....kGGkGGGGGk..|..kk.kGGkGGkk...|.kGGkkkGkkk.....|.kGGGGkGk.......|..kkkkGGk.......|....kkkkkkkk....|....kddddddk....|....kkkkkkkk....|.....kddddk.....|.....kddddk.....|.....kkkkkk.....|................"],
+  mushroom: ["Life", "................|....kkkkkkkk....|...krrwrrrrrk...|..krwwwrrrwwrk..|.krrwwrrrrwwwrk.|.krrrrrrwrrrrrk.|.krwwrrrwwrrwrk.|..kkkkkkkkkkkk..|.....kwwwwk.....|.....kwkwkk.....|.....kwwwwk.....|.....kwwwwk.....|....kkkkkkkk....|................|................|................"],
+  cat: ["Life", "................|..k........k....|..kk......kk....|..kgk....kgk....|..kggkkkkggk....|..kggggggggk....|..kgkyggykgk....|..kggggggggk....|..kgggfggggk..k.|...kggggggk...k.|...kggggggk..k..|..kggggggggkk...|..kggkggkggk....|..kkkkkkkkkk....|................|................"],
+  dog: ["Life", "................|................|..kk.....kkk....|.kddk...kdddk...|.kddkkkkkddk....|.kdkeeeeekdk....|..keekeekeek....|..keeeeeeeek....|..keeekkeeek....|...keekkeek.....|....keeeek......|...keeeeeek.....|..keeeeeeeek....|..kkkkkkkkkk....|................|................"],
+  bug: ["Life", "................|.....k....k.....|......k..k......|......kkkk......|..k..kkkkkk..k..|...kkrrkkrrkk...|....krrrrrrk....|..kkkrrkkrrkkk..|....krrrrrrk....|..kkkrrkkrrkkk..|....krrrrrrk....|...k.kkkkkk.k...|..k..........k..|................|................|................"],
+  ghost: ["Life", "................|.....kkkkkk.....|....kwwwwwwk....|...kwwwwwwwwk...|...kwkkwwkkwk...|...kwkbwwkbwk...|...kwwwwwwwwk...|...kwwwkkwwwk...|...kwwwkkwwwk...|...kwwwwwwwwk...|...kwwwwwwwwk...|...kwkwwkwwkk...|...kk.kk.kk.k...|................|................|................"],
+  alien: ["Life", "................|.....kkkkkk.....|....klllllk.....|...kllllllllk...|..kllllllllllk..|..kkkklllkkkkk..|..kkkkklkkkkkk..|..klkkklkkkklk..|...kllllllllk...|....klkkkklk....|.....kllllk.....|......kkkk......|................|................|................|................"],
+  robot: ["Life", ".......k........|.......r........|....kkkkkkkk....|....kssssssk....|....kscsscsk....|....kssssssk....|....kskkkksk....|....kkkkkkkk....|..kkkssssssskk..|..ksksnnnnsksk..|..ksksnnnnsksk..|..kkkssssssskk..|....kssk.ssk....|....kkkk.kkk....|................|................"],
+  smiley: ["Life", "................|.....kkkkkk.....|...kkyyyyyykk...|..kyyyyyyyyyyk..|..kyykyyyykyyk..|.kyyykyyyykyyyk.|.kyyyyyyyyyyyyk.|.kyyyyyyyyyyyyk.|.kykyyyyyyyykyk.|.kyykyyyyyykyyk.|..kyykkkkkkyyk..|..kyyyyyyyyyyk..|...kkyyyyyykk...|.....kkkkkk.....|................|................"],
+  sad: ["Life", "................|.....kkkkkk.....|...kkccccccck...|..kcccccccccck..|..kcckcccckcck..|.kccckcccckccck.|.kccccccccccbck.|.kccccccccccbck.|.kcccckkkkcccck.|.kccckcccckccck.|..kckcccccckck..|..kcccccccccck..|...kkccccccck...|.....kkkkkk.....|................|................"],
+  trophy: ["Life", "................|..kkkkkkkkkkkk..|.kkyyyyyyyyyykk.|kyk.kyyyyyyk.kyk|kyk.kyywyyyk.kyk|.kykkyywyyykkyk.|..kkkyyyyyyok...|....kkyyyyok....|.....kkyyok.....|......kyok......|......kyok......|.....kkkkkk.....|....kddddddk....|....kkkkkkkk....|................|................"],
+  rocket: ["Life", "................|.........kkkk...|........kwwrrk..|.......kwwwrrk..|......kwwwccwk..|.....kwwwcckwk..|....kwwwwwwwk...|..kkkwwwwwwk....|.krrkwwwwwk.....|.kkrkkwwwk......|...kykkwkrk.....|..kyyk.krrk.....|.kyyk...kk......|.kkk............|................|................"],
+  train: ["Life", "................|..kkkkkkkkkkk...|..krrrrrrrrrk...|..krkkkrkkkrk...|..krkckrkckrk...|..krkkkrkkkrk...|..krrrrrrrrrk...|..krrrrrrrrrk...|..kyrrrrrrryk...|..kkkkkkkkkkk...|...kk.....kk....|..ksk.....ksk...|..kkk.....kkk...|kkkkkkkkkkkkkkkk|................|................"],
+  plane: ["Life", "................|................|..kk............|..kbk.....kk....|..kbbk...kwk....|..kbbbkkkwwk....|.kkkbbbwwwwkkkk.|.kwwwwwwwwwwwbbk|.kkkbbbwwwwkkkk.|..kbbbkkkwwk....|..kbbk...kwk....|..kbk.....kk....|..kk............|................|................|................"],
+  car: ["Life", "................|................|................|.....kkkkkk.....|....kccckcck....|...kccckkccck...|.kkkkkkkkkkkkkk.|.krrrrrrrrrrrryk|.krrrrrrrrrrrrrk|.kkkkkkkkkkkkkkk|...kkk....kkk...|..kgsgk..kgsgk..|...kkk....kkk...|................|................|................"],
+  bike: ["Life", "................|................|..........kk....|.........kk.....|...kk...kk......|....kkkkkk......|...kk.kk.kk.....|..kkkk..kkkk....|.kk..kk.k..kk...|k..k..kkk.k..k..|k.kk..kk..kkk.k.|k..k......k..k..|.kk........kk...|................|................|................"],
+  sun: ["Life", "................|.......y........|..y....y....y...|...y.......y....|.....kkkkk......|....kyyyyyk.....|yy.kyyyyyyyk.yy.|...kyyyyyyyk....|...kyyyyyyyk....|....kyyyyyk.....|.....kkkkk......|...y.......y....|..y....y....y...|.......y........|................|................"],
+  cloud: ["Life", "................|................|................|......kkkk......|.....kwwwwk.....|..kkkwwwwwwk....|.kwwwwwwwwwwkk..|kwwwwwwwwwwwwwk.|kwwwwwwwwwwwwswk|kssssssssssssssk|.kkkkkkkkkkkkkk.|................|................|................|................|................"],
+  rain: ["Life", "................|......kkkk......|.....kssssk.....|..kkksssssskk...|.kssssssssssssk.|kggggggggggggggk|.kkkkkkkkkkkkkk.|..b...b...b.....|.b...b...b...b..|..b...b...b.....|.b...b...b...b..|................|................|................|................|................"],
+  blob: ["Silly", "................|................|.....kkkkkk.....|...kkffffffkk...|..kffwwkffwwfk..|..kfwkwkfwkwfk..|.kffwwkffwwffk..|.kffffffffffffk.|.kfffkkkkkkffffk|.kfffkrrrrkffk..|..kffkkkkkkffk..|..kffffffffffk..|...kkffffffkk...|.....kkkkkk.....|................|................"],
+  stabby: ["Silly", "................|.kkkkkkkkkkkkkk.|.kttttttttttttk.|.ktkkkttttkkktk.|.ktkkkttttkkktk.|.kttttttttttttk.|.kttkttttttkttk.|.ktttkkkkkktttk.|.kttttttttttttk.|.kkkkkkkkkkkkkk.|....kttttttk....|....ktkttktk....|....kttttttk....|....kkkkkkkk....|................|................"],
+  worm: ["Silly", "................|................|................|................|..........kkk...|.........kfffk..|........kfkfkfk.|...kkk..kfffffk.|..kfffk.kfffk...|.kfffffkkfffk...|.kfffkfffffk....|..kkk.kfffk.....|......kkkk......|GGGGGGGGGGGGGGGG|................|................"],
+  frog: ["Silly", "................|................|...kkk....kkk...|..kwwwk..kwwwk..|..kwkwkkkkwkwk..|..kGGGGGGGGGGk..|.kGGGGGGGGGGGGk.|.kGkkkkkkkkkkGk.|.kGGrrrrrrrrGGk.|.kGGGGGGGGGGGGk.|..kGGGGGGGGGGk..|.kGGk......kGGk.|.kkkk......kkkk.|................|................|................"],
+  toilet: ["Silly", "................|...kkkkkkk......|...kwwwwwk......|...kwwwwwk......|...kwwwwwk......|...kkkkkkkkkkkk.|...kwwwwwwwwwwk.|...ksssssssssk..|....kwwwwwwwk...|....kwwwwwwk....|.....kwwwwk.....|.....kwwwwk.....|....kkkkkkkk....|................|................|................"],
+  brick: ["Silly", "................|................|................|..kkkkkkkkkkkk..|..krrrrrkrrrrk..|..kkkkkkkkkkkk..|..krrkrrrrrkrk..|..kkkkkkkkkkkk..|..krrrrrkrrrrk..|..kkkkkkkkkkkk..|................|................|................|................|................|................"],
+  bomb: ["Silly", "...........y....|..........yry...|...........k....|..........k.....|......kkkk......|.....kkkkkkk....|....kkwkkkkkk...|...kkwkkkkkkkk..|...kkkkkkkkkkk..|...kkkkkkkkkkk..|...kkkkkkkkkkk..|....kkkkkkkkk...|.....kkkkkkk....|......kkkkk.....|................|................"],
+  dice: ["Silly", "................|................|..kkkkkkkkkkkk..|..kwwwwwwwwwwk..|..kwkkwwwwkkwk..|..kwkkwwwwkkwk..|..kwwwwwwwwwwk..|..kwwwwkkwwwwk..|..kwwwwkkwwwwk..|..kwwwwwwwwwwk..|..kwkkwwwwkkwk..|..kwkkwwwwkkwk..|..kwwwwwwwwwwk..|..kkkkkkkkkkkk..|................|................"],
+  people: ["Life", "................|................|...kkk...kkk....|..khhhk.khhhk...|..khhhk.khhhk...|...kkk...kkk....|..kbbbk.krrrk...|.kbbbbbkrrrrrk..|.kbbbbbkrrrrrk..|.kbkbkbkrkrkrk..|...kbk...krk....|...kbk...krk....|...kkk...kkk....|................|................|................"],
+  person: ["Life", "................|......kkkk......|.....khhhhk.....|.....khhhhk.....|.....khhhhk.....|......kkkk......|....kkbbbbkk....|...kbbbbbbbbk...|...kbkbbbbkbk...|...khkbbbbkhk...|....kkbbbbkk....|.....kbkkbk.....|.....kbkkbk.....|.....kkkkkk.....|................|................"],
+  chart: ["Things", "................|k...............|k..........kk...|k..........kk...|k......kk..kk...|k......kk..kk...|k......kk..kk...|k..kk..kk..kk...|k..kk..kk..kk...|k..kk..kk..kk...|k..kk..kk..kk...|k..rr..GG..bb...|kkkkkkkkkkkkkkk.|................|................|................"],
+  chart2: ["Things", "................|.kkkkkkkkkkkkkk.|.kwwwwwwwwwwwwk.|.kwwwwwwwwwwkwk.|.kwwwwwwwwwkwwk.|.kwwwwwkwwkwwwk.|.kwwwwkwkkwwwwk.|.kwwwkwwwwwwwwk.|.kwwkwwwwwwwwwk.|.kwkwwwwwwwwwwk.|.kwwwwwwwwwwwwk.|.kkkkkkkkkkkkkk.|................|................|................|................"],
+  check: ["Computer", "................|.kkkkkkkkkkkkkk.|.kwwwwwwwwwwwwk.|.kwwwwwwwwwwGwk.|.kwwwwwwwwwGGwk.|.kwwwwwwwwGGwwk.|.kwGwwwwwGGwwwk.|.kwGGwwwGGwwwwk.|.kwwGGwGGwwwwwk.|.kwwwGGGwwwwwwk.|.kwwwwGwwwwwwwk.|.kwwwwwwwwwwwwk.|.kkkkkkkkkkkkkk.|................|................|................"],
+  link: ["Computer", "................|................|................|..kkkk...kkkk...|.kssssk.kssssk..|ksk..kskssk..ksk|ksk...kkkk...ksk|ksk..kkkkkk..ksk|.kssssk..kssssk.|..kkkk....kkkk..|................|................|................|................|................|................"],
+  bulb: ["Life", "................|.....kkkkkk.....|....kyyyyyyk....|...kyywyyyyyk...|...kywyyyyyyk...|...kyyyyyyyyk...|...kyyyyyyyyk...|....kyyyyyyk....|.....kyyyyk.....|.....kkkkkk.....|.....kssssk.....|.....kggggk.....|.....kssssk.....|......kkkk......|................|................"],
+  hook: ["Things", "................|.......kk.......|......kssk......|.......kk.......|.......kk.......|.......kk.......|.......kk.......|.......kk.......|..k....kk.......|.kk....kk.......|.kk....kk.......|..kk..kk........|...kkkk.........|................|................|................"],
+  inbox: ["Talk", "................|................|..kkkkkkkkkkkk..|..ksssssssssgk..|..ksssssssssgk..|..ksssssssssgk..|..ksssssssssgk..|..kkkkssssskkk..|..kwwwkkkkkwwk..|..kwwwwwwwwwwk..|..kwwwwwwwwwwk..|..kkkkkkkkkkkk..|................|................|................|................"]
+};
+const PX_GROUPS = ["Computer", "Talk", "Things", "Tattoo", "Life", "Silly"];
+const PX_URL = {};
+function pxUrl(id) {                            // one icon as a crisp SVG picture, made once
+  if (PX_URL[id]) return PX_URL[id];
+  const rows = (PX[id] || PX.window)[1].split("|"); let r = "";
+  for (let y = 0; y < 16; y++) { const row = rows[y] || ""; let x = 0;
+    while (x < 16) { const ch = row[x]; let n = 1; while (x + n < 16 && row[x + n] === ch) n++; if (PX_PAL[ch]) r += '<rect x="' + x + '" y="' + y + '" width="' + n + '" height="1" fill="' + PX_PAL[ch] + '"/>'; x += n; } }
+  return (PX_URL[id] = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">' + r + "</svg>"));
+}
+function icoHtml(v, size, inline) {             // "px:floppy", a picture, or an emoji
+  size = size || 40;
+  const st = 'width:' + size + 'px;height:' + size + 'px;' + (inline ? "vertical-align:middle;display:inline-block" : "display:block");
+  if (v && v.indexOf("px:") === 0) return '<img class="pxi" src="' + pxUrl(v.slice(3)) + '" alt="" style="' + st + '">';
+  if (v && v.indexOf("data:") === 0) return '<img src="' + esc(v) + '" alt="" style="' + st + ';object-fit:cover">';
+  return inline ? esc(v || "") : "<i>" + esc(v || "") + "</i>";
+}
+const ICO_META = "nmeta_icons";
+function icoPicks() {                           // { app: {kind: icon}, pkg: {phone app: icon} }, the same on every device
+  try { const m = NOTES[ICO_META], o = JSON.parse(((m && m.blocks) || [])[1].text || "{}"); return { app: o.app || {}, pkg: o.pkg || {} }; } catch (e) { return { app: {}, pkg: {} }; }
+}
+function icoSave(o) {
+  const m = NOTES[ICO_META] || { id: ICO_META, kind: "note", folder: "__meta", title: "", body: "", items: [], photos: [], pinned: false, binned: false, created: Date.now(), updated: Date.now() };
+  m.folder = "__meta"; m.blocks = [{ t: "title", text: "icons" }, { t: "p", text: JSON.stringify(o) }];
+  noteTouch(m, true);
+}
+function icoSet(group, key, v) { const o = icoPicks(); if (v) o[group][key] = v; else delete o[group][key]; icoSave(o); }
+const PX_APP = { admin: "folder", today: "sun", inbox: "mailbox", bookings: "people", cal: "calendar", todo: "check", habits: "flame", plans: "rocket", links: "link", notes: "notepad",
+  ideas: "bulb", refs: "paint", fref: "search", music: "headphones", ipod: "walkman", tube: "tv", reads: "books", hooks: "hook", leads: "chart", blead: "inbox", snail: "envelope",
+  news: "newspaper", rings: "ring", insta: "camera", practices: "help", flash: "rose", week: "map", avail: "key", stats: "chart2", takings: "moneybag", story: "megaphone",
+  auto: "robot", vouchers: "ticket", settings: "gears", posting: "dish", time: "clock" };
+function appIco(kind) { const a = APPS.find((x) => x[0] === kind) || [kind, "📁"]; return icoPicks().app[kind] || (PX_APP[kind] ? "px:" + PX_APP[kind] : a[1]); }
+const appIcon = (kind, size, inline) => icoHtml(appIco(kind), size, inline);
 const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["music", "🎵", "Music"],
   ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]];
@@ -1065,10 +1208,10 @@ function winSettings() {
   const box = (on) => '<span class="bx sunk" style="width:20px;height:20px;display:inline-block;text-align:center;line-height:16px;font-weight:700;flex:none">' + (on ? "✓" : "") + "</span>";
   const row = (ico, label, ctl) => '<div class="li"><span class="ico">' + ico + '</span><span class="lab">' + label + "</span>" + ctl + "</div>";
   const colourOpts = Object.keys(BADGE_COLOURS).map((k) => [k, BADGE_COLOURS[k][0]]);
-  let h = thSettings() + '<div class="h">Badge colours</div><div class="lv sunk">' +
+  let h = thSettings() + '<div class="h">Icons</div><div class="lv sunk"><div class="li" data-a="open" data-arg="icons" style="cursor:pointer"><span class="ico">🎨</span><span class="lab">Change any icon<div class="dim">Win 95 pixel icons, emoji or your own pictures. Syncs to every device.</div></span><span class="st">›</span></div></div>' + '<div class="h">Badge colours</div><div class="lv sunk">' +
     [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["todo", "✅", "To-do"], ["bookings", "👥", "Clients"]].map(([k, i, l]) => row(i, l, sel("badge_" + k, pref("badge_" + k), colourOpts))).join("") + "</div>";
   h += '<div class="h">Icons on the desktop</div><div class="dim" style="margin-bottom:var(--s2)">Untick the ones you don\'t use. They stay in the Start menu.</div><div class="lv sunk">' +
-    APPS.map((x) => '<div class="li" data-a="prefhide" data-arg="' + x[0] + '">' + box(!pref("hide").includes(x[0])) + '<span class="lab">' + x[1] + " " + esc(x[2]) + "</span></div>").join("") + "</div>";
+    APPS.map((x) => '<div class="li" data-a="prefhide" data-arg="' + x[0] + '">' + box(!pref("hide").includes(x[0])) + '<span class="lab">' + appIcon(x[0], 20, true) + " " + esc(x[2]) + "</span></div>").join("") + "</div>";
   h += paSettings();
   h += '<div class="h">' + esc(BEAN.name || "Bean") + '</div><div class="lv sunk">' +
     '<div class="li" data-a="preftoggle" data-arg="bean">' + box(pref("bean")) + '<span class="lab">Show ' + esc(BEAN.name || "Bean") + "</span></div>" +
@@ -1190,17 +1333,27 @@ const PA_EMOJI = [[/^@phone$|dialer/i, "📞"], [/^@sms$|messaging|^messages$/i,
   [/\bnts\b|radio/i, "📻"], [/calendar/i, "📅"], [/android\.settings|^settings$/i, "⚙️"], [/vending|play store/i, "🛍️"], [/deskclock|\bclock\b|alarm/i, "⏰"], [/calculator/i, "🧮"],
   [/contacts/i, "📇"], [/\bfiles\b|documents/i, "📁"], [/twitter/i, "🐦"], [/discord|telegram|signal/i, "💬"], [/trainline|citymapper|uber|transit/i, "🚆"], [/\.keep$|\bnotes\b/i, "📝"],
   [/weather/i, "🌦️"], [/tailscale|vpn/i, "🔐"], [/kindle|koreader|books/i, "📚"], [/facebook|messenger/i, "💬"], [/threads/i, "🧵"], [/bluesky|mastodon/i, "🦋"]];
-function paDefIcon(pkg) {                       // no emoji picked: a matching one, so it's drawn like the rest of the screen
+const PA_PX = [[/^@phone$|dialer/i, "phone"], [/^@sms$|messaging|^messages$/i, "chat"], [/^@camera$|camera/i, "camera"], [/whatsapp/i, "chat"], [/instagram/i, "camera"], [/reddit/i, "alien"],
+  [/tiktok|musically/i, "note"], [/youtube/i, "tv"], [/pinterest/i, "pin"], [/apps\.maps|\bmaps\b/i, "map"], [/android\.gm$|gmail/i, "envelope"], [/apps\.photos|\bphotos\b|gallery/i, "film"],
+  [/spotify|shuttle|music|navidrome|tempo|amperfy/i, "headphones"], [/chrome|brave|firefox|browser|^@web$/i, "globe"], [/anthropic|claude/i, "robot"], [/santander|monzo|starling|bank/i, "piggy"],
+  [/\bnts\b|radio/i, "radio"], [/calendar/i, "calendar"], [/android\.settings|^settings$/i, "gears"], [/vending|play store/i, "bag"], [/deskclock|\bclock\b|alarm/i, "clock"], [/calculator/i, "calculator"],
+  [/contacts/i, "people"], [/\bfiles\b|documents/i, "folder"], [/twitter/i, "swallow"], [/discord|telegram|signal/i, "chat"], [/trainline|citymapper|uber|transit/i, "train"], [/\.keep$|\bnotes\b/i, "notepad"],
+  [/weather/i, "cloud"], [/tailscale|vpn/i, "padlock"], [/kindle|koreader|books/i, "books"], [/facebook|messenger/i, "chat"], [/threads/i, "link"], [/bluesky|mastodon/i, "swallow"]];
+function paDefIcon(pkg) {                       // nothing picked: a matching pixel icon, else a plain program window. Never the app's own icon
   const a = paApp(pkg) || {};
-  for (const [re, e] of PA_EMOJI) if (re.test(pkg) || re.test(a.label || "")) return e;
-  return "";
+  for (const [re, id] of PA_PX) if (re.test(pkg) || re.test(a.label || "")) return "px:" + id;
+  return "px:window";
 }
-function paIcon(pkg) {                          // his emoji or picture, else a matching emoji, else the app's own icon
-  const c = paGet("picon", {})[pkg] || paDefIcon(pkg);
-  if (c && c.indexOf("data:") !== 0) return "<i>" + esc(c) + "</i>";
-  const src = c || ((paApp(pkg) || {}).icon) || "";
-  return src ? '<img src="' + esc(src) + '" alt="" style="width:36px;height:36px;display:block">' : "<i>📱</i>";
+function paPick(pkg) {                          // his pick (synced), else one made on this phone before icons synced
+  const c = icoPicks().pkg[pkg] || paGet("picon", {})[pkg] || "";
+  return pkg === "@web" && c === "🌐" ? "" : c;
 }
+function paIcon(pkg) {                          // his pick, else a matching pixel icon. "real" = the app's own icon
+  const c = paPick(pkg);
+  if (c === "real") { const src = (paApp(pkg) || {}).icon; return src ? '<img src="' + esc(src) + '" alt="" style="width:36px;height:36px;display:block">' : icoHtml("px:window", 36); }
+  return icoHtml(c || paDefIcon(pkg), 36);
+}
+function paIco(pkg, v) { icoSet("pkg", pkg, v); paSet("picon", pkg, ""); }
 const paSmall = (pkg) => '<span class="paic">' + paIcon(pkg) + "</span>";
 function paSet(k, pkg, v) { const o = paGet(k, {}); if (v) o[pkg] = v; else delete o[pkg]; store.set(k, o); }
 function paToggle(k, pkg) { const l = paGet(k, []).slice(), i = l.indexOf(pkg); if (i < 0) l.push(pkg); else l.splice(i, 1); store.set(k, l); }
@@ -1307,15 +1460,16 @@ function winPapps(arg) {                        // "add": pick one for the Start
 }
 function winPapp(pkg) {                         // one app: name, icon, where it shows
   const a = paApp(pkg); if (!a) return '<div class="card sunk">That app isn\'t on the phone any more.</div>';
-  const inStart = paStart().includes(pkg), onDesk = paGet("pdesk", []).includes(pkg), c = paGet("picon", {})[pkg] || "";
+  const inStart = paStart().includes(pkg), onDesk = paGet("pdesk", []).includes(pkg), c = paPick(pkg);
   const tick = (on) => '<span class="bx sunk" style="width:20px;height:20px;display:inline-block;text-align:center;line-height:16px;font-weight:700;margin-right:var(--s2)">' + (on ? "✓" : "") + "</span>";
   return '<div class="card sunk" style="text-align:center"><div class="icon" style="display:inline-block;width:96px;color:var(--tx)"><div class="ic">' + paIcon(pkg) + '</div><span>' + esc(paLabel(pkg)) + "</span></div>" +
     '<div class="row"><button class="btn raised main" data-a="papp" data-arg="' + esc(pkg) + '">Open it</button></div></div>' +
     '<div class="h">Name</div><input class="inp sunk" id="pa_name" data-pkg="' + esc(pkg) + '" value="' + esc(paLabel(pkg)) + '" placeholder="' + esc(a.label) + '">' +
     '<div class="h">Icon</div><div class="row" style="flex-wrap:wrap;gap:var(--s2)">' +
-    '<button class="btn raised" data-a="pareal" data-arg="' + esc(pkg) + '">' + (c ? "" : "✓ ") + "Real icon</button>" +
+    '<button class="btn raised main" data-a="icopick" data-arg="pkg|' + esc(pkg) + '">🎨 Pick an icon</button>' +
+    '<button class="btn raised" data-a="pareal" data-arg="' + esc(pkg) + '">' + (c === "real" ? "✓ " : "") + "Real icon</button>" +
     '<label class="btn raised">🖼 Picture' + (c.indexOf("data:") === 0 ? " ✓" : "") + '<input type="file" accept="image/*" id="pa_pic" data-pkg="' + esc(pkg) + '" style="display:none"></label></div>' +
-    '<div class="dim" style="margin:var(--s2) 0 var(--s1)">Or type an emoji:</div><input class="inp sunk" id="pa_emoji" data-pkg="' + esc(pkg) + '" value="' + esc(c.indexOf("data:") === 0 ? "" : c) + '" placeholder="e.g. 💸" style="font-size:var(--t5);width:90px;text-align:center">' +
+    '<div class="dim" style="margin:var(--s2) 0 var(--s1)">Or type an emoji:</div><input class="inp sunk" id="pa_emoji" data-pkg="' + esc(pkg) + '" value="' + esc(c.indexOf("data:") === 0 || c.indexOf("px:") === 0 || c === "real" ? "" : c) + '" placeholder="e.g. 💸" style="font-size:var(--t5);width:90px;text-align:center">' +
     '<div class="h">Where it shows</div><div class="lv sunk">' +
     '<div class="li" data-a="pastart" data-arg="' + esc(pkg) + '" style="cursor:pointer">' + tick(inStart) + '<span class="lab">Start menu</span></div>' +
     '<div class="li" data-a="padesk" data-arg="' + esc(pkg) + '" style="cursor:pointer">' + tick(onDesk) + '<span class="lab">Desktop</span></div>' +
@@ -1323,6 +1477,39 @@ function winPapp(pkg) {                         // one app: name, icon, where it
     (inStart ? '<div class="row" style="margin-top:var(--s2)"><button class="btn raised" data-a="paup" data-arg="' + esc(pkg) + '">▲ Move up</button><button class="btn raised" data-a="padown" data-arg="' + esc(pkg) + '">▼ Move down</button></div>' : "") +
     '<div class="row" style="margin-top:var(--s2)"><button class="btn raised" data-a="pareset" data-arg="' + esc(pkg) + '">↺ Original name and icon</button></div>';
 }
+const icoPhoneApps = () => [...new Set(paStart().concat(paGet("pdesk", [])))].filter((p) => paApp(p));
+function winIcons() {                           // ⚙️ Settings → 🎨 Icons: every tile, every phone app, tap one to change it
+  const p = icoPicks();
+  const row = (arg, ico, label, mine) => '<div class="li" data-a="icopick" data-arg="' + esc(arg) + '" style="cursor:pointer"><span style="flex:none;width:28px;display:inline-flex;justify-content:center;margin-right:var(--s2)">' + ico + '</span><span class="lab">' + esc(label) + (mine ? ' <span class="dim">· yours</span>' : "") + '</span><span class="st">›</span></div>';
+  return '<div class="dim" style="margin-bottom:var(--s2)">Tap one to change its icon. Your picks show on every device with the app.</div>' +
+    '<div class="row" style="margin-bottom:var(--s2)"><button class="btn raised" data-a="icoshuffle">🎲 Shuffle all</button><button class="btn raised" data-a="icoreset">↺ Back to normal</button></div>' +
+    '<div class="h">App tiles</div><div class="lv sunk">' + APPS.map((a) => row("app|" + a[0], appIcon(a[0], 24, true), a[2], p.app[a[0]])).join("") + "</div>" +
+    (SHELL ? '<div class="h">Phone apps</div><div class="lv sunk">' + icoPhoneApps().map((k) => row("pkg|" + k, '<span style="display:inline-block;width:24px;height:24px;overflow:hidden" class="paic24">' + icoHtml(paPick(k) && paPick(k) !== "real" ? paPick(k) : paPick(k) === "real" ? "px:window" : paDefIcon(k), 24, true) + "</span>", paLabel(k), p.pkg[k] || paGet("picon", {})[k])).join("") + "</div>" : "");
+}
+function winIconpick(arg) {                     // one icon: the whole pixel pack to pick from, or an emoji, or a picture
+  const i = arg.indexOf("|"), g = arg.slice(0, i), k = arg.slice(i + 1);
+  const cur = g === "app" ? appIco(k) : (paPick(k) || paDefIcon(k));
+  const set = (v) => esc(g + "|" + k + "|" + v);
+  let h = '<div class="card sunk" style="text-align:center"><div style="display:inline-block">' + (g === "pkg" ? paIcon(k).replace(/36px/g, "64px") : icoHtml(cur, 64)) + '</div><div>' + esc(g === "app" ? ((APPS.find((x) => x[0] === k) || [])[2] || k) : paLabel(k)) + "</div></div>";
+  PX_GROUPS.forEach((grp) => {
+    h += '<div class="h">' + grp + '</div><div class="pxgrid">' + Object.keys(PX).filter((id) => PX[id][0] === grp).map((id) => '<span data-a="icoset" data-arg="' + set("px:" + id) + '" title="' + id + '"' + (cur === "px:" + id ? ' class="on"' : "") + ">" + icoHtml("px:" + id, 40, true) + "</span>").join("") + "</div>";
+  });
+  h += '<div class="h">Something else</div><div class="dim" style="margin-bottom:var(--s1)">Type an emoji:</div><input class="inp sunk" id="ico_emoji" data-k="' + esc(g + "|" + k) + '" placeholder="e.g. 💸" style="font-size:var(--t5);width:90px">' +
+    '<div class="row" style="flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)"><label class="btn raised">🖼 Picture<input type="file" accept="image/*" id="ico_pic" data-k="' + esc(g + "|" + k) + '" style="display:none"></label>' +
+    (g === "pkg" ? '<button class="btn raised" data-a="icoset" data-arg="' + set("real") + '">Real icon</button>' : "") +
+    '<button class="btn raised" data-a="icoset" data-arg="' + set("") + '">↺ Normal</button></div>';
+  return h;
+}
+document.addEventListener("change", async (e) => {   // the picker's emoji box and picture button
+  const el = e.target, gk = el.dataset && el.dataset.k; if (!gk || !/^ico_/.test(el.id)) return;
+  const i = gk.indexOf("|"), g = gk.slice(0, i), k = gk.slice(i + 1);
+  let v = "";
+  if (el.id === "ico_emoji") v = el.value.trim().slice(0, 8);
+  if (el.id === "ico_pic" && el.files && el.files[0]) { try { v = await photoToJpeg(el.files[0], 48); } catch (err) { toast("⚠ " + err.message); return; } }
+  if (!v) return;
+  if (g === "pkg") paIco(k, v); else icoSet(g, k, v);
+  stack.pop(); render(); toast("🎨 Icon changed.");
+});
 function paAction(a, arg) {                     // → true when it was one of ours
   if (a === "papp") { paOpen(arg); return true; }
   if (a === "paedit") { open_("papp", arg); return true; }
@@ -1330,8 +1517,14 @@ function paAction(a, arg) {                     // → true when it was one of o
   if (a === "pastart") { const l = paStart(); store.set("papps", l.includes(arg) ? l.filter((p) => p !== arg) : l.concat([arg])); render(); return true; }
   if (a === "padesk") { paToggle("pdesk", arg); render(); return true; }
   if (a === "paup" || a === "padown") { paMove(arg, a === "paup" ? -1 : 1); render(); return true; }
-  if (a === "pareal") { paSet("picon", arg, ""); render(); return true; }
-  if (a === "pareset") { paSet("picon", arg, ""); paSet("pname", arg, ""); render(); return true; }
+  if (a === "pareal") { paIco(arg, "real"); render(); return true; }
+  if (a === "pareset") { paIco(arg, ""); paSet("pname", arg, ""); render(); return true; }
+  if (a === "icopick") { open_("iconpick", arg); return true; }
+  if (a === "icoset") { const i = arg.indexOf("|"), j = arg.indexOf("|", i + 1), g = arg.slice(0, i), k = arg.slice(i + 1, j), v = arg.slice(j + 1);
+    if (g === "pkg") paIco(k, v); else icoSet(g, k, v); stack.pop(); render(); toast("🎨 Icon changed. Your other devices get it next sync."); return true; }
+  if (a === "icoshuffle") { const ids = Object.keys(PX), rnd = () => "px:" + ids[Math.floor(Math.random() * ids.length)], o = icoPicks();
+    APPS.forEach((x) => { o.app[x[0]] = rnd(); }); if (SHELL) icoPhoneApps().forEach((p) => { o.pkg[p] = rnd(); paSet("picon", p, ""); }); icoSave(o); render(); toast("🎲 Shuffled."); return true; }
+  if (a === "icoreset") { ask("Put every icon back to normal?", () => { icoSave({ app: {}, pkg: {} }); if (SHELL) icoPhoneApps().forEach((p) => paSet("picon", p, "")); render(); }); return true; }
   if (a === "palockt") { if (paLocked(arg) && paTags().length) open_("palock", "off|" + arg); else if (paLocked(arg)) { store.set("plock", paGet("plock", []).filter((p) => p !== arg)); paSyncLocks(); render(); } else { store.set("plock", paGet("plock", []).concat([arg])); paSyncLocks(); render(); } return true; }   // taking a lock off needs the tag too
   if (a === "pamins") { const m = Number(arg); if (m > paMins() && paTags().length) { open_("palock", "mins|" + m); return true; } store.set("pmins", m); paSyncLocks(); render(); return true; }
   if (a === "palocknow") { paLockNow(); return true; }
@@ -1349,8 +1542,8 @@ document.addEventListener("change", (e) => {     // adding a blocked site is fre
 document.addEventListener("change", async (e) => {
   const el = e.target, pkg = el.dataset && el.dataset.pkg; if (!pkg || !/^pa_/.test(el.id)) return;
   if (el.id === "pa_name") paSet("pname", pkg, el.value.trim());
-  if (el.id === "pa_emoji") paSet("picon", pkg, el.value.trim().slice(0, 8));
-  if (el.id === "pa_pic" && el.files && el.files[0]) { try { paSet("picon", pkg, await photoToJpeg(el.files[0], 96)); } catch (err) { toast("⚠ " + err.message); } }
+  if (el.id === "pa_emoji") paIco(pkg, el.value.trim().slice(0, 8));
+  if (el.id === "pa_pic" && el.files && el.files[0]) { try { paIco(pkg, await photoToJpeg(el.files[0], 48)); } catch (err) { toast("⚠ " + err.message); } }
   render();
 });
 let paHold = null, paXY = null;                // hold the clock 3 seconds → every app (touch events: Android's long-press would cancel pointer ones)
@@ -7436,6 +7629,8 @@ function winTitle(w) {
   if (w.kind === "eis") return "Choose my 3";
   if (w.kind === "news") return "Newsletter";
   if (w.kind === "papp") return paLabel(w.arg);
+  if (w.kind === "icons") return "Icons";
+  if (w.kind === "iconpick") return "Pick an icon";
   if (w.kind === "palock") return "Locked";
   if (w.kind === "patag") return "My tags";
   if (w.kind === "papps") return w.arg === "all" ? "All apps" : "Add an app";
@@ -7499,11 +7694,11 @@ function render() {
   if (podOn !== document.body.classList.contains("podfull")) { document.body.classList.toggle("podfull", podOn); if (topK === "ipod") { podLibTried = 0; setTimeout(() => podLoadLib(true), 0); setTimeout(playsSync, 400); } if (topK === "tube") setTimeout(() => { tvLoadChannels(); tvLoadLib(); }, 0); }
   $("clock").textContent = pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()) + paBattery();
   setStatus((DRY ? "TEST · " : "") + (D && D.now ? "updated " + ago(D.now) : ""));
-  $("menu").innerHTML = menuOpen ? '<div class="menu raised"><div class="side">FAT MUM 95</div><div class="items">' + paMenu() + APPS.map((a) => '<div class="it" data-a="open" data-arg="' + a[0] + '">' + a[1] + " " + a[2] + "</div>").join("") + (beanHidden() ? '<div class="it" data-a="beanback">🫘 Bring ' + esc(BEAN.name) + " back</div>" : "") + '<div class="it" data-a="reload">↻ Refresh</div></div></div>' : "";
+  $("menu").innerHTML = menuOpen ? '<div class="menu raised"><div class="side">FAT MUM 95</div><div class="items">' + paMenu() + APPS.map((a) => '<div class="it" data-a="open" data-arg="' + a[0] + '">' + appIcon(a[0], 20, true) + " " + a[2] + "</div>").join("") + (beanHidden() ? '<div class="it" data-a="beanback">🫘 Bring ' + esc(BEAN.name) + " back</div>" : "") + '<div class="it" data-a="reload">↻ Refresh</div></div></div>' : "";
   if (!stack.length) {
     render.lastKey = null;
     if (document.activeElement && document.activeElement.id === "tswhat") { const el = $("tsel"), r = tRunning(); if (el && r) el.textContent = " · " + tHM(Date.now() - r.s) + " since " + tClock(r.s); return; }
-    setMain((sheetBroken() ? '<div class="card sunk bad" style="margin-bottom:var(--s3)">⚠ Your bookings aren\'t loading. The Read tab in the sheet has an error, so Clients may look empty. Nothing is lost.</div>' : "") + (SHELL ? paOffBar() + paRunBar() : "") + (MF() ? mfHome() + '<div style="display:none">' : t3Card() + '<div class="desk">') + APPS.filter((a) => !pref("hide").includes(a[0])).map((a) => { const n = badge(a[0]), c = BADGE_COLOURS[pref("badge_" + a[0]) || "red"] || BADGE_COLOURS.red; return '<div class="icon" data-a="open" data-arg="' + a[0] + '"><div class="ic"><i>' + a[1] + "</i></div>" + (n && c[1] ? '<b class="badge" style="background:' + c[1] + ";color:" + c[2] + '">' + n + "</b>" : "") + "<span>" + a[2] + "</span></div>"; }).join("") + paDesk() + "</div>" + (MF() ? "" : habitWidget() + wxCard()));
+    setMain((sheetBroken() ? '<div class="card sunk bad" style="margin-bottom:var(--s3)">⚠ Your bookings aren\'t loading. The Read tab in the sheet has an error, so Clients may look empty. Nothing is lost.</div>' : "") + (SHELL ? paOffBar() + paRunBar() : "") + (MF() ? mfHome() + '<div style="display:none">' : t3Card() + '<div class="desk">') + APPS.filter((a) => !pref("hide").includes(a[0])).map((a) => { const n = badge(a[0]), c = BADGE_COLOURS[pref("badge_" + a[0]) || "red"] || BADGE_COLOURS.red; return '<div class="icon" data-a="open" data-arg="' + a[0] + '"><div class="ic">' + appIcon(a[0], 40) + "</div>" + (n && c[1] ? '<b class="badge" style="background:' + c[1] + ";color:" + c[2] + '">' + n + "</b>" : "") + "<span>" + a[2] + "</span></div>"; }).join("") + paDesk() + "</div>" + (MF() ? "" : habitWidget() + wxCard()));
   } else {
     const w = stack[stack.length - 1];
     if ((w.kind === "note" && nEditing()) || (w.kind === "blead" && document.activeElement && /^(blk_|bltag)/.test(document.activeElement.id || "")) || (w.kind === "ref" && $("rvc") && RV && RV.i === Number(w.arg))) { drawCharts(); beanDraw(); boxBadge(); return; }
@@ -7540,7 +7735,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
+    snail: winSnail, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -8146,7 +8341,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("9bd57bfe04") ? "app 9bd57bfe04" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("269ff552a2") ? "app 269ff552a2" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
