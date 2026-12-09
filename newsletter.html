@@ -214,7 +214,7 @@
     <textarea id="f-signoff" data-k="signoff" rows="2" placeholder="See you next month. — Aron"></textarea>
     <div class="checkline">
       <input type="checkbox" id="f-zipbtn" data-k="zipbtn">
-      <span>add the drawings button (opens fatmum.co.uk and downloads the zip of all my flash, counted in 📊)</span>
+      <span>add the drawings button (goes to the landing page, where they put their email in for the zip and the 3 emails, counted in 📊)</span>
     </div>
     <label for="f-ziptext">Button words</label>
     <input type="text" id="f-ziptext" data-k="ziptext" placeholder="⬇ Download all my drawings">
@@ -957,11 +957,11 @@ function buildEmail(s){
     flush();
   });
 
-  /* ---- the drawings button: the landing page's ?zip=1 builds the zip straight away, and the src tag counts it ---- */
+  /* ---- the drawings button: the landing page, where they put their email in for the zip + the 3 emails. The src tag counts the sign-up ---- */
   if (s.zipbtn){
     const zt = (s.ziptext || "").trim() || "\u2B07 Download all my drawings";
     rule("30px");
-    row('<p style="margin:0;text-align:center;"><a href="https://www.fatmum.co.uk/pages/fatmum?zip=1" style="font-family:' + MONO +
+    row('<p style="margin:0;text-align:center;"><a href="https://www.fatmum.co.uk/pages/fatmum" style="font-family:' + MONO +
         ';font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:bold;display:inline-block;background:' + accent + ';color:' + paper +
         ';text-decoration:none;padding:14px 22px;' + (rad ? "border-radius:" + rad + "px;" : "") + '">' + esc(zt) + "</a></p>", "0 " + padX + "px 0");
   }
