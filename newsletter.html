@@ -987,6 +987,18 @@ function buildEmail(s){
   );
 }
 
+/* Links to fatmum.co.uk get ?src=<issue id>, so sign-ups and bookings from this email can be counted.
+   Only set inside the app. Other sites, and links that already say where they came from, are left alone. */
+function tagLinks(html, src){
+  if (!src || !/^[a-z0-9-]+$/.test(src)) return html;
+  return html.replace(/href="(https?:\/\/(?:www\.)?fatmum\.co\.uk[^"]*)"/gi, function(m, url){
+    if (/[?&;](src|utm_source)=/i.test(url)) return m;
+    var hash = "", i = url.indexOf("#");
+    if (i >= 0) { hash = url.slice(i); url = url.slice(0, i); }
+    return 'href="' + url + (url.indexOf("?") >= 0 ? "&amp;" : "?") + "src=" + src + hash + '"';
+  });
+}
+
 /* Squeeze the whitespace between tags. Never touches text inside them. */
 function minify(html){
   return html.replace(/>\s+</g, "><").replace(/\s{2,}/g, " ").trim();
@@ -1509,7 +1521,7 @@ function update(){
   const all = S.sections.reduce((a, x) => a.concat(lines(x.urls)), []);
   measure(all, update);
 
-  lastHtml = minify(buildEmail(S));
+  lastHtml = tagLinks(minify(buildEmail(S)), S.src);
 
   /* The preview shows the generated markup verbatim — the only thing added is a
      body background, so what you see is genuinely what gets pasted. */
@@ -1839,6 +1851,7 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
       if (m.lib) Object.assign(IMG_LIB, m.lib);
       iid = m.id || "";
       S = Object.assign(BLANK(), m.s ? {} : (PRESETS.mf || {}), m.s || {});   // a new issue starts in the MF look
+      if (/^nl-[a-z0-9-]+$/.test(iid)) S.src = iid;            // its links say which issue they came from
       if (!Array.isArray(S.sections) || !S.sections.length) S.sections = [newSection()];
       S.sections = S.sections.map((x) => Object.assign(newSection(), x));
       loaded = true; fillTopLevel(); renderSections(); update();
