@@ -186,6 +186,8 @@
     <input type="text" id="f-kicker" data-k="kicker" placeholder="Issue 01 · August 2026">
     <label for="f-title">Title</label>
     <input type="text" id="f-title" data-k="title" placeholder="what I've been drawing">
+    <label for="f-small">Small print under the title (optional)</label>
+    <textarea id="f-small" data-k="small" rows="2" placeholder="psa: a little note in small grey writing"></textarea>
     <label for="f-intro">Opening (optional)</label>
     <textarea id="f-intro" data-k="intro" rows="3" placeholder="A couple of lines to open with."></textarea>
     <p class="hint">Blank line = new paragraph. **bold** works. [link text](https://…) works.</p>
@@ -465,7 +467,7 @@ instagram | https://instagram.com/_fatmum_"></textarea>
  * STATE
  * ------------------------------------------------------------------ */
 const BLANK = () => ({
-  kicker:"", title:"", intro:"",
+  kicker:"", title:"", small:"", intro:"",
   sections:[ newSection() ],
   signoff:"", links:"", unsub:false,
   font:"sans", headfont:"body", peek:"78", paper:"#FAF8F2", ink:"#14140F",
@@ -682,6 +684,7 @@ function buildEmail(s){
   let head = "";
   if (s.kicker) head += '<p style="' + kicker + '">' + inlineMarkup(esc(s.kicker), accent) + "</p>";
   if (s.title)  head += '<h1 style="' + h1Style + '">' + inlineMarkup(esc(s.title), accent) + "</h1>";
+  if (s.small)  head += '<p style="margin:4px 0 0;font-family:' + BODY + ';font-size:12px;line-height:1.5;color:' + muted + ';">' + inlineMarkup(esc(s.small), accent).replace(/\n/g, "<br>") + "</p>";
   if (head) row(alignC ? '<div style="text-align:center;">' + head + "</div>" : head, "30px " + padX + "px 0");
   if (s.intro) row(paragraphs(s.intro, pStyle, accent), "16px " + padX + "px 0");
 
