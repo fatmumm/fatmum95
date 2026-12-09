@@ -59,6 +59,12 @@
   button:active{transform:translate(2px,2px); box-shadow:none}
   button.ghost{background:#fff}
   button.tiny{padding:4px 8px; font-size:10px; box-shadow:1px 1px 0 var(--ink)}
+  .ord{display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin:0 0 10px}
+  .ord:empty{display:none}
+  .ord-l{font-size:10px; text-transform:uppercase; letter-spacing:.1em; opacity:.6; margin-right:2px}
+  .ord-c{display:inline-flex; align-items:center; border:1px solid var(--ink); background:#fff; font-size:10px; text-transform:uppercase; letter-spacing:.06em; white-space:nowrap}
+  .ord-c button{border:0; box-shadow:none; background:none; padding:6px 9px; font-size:15px; line-height:1; cursor:pointer; color:inherit}
+  .ord-c button:disabled{opacity:.25; cursor:default}
   button.danger{background:#fff; color:#8a1c11; border-color:#8a1c11; box-shadow:1px 1px 0 #8a1c11}
 
   .sec-head{display:flex; align-items:center; gap:6px; margin-bottom:2px}
@@ -182,6 +188,7 @@
 
   <fieldset>
     <legend>The issue</legend>
+    <div class="ord" id="headord"></div>
     <label for="f-kicker">Small line above the title</label>
     <input type="text" id="f-kicker" data-k="kicker" placeholder="Issue 01 · August 2026">
     <label for="f-title">Title</label>
@@ -620,6 +627,59 @@ function altFor(url, heading, i){
  *     the fallback, and it is why the images are NOT forced side by side
  *     with anything Word understands.
  * ------------------------------------------------------------------ */
+/* The order of things inside each box. Old issues have none saved, so they get these (the order it always was). */
+const HEAD_ORDER = ["kicker", "title", "small", "intro"];
+const SEC_ORDER  = ["heading", "body", "media", "caption", "link"];
+function orderOf(list, defs){
+  const out = (Array.isArray(list) ? list : []).filter((k, i, a) => defs.includes(k) && a.indexOf(k) === i);
+  defs.forEach(k => { if (!out.includes(k)) out.push(k); });
+  return out;
+}
+const HEAD_NAMES = { kicker: "top line", title: "title", small: "small print", intro: "opening" };
+function secHas(sec, k){
+  if (k === "media") return sec.layout === "recs" ? (sec.recs || []).some(r => (r.title || "").trim() || (r.url || "").trim())
+                          : sec.layout !== "words" && lines(sec.urls).length > 0;
+  if (k === "link") return !!(sec.linkText && sec.linkUrl);
+  return !!(sec[k] || "").trim();
+}
+function secName(sec, k){
+  if (k === "media") return sec.layout === "recs" ? "the list" : sec.layout === "stack" ? "pet cards" : "pictures";
+  return { heading: "heading", body: "words", caption: "caption", link: "link button" }[k];
+}
+/* The chips: only the parts with something in them, each with ‹ › to swap it with its neighbour. */
+function ordChips(order, has, name){
+  const vis = order.filter(has);
+  if (vis.length < 2) return "";
+  return '<span class="ord-l">order</span>' + vis.map((k, i) =>
+    '<span class="ord-c"><button type="button" data-ord="-1" data-p="' + k + '"' + (i ? "" : " disabled") + '>&lsaquo;</button>' +
+    esc(name(k)) + '<button type="button" data-ord="1" data-p="' + k + '"' + (i < vis.length - 1 ? "" : " disabled") + '>&rsaquo;</button></span>').join("");
+}
+function ordMove(order, has, k, d){
+  const vis = order.filter(has), i = vis.indexOf(k), j = i + d;
+  if (i < 0 || j < 0 || j >= vis.length) return order;
+  const a = order.slice(), x = a.indexOf(k), y = a.indexOf(vis[j]);
+  a[x] = vis[j]; a[y] = k;
+  return a;
+}
+function drawOrders(){
+  const h = document.getElementById("headord");
+  if (h) h.innerHTML = ordChips(orderOf(S.headOrder, HEAD_ORDER), k => !!(S[k] || "").trim(), k => HEAD_NAMES[k]);
+  document.querySelectorAll("[data-ordrow]").forEach(el => {
+    const sec = S.sections[+el.dataset.ordrow]; if (!sec) return;
+    el.innerHTML = ordChips(orderOf(sec.order, SEC_ORDER), k => secHas(sec, k), k => secName(sec, k));
+  });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ord]"); if (!b) return;
+  e.preventDefault();
+  const d = +b.dataset.ord, k = b.dataset.p, row_ = b.closest("[data-ordrow]");
+  if (row_){
+    const sec = S.sections[+row_.dataset.ordrow]; if (!sec) return;
+    sec.order = ordMove(orderOf(sec.order, SEC_ORDER), x => secHas(sec, x), k, d);
+  } else S.headOrder = ordMove(orderOf(S.headOrder, HEAD_ORDER), x => !!(S[x] || "").trim(), k, d);
+  update();
+});
+
 function buildEmail(s){
   const ink    = s.ink    || "#14140F";
   const paper  = s.paper  || "#FAF8F2";
@@ -681,12 +741,25 @@ function buildEmail(s){
   };
 
   /* ---- masthead ---- */
-  let head = "";
-  if (s.kicker) head += '<p style="' + kicker + '">' + inlineMarkup(esc(s.kicker), accent) + "</p>";
-  if (s.title)  head += '<h1 style="' + h1Style + '">' + inlineMarkup(esc(s.title), accent) + "</h1>";
-  if (s.small)  head += '<p style="margin:4px 0 0;font-family:' + BODY + ';font-size:12px;line-height:1.5;color:' + muted + ';">' + inlineMarkup(esc(s.small), accent).replace(/\n/g, "<br>") + "</p>";
-  if (head) row(alignC ? '<div style="text-align:center;">' + head + "</div>" : head, "30px " + padX + "px 0");
-  if (s.intro) row(paragraphs(s.intro, pStyle, accent), "16px " + padX + "px 0");
+  /* in the order picked on The issue (top line, title and small print sit together; the opening is its own row) */
+  const hp = {
+    kicker: s.kicker ? '<p style="' + kicker + '">' + inlineMarkup(esc(s.kicker), accent) + "</p>" : "",
+    title:  s.title ? '<h1 style="' + h1Style + '">' + inlineMarkup(esc(s.title), accent) + "</h1>" : "",
+    small:  s.small ? '<p style="margin:4px 0 0;font-family:' + BODY + ';font-size:12px;line-height:1.5;color:' + muted + ';">' + inlineMarkup(esc(s.small), accent).replace(/\n/g, "<br>") + "</p>" : "",
+    intro:  s.intro ? paragraphs(s.intro, pStyle, accent) : ""
+  };
+  const hasHead = !!(hp.kicker || hp.title || hp.small);
+  let head = "", hRows = 0;
+  const hFlush = () => {
+    if (head) { row(alignC ? '<div style="text-align:center;">' + head + "</div>" : head, (hRows ? "2px " : "30px ") + padX + "px 0"); hRows++; }
+    head = "";
+  };
+  orderOf(s.headOrder, HEAD_ORDER).forEach((k) => {
+    if (!hp[k]) return;
+    if (k === "intro") { hFlush(); row(hp.intro, "16px " + padX + "px 0"); hRows++; return; }
+    head += hp[k];
+  });
+  hFlush();
 
   /* ---- sections ---- */
   (s.sections || []).forEach((sec, si) => {
@@ -695,13 +768,13 @@ function buildEmail(s){
                    (sec.layout === "recs" && (sec.recs || []).length);
     if (!hasAny) return;
 
-    if (si > 0 || s.intro || head) rule(si === 0 ? "22px" : "30px");
+    if (si > 0 || s.intro || hasHead) rule(si === 0 ? "22px" : "30px");
 
-    let block = "";
-    if (sec.heading) block += '<h2 style="' + h2Style + '">' + inlineMarkup(esc(sec.heading), accent) + "</h2>";
-    if (sec.body)    block += paragraphs(sec.body, pStyle, accent);
-    if (block) row(block);
-
+    const html = {
+      heading: sec.heading ? '<h2 style="' + h2Style + '">' + inlineMarkup(esc(sec.heading), accent) + "</h2>" : "",
+      body:    sec.body ? paragraphs(sec.body, pStyle, accent) : ""
+    };
+    const media = (block) => {                 // block = something already shown above it in this section
     if (sec.layout === "recs"){
       /* A plain list: what kind of thing it is, then the thing, then one line on
          why. No images, nothing to load — it just reads. */
@@ -841,8 +914,10 @@ function buildEmail(s){
       row(strip, (block ? "4px" : "0") + " " + (bleed ? "0" : padX + "px") + " 0");
     }
 
+    };
     let after = "";
     if (sec.caption) after += '<p style="' + capStyle + '">' + inlineMarkup(esc(sec.caption), ink) + "</p>";
+    html.caption = after; after = "";
     if (sec.linkText && sec.linkUrl){
       const face = "font-family:" + MONO + ";font-size:11px;letter-spacing:.1em;text-transform:uppercase;";
       let a;
@@ -861,7 +936,18 @@ function buildEmail(s){
       }
       after += '<p style="margin:12px 0 0;' + (s.btnstyle === "text" ? face : "") + '">' + a + "</p>";
     }
-    if (after) row(after, "0 " + padX + "px 0");
+    html.link = after;
+
+    /* in the order picked on the section: text next to text shares one row, the pictures are their own */
+    let group = "", gkind = "", any = false;
+    const flush = () => { if (group) { row(group, gkind === "hb" ? PAD : "0 " + padX + "px 0"); any = true; } group = ""; };
+    orderOf(sec.order, SEC_ORDER).forEach((part) => {
+      if (part === "media") { flush(); const n = out.length; media(any); if (out.length > n) any = true; return; }
+      if (!html[part]) return;
+      if (!group) gkind = (part === "heading" || part === "body") ? "hb" : "cl";
+      group += html[part];
+    });
+    flush();
   });
 
   /* ---- sign-off ---- */
@@ -957,6 +1043,7 @@ function renderSections(){
         '<button class="tiny ghost" data-act="down" ' + (i === S.sections.length - 1 ? "disabled" : "") + ">&darr;</button>" +
         '<button class="tiny danger" data-act="del">remove</button>' +
       "</div>" +
+      '<div class="ord" data-ordrow="' + i + '"></div>' +
       '<label>Heading</label><input type="text" data-f="heading" value="' + esc(sec.heading) + '" placeholder="the sketchbook">' +
       "<label>What you want to say</label>" +
       '<textarea data-f="body" rows="5" placeholder="Write about it here.">' + esc(sec.body) + "</textarea>" +
@@ -1416,6 +1503,7 @@ const sizeEl = document.getElementById("size");
 let lastHtml = "";
 
 function update(){
+  drawOrders();
   /* Kick off measuring for anything we haven't sized yet. Whatever is already
      known is used straight away; the rest triggers one more pass when it lands. */
   const all = S.sections.reduce((a, x) => a.concat(lines(x.urls)), []);
