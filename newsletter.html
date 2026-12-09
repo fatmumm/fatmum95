@@ -212,6 +212,12 @@
     <legend>Sign-off</legend>
     <label for="f-signoff">Closing words (optional)</label>
     <textarea id="f-signoff" data-k="signoff" rows="2" placeholder="See you next month. — Aron"></textarea>
+    <div class="checkline">
+      <input type="checkbox" id="f-zipbtn" data-k="zipbtn">
+      <span>add the drawings button (opens fatmum.co.uk and downloads the zip of all my flash, counted in 📊)</span>
+    </div>
+    <label for="f-ziptext">Button words</label>
+    <input type="text" id="f-ziptext" data-k="ziptext" placeholder="⬇ Download all my drawings">
     <label for="f-links">Links at the bottom — one per line, <code>label | url</code></label>
     <textarea id="f-links" class="urls" data-k="links" rows="3" placeholder="book a tattoo | https://fatmum.co.uk/pages/book
 the shop | https://fatmum.co.uk
@@ -477,6 +483,7 @@ const BLANK = () => ({
   kicker:"", title:"", small:"", intro:"",
   sections:[ newSection() ],
   signoff:"", links:"", unsub:false,
+  zipbtn:true, ziptext:"\u2B07 Download all my drawings",
   font:"sans", headfont:"body", peek:"78", paper:"#FAF8F2", ink:"#14140F",
   accent:"#14140F", muted:"#5F5C56", line:"#B9B5AA",
   fontsize:"16", leading:"1.62", titlesize:"27",
@@ -949,6 +956,15 @@ function buildEmail(s){
     });
     flush();
   });
+
+  /* ---- the drawings button: the landing page's ?zip=1 builds the zip straight away, and the src tag counts it ---- */
+  if (s.zipbtn){
+    const zt = (s.ziptext || "").trim() || "\u2B07 Download all my drawings";
+    rule("30px");
+    row('<p style="margin:0;text-align:center;"><a href="https://www.fatmum.co.uk/pages/fatmum?zip=1" style="font-family:' + MONO +
+        ';font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:bold;display:inline-block;background:' + accent + ';color:' + paper +
+        ';text-decoration:none;padding:14px 22px;' + (rad ? "border-radius:" + rad + "px;" : "") + '">' + esc(zt) + "</a></p>", "0 " + padX + "px 0");
+  }
 
   /* ---- sign-off ---- */
   const linkList = parseLinks(s.links);
