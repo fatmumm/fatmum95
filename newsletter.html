@@ -1403,6 +1403,12 @@ function fillTopLevel(){
  * PREVIEW + SIZE
  * ------------------------------------------------------------------ */
 const iframe = document.getElementById("preview");
+/* Every edit reloads the preview, which would jump it back to the top. This little
+   script (in the preview only, never in the copied html) puts it back where you were. */
+window.__pvY = 0;
+const PV_KEEP = "<script>(function(){var P=parent,ok=false,go=function(){scrollTo(0,P.__pvY||0)};" +
+  "addEventListener('DOMContentLoaded',go);addEventListener('load',function(){go();ok=true});" +
+  "addEventListener('scroll',function(){if(ok)P.__pvY=scrollY})})()<\/script>";
 const sizeEl = document.getElementById("size");
 let lastHtml = "";
 
@@ -1420,7 +1426,7 @@ function update(){
     '<!DOCTYPE html><html><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     "<style>html,body{margin:0;padding:0;background:" + (S.paper || "#FAF8F2") + ";}</style>" +
-    "</head><body>" + lastHtml + "</body></html>";
+    PV_KEEP + "</head><body>" + lastHtml + "</body></html>";
 
   const bytes = new Blob([lastHtml]).size;
   const kb = (bytes / 1024).toFixed(1);
