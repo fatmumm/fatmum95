@@ -41,7 +41,7 @@ html{-webkit-text-size-adjust:100%}
 .nt-pop{position:sticky;bottom:40px;z-index:6;display:flex;gap:var(--s2);flex-wrap:wrap;background:var(--face);padding:var(--s2) var(--s2);border-top:1px solid var(--hl)}
 .nt-st-title{font-weight:700;font-size:var(--t3)}.nt-st-h{font-weight:700}
 .rf-chips{display:flex;gap:var(--s2);overflow-x:auto;padding:var(--s2);background:var(--panel2);border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-.nws{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--win);color:var(--tx);z-index:5}.nws-bar{display:flex;align-items:center;gap:var(--s2);padding:calc(6px + env(safe-area-inset-top)) var(--s3) 6px;background:var(--face);border-bottom:2px solid var(--dk);flex:none}.nws-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nws-bar .mp-x{cursor:pointer;font-size:20px;padding:0 var(--s2)}#nwsfr{flex:1;width:100%;border:0;background:#fff;display:block}.nws-in{overflow:auto;padding:var(--s3);flex:1;max-width:820px;width:100%;margin:0 auto;box-sizing:border-box}.nws .li .btn{flex:none;margin-left:var(--s1)}body.mf .nws{background:var(--mbg)}body.mf .nws-bar{background:var(--mbg);border-bottom:2px solid var(--tx);text-transform:uppercase;letter-spacing:.06em}body.mf .nws-bar .mp-x{font-size:16px}.nws-ic{font-style:normal}body.mf .nws-ic{display:none}.nws-sm{display:none}@media (max-width:520px){.nws-lg{display:none}.nws-sm{display:inline}}.nws-st{margin-top:4px;font-size:var(--t2);cursor:pointer;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.nws{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--win);color:var(--tx);z-index:5}.nws-bar{display:flex;align-items:center;gap:var(--s2);padding:calc(6px + env(safe-area-inset-top)) var(--s3) 6px;background:var(--face);border-bottom:2px solid var(--dk);flex:none}.nws-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nws-bar .mp-x{cursor:pointer;font-size:20px;padding:0 var(--s2)}#nwsfr{flex:1;width:100%;border:0;background:#fff;display:block}.nws-in{overflow:auto;padding:var(--s3);flex:1;max-width:820px;width:100%;margin:0 auto;box-sizing:border-box}.nws .li .btn{flex:none;margin-left:var(--s1)}body.mf .nws{background:var(--mbg)}body.mf .nws-bar{background:var(--mbg);border-bottom:2px solid var(--tx);text-transform:uppercase;letter-spacing:.06em}body.mf .nws-bar .mp-x{font-size:16px}.nws-ic{font-style:normal}body.mf .nws-ic{display:none}.nws-sm{display:none}@media (max-width:520px){.nws-lg{display:none}.nws-sm{display:inline}}.nws-robo{white-space:normal;line-height:1.5;overflow-wrap:anywhere}.nws-st{margin-top:4px;font-size:var(--t2);cursor:pointer;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 body.podfull{padding:0!important;background:var(--mbg);overflow:hidden;overscroll-behavior:none}
 body.podfull #tbar,body.podfull #bean,body.podfull .ptr,body.podfull #menu{display:none!important}
 body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}body.podfull .win>.title{display:none}body.podfull .win>.body{padding:0;margin:0;background:none;border:0}
@@ -453,7 +453,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
-const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlSave", "nlDel", "nlFiles", "nlUpload"];   // these live only in the office script
+const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "nlSave", "nlDel", "nlFiles", "nlUpload"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (STANDALONE) {
@@ -7017,7 +7017,7 @@ const nwsPct = (a, b) => (b > 0 ? (a / b * 100 >= 10 ? Math.round(a / b * 100) :
 const nwsN = (x) => Number(x || 0).toLocaleString("en-GB");
 function nwsLine(c) {                                    // "sent 1,494 · 31% opened · 1.2% clicked · 2 unsubscribed"
   const got = Math.max(0, c.sent - c.failed);
-  return "sent " + nwsN(c.sent) + " · " + nwsPct(c.opened, got) + " opened · " + nwsPct(c.uclicks, got) + " clicked" + (c.unsub ? " · " + c.unsub + " unsubscribed" : "") + (c.sales ? " · £" + Math.round(c.sales) + " sales" : "");
+  return "sent " + nwsN(c.sent) + " · " + nwsPct(c.opened, got) + " opened · " + nwsPct(c.uclicks, got) + " clicked" + (c.replies ? " · " + c.replies + (c.replies === 1 ? " reply" : " replies") : "") + (c.unsub ? " · " + c.unsub + " unsubscribed" : "") + (c.sales ? " · £" + Math.round(c.sales) + " sales" : "");
 }
 function nwsAutoLink() {                                 // each issue ↔ the Shopify email sent closest to when it was written
   if (!NWSST || !NWSST.camps) return;
@@ -7086,6 +7086,31 @@ function nwsOthers() {                                   // Shopify emails with 
     (nwsStErr ? '<div class="dim" style="margin-top:var(--s2)">⚠ ' + esc(nwsStErr) + " Showing the last numbers.</div>" : "");
 }
 const nwsDay = (t) => t ? new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) + ", " + new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
+let nwsRoboBusy = "", nwsRoboErr = {};                  // 🤖 Ask Robofart
+const nwsRoboGet = (ref) => ref.indexOf("c:") === 0 ? store.get("nwsrobo", {})[ref] : (NWS[ref] || {}).robo;
+function nwsRoboHtml(ref) {
+  const r = nwsRoboGet(ref), busy = nwsRoboBusy === ref, err = nwsRoboErr[ref];
+  let h = '<h3 style="margin:var(--s4) 0 var(--s2)">🤖 Robofart says</h3>';
+  if (busy) h += '<div class="card sunk">Robofart is reading the numbers… (about 20 seconds)</div>';
+  else if (err === "nokey") h += '<div class="card sunk">Robofart needs an Anthropic key in the office first:<br>1. Sign in at console.anthropic.com, add a card, then API keys → Create key.<br>2. Open the home office in Apps Script → Project Settings → Script properties → Add script property. Name it <b>anthropic_key</b> and paste the key as the value. Save.<br>Each ask costs about 1p.</div>';
+  else if (err) h += '<div class="card sunk bad">⚠ ' + esc(err) + "</div>";
+  if (r && r.text && !busy) h += '<div class="card sunk nws-robo">' + esc(r.text).replace(/\n/g, "<br>") + '<div class="dim" style="margin-top:var(--s2)">asked ' + esc(ago(r.at)) + "</div></div>";
+  if (!busy) h += '<div class="row" style="margin-top:var(--s2)"><button class="btn raised" data-a="nwsrobo" data-arg="' + esc(ref) + '">🤖 ' + (r ? "Ask again" : "Ask Robofart") + "</button></div>";
+  return h;
+}
+async function nwsRoboAsk(ref) {
+  if (nwsRoboBusy) return toast("Robofart is still thinking about the last one.");
+  nwsRoboBusy = ref; delete nwsRoboErr[ref]; render();
+  let r;
+  try { r = await call("nlAsk", KEY, ref); } catch (e) { r = { error: "Couldn't reach the office: " + e.message }; }
+  nwsRoboBusy = "";
+  if (r && r.ok) {
+    const rec = { at: r.at, text: r.text };
+    if (ref.indexOf("c:") === 0) { const all = store.get("nwsrobo", {}); all[ref] = rec; store.set("nwsrobo", all); }
+    else if (NWS[ref]) { NWS[ref].robo = rec; nwsTouch(ref); }
+  } else nwsRoboErr[ref] = (r && r.error) || "No answer. Try again.";
+  const w = stack[stack.length - 1]; if (w && w.kind === "news" && /^@/.test(w.arg || "")) render();
+}
 function nwsStatsHtml(arg) {
   const tile = (big, small) => '<div class="card" style="text-align:center;margin:0"><b style="font-size:var(--t4);color:var(--acc)">' + big + '</b><br><span style="font-size:var(--t2)">' + small + "</span></div>";
   const grid = (h) => '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--s2)">' + h + "</div>";
@@ -7101,9 +7126,10 @@ function nwsStatsHtml(arg) {
   const got = Math.max(0, c.sent - c.failed), af = iss && NWSST.after && NWSST.after[iss.id];
   return '<div class="card sunk" style="margin-bottom:var(--s3)"><b>' + esc(c.subject || "No subject") + '</b><div class="dim">Sent ' + esc(nwsDay(c.at)) + (iss ? " · written as “" + esc(iss.title || "Untitled") + "”" : "") + "</div></div>" +
     grid(tile(nwsN(c.sent), "sent") + tile(nwsPct(c.opened, got), nwsN(c.opened) + " opened") + tile(nwsPct(c.uclicks, got), nwsN(c.uclicks) + " clicked a link") +
-      tile(nwsN(c.unsub), "unsubscribed") + tile(nwsN(c.spam), "marked as spam") + tile(nwsN(c.failed), "didn't arrive") + tile("£" + nwsN(Math.round(c.sales)), nwsN(c.orders) + " orders")) +
+      (c.replies != null ? tile(nwsN(c.replies), c.replies === 1 ? "replied" : "replied") : "") + tile(nwsN(c.unsub), "unsubscribed") + tile(nwsN(c.spam), "marked as spam") + tile(nwsN(c.failed), "didn't arrive") + tile("£" + nwsN(Math.round(c.sales)), nwsN(c.orders) + " orders")) +
     (iss ? '<h3 style="margin:var(--s4) 0 var(--s2)">After the email</h3>' + (af ? grid(tile(nwsN(af.visits), "came to the site") + tile(nwsN(af.flash), "signed up for the flash zip") + tile(nwsN(af.joins), "joined a list") + tile(nwsN(af.bookings), "booked in")) :
       '<div class="card sunk">Nobody yet. Issues written from today have their fatmum.co.uk links labelled, so visits, flash zip sign-ups, joins and bookings from them get counted here. Older issues went out without the labels.</div>') : "") +
+    nwsRoboHtml(iss ? iss.id : "c:" + c.id) +
     '<div class="dim" style="margin-top:var(--s3)">Shopify\'s numbers keep updating for a day or two after sending. Opens are a rough guide, some email apps hide them. Last checked ' + esc(NWSST.at ? ago(NWSST.at) : "never") + ".</div>" +
     '<div class="row" style="gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)"><button class="btn raised" data-a="nwsrefresh">↻ Refresh</button>' + (iss ? '<button class="btn raised" data-a="nwspick" data-arg="' + esc(iss.id) + '">Change which email</button>' : "") + "</div>";
 }
@@ -7167,6 +7193,7 @@ function nwsAct(a, arg) {
   if (a === "nwsopen") return open_("news", arg);
   if (a === "nwsimp") return $("nwsfile").click();
   if (a === "nwsstats") return open_("news", arg);
+  if (a === "nwsrobo") return nwsRoboAsk(arg);
   if (a === "nwspick") { if (!NWSST) return toast("⚠ No Shopify numbers yet. Try again when you're online."); return open_("news", "#" + arg); }
   if (a === "nwslink") { const p = String(arg).split("|"), r = NWS[p[0]]; if (!r) return; Object.values(NWS).forEach((x) => { if (x.id !== r.id && x.campaign === p[1] && p[1] !== "none") { delete x.campaign; nwsTouch(x.id); } }); r.campaign = p[1]; nwsTouch(r.id); back(); return p[1] === "none" ? render() : open_("news", "@" + r.id); }
   if (a === "nwsrefresh") { toast("Checking Shopify…"); return nwsStats(true).then(() => { render(); toast(nwsStErr ? "⚠ " + nwsStErr : "Up to date ✓"); }); }
@@ -8042,7 +8069,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("d257dc865a") ? "app d257dc865a" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("408b98dcac") ? "app 408b98dcac" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
