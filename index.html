@@ -1184,8 +1184,19 @@ function paStart() {                            // his Start menu list, filled o
 }
 const paApp = (pkg) => paAll().find((a) => a.pkg === pkg);
 const paLabel = (pkg) => paGet("pname", {})[pkg] || ((paApp(pkg) || {}).label) || pkg;
-function paIcon(pkg) {                          // his emoji or picture, else the app's own icon
-  const c = paGet("picon", {})[pkg];
+const PA_EMOJI = [[/^@phone$|dialer/i, "📞"], [/^@sms$|messaging|^messages$/i, "💬"], [/^@camera$|camera/i, "📷"], [/whatsapp/i, "💬"], [/instagram/i, "📸"], [/reddit/i, "👽"],
+  [/tiktok|musically/i, "🎵"], [/youtube/i, "📺"], [/pinterest/i, "📌"], [/apps\.maps|\bmaps\b/i, "🗺️"], [/android\.gm$|gmail/i, "✉️"], [/apps\.photos|\bphotos\b|gallery/i, "🖼️"],
+  [/spotify|shuttle|music|navidrome|tempo|amperfy/i, "🎧"], [/chrome|brave|firefox|browser|^@web$/i, "🌐"], [/anthropic|claude/i, "🤖"], [/santander|monzo|starling|bank/i, "🏦"],
+  [/\bnts\b|radio/i, "📻"], [/calendar/i, "📅"], [/android\.settings|^settings$/i, "⚙️"], [/vending|play store/i, "🛍️"], [/deskclock|\bclock\b|alarm/i, "⏰"], [/calculator/i, "🧮"],
+  [/contacts/i, "📇"], [/\bfiles\b|documents/i, "📁"], [/twitter/i, "🐦"], [/discord|telegram|signal/i, "💬"], [/trainline|citymapper|uber|transit/i, "🚆"], [/\.keep$|\bnotes\b/i, "📝"],
+  [/weather/i, "🌦️"], [/tailscale|vpn/i, "🔐"], [/kindle|koreader|books/i, "📚"], [/facebook|messenger/i, "💬"], [/threads/i, "🧵"], [/bluesky|mastodon/i, "🦋"]];
+function paDefIcon(pkg) {                       // no emoji picked: a matching one, so it's drawn like the rest of the screen
+  const a = paApp(pkg) || {};
+  for (const [re, e] of PA_EMOJI) if (re.test(pkg) || re.test(a.label || "")) return e;
+  return "";
+}
+function paIcon(pkg) {                          // his emoji or picture, else a matching emoji, else the app's own icon
+  const c = paGet("picon", {})[pkg] || paDefIcon(pkg);
   if (c && c.indexOf("data:") !== 0) return "<i>" + esc(c) + "</i>";
   const src = c || ((paApp(pkg) || {}).icon) || "";
   return src ? '<img src="' + esc(src) + '" alt="" style="width:36px;height:36px;display:block">' : "<i>📱</i>";
@@ -6409,7 +6420,7 @@ function dlAllHtml(sv) {
   if (MPN && waiting > 1) return '<div class="wr-dl"><div><b>Saving ' + esc(sv.busy ? sv.busy.album : "") + "</b><span>" + (sv.busy ? sv.busy.done + "/" + sv.busy.total + " songs · " : "") + (waiting - 1) + ' albums waiting</span></div><span class="mp-btn" data-a="poddlstop">Stop</span></div>';
   if (dlAll && MPN && waiting <= 1) dlAll = null;
   const leftA = podAlb ? podSorted().filter(podNeedsSave) : [], left = leftA.length, need = leftA.reduce((t, a) => t + (a.bytes || 0), 0), fr = podFree();
-  return (sv.note === "full" ? '<div class="mp-msg">⚠ Saving stopped: phone storage is nearly full.</div>' : "") + (left ? '<div class="mp-btns"><span class="mp-btn pri" data-a="poddlall">⬇ Download all · ' + left + " albums" + (need ? " · " + podSize(need) : "") + "</span></div>" + (fr ? '<div class="mp-msg dim mp-room">' + podSize(fr) + " free on this " + (MPN ? "phone" : "device") + (need > fr ? ". Not enough room for all of it: it saves what fits, then stops." : "") + "</div>" : "") : "");
+  return artBtn("music") + (sv.note === "full" ? '<div class="mp-msg">⚠ Saving stopped: phone storage is nearly full.</div>' : "") + (left ? '<div class="mp-btns"><span class="mp-btn pri" data-a="poddlall">⬇ Download all · ' + left + " albums" + (need ? " · " + podSize(need) : "") + "</span></div>" + (fr ? '<div class="mp-msg dim mp-room">' + podSize(fr) + " free on this " + (MPN ? "phone" : "device") + (need > fr ? ". Not enough room for all of it: it saves what fits, then stops." : "") + "</div>" : "") : "");
 }
 
 function webPlayer() {                                      // iPhone, Mac, browser: <audio>, with lock screen + media keys
@@ -6429,7 +6440,7 @@ function webPlayer() {                                      // iPhone, Mac, brow
   const keep = () => store.set("webq", { q: q, order: order, pos: pos, shuf: shuf, rep: rep });
   function meta(t) {
     if (!("mediaSession" in navigator) || !t) return;
-    try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || "", artist: t.artist || "", album: t.album || "", artwork: (webCovers[podDir(t.path)] || t.cover) ? [{ src: webCovers[podDir(t.path)] || t.cover, sizes: "500x500", type: "image/jpeg" }] : [] }); } catch (e) {}
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || "", artist: t.artist || "", album: t.album || "", artwork: (webCovers[podDir(t.path)] || artUrls["c/" + podDir(t.path)] || t.cover) ? [{ src: webCovers[podDir(t.path)] || artUrls["c/" + podDir(t.path)] || t.cover, sizes: "500x500", type: "image/jpeg" }] : [] }); } catch (e) {}
   }
   async function load(play) {
     const t = cur(); if (!t) return;
@@ -6482,6 +6493,53 @@ function podSavedList() {
   podSaved = { albums: store.get("websaved", []), busy: webBusy }; return podSaved;
 }
 function podSavedFor(path) { return ((podSaved || podSavedList()).albums || []).find((a) => a.path === path); }
+// ── 🖼 pictures kept on this device: album covers and video thumbnails, so they show with no server or signal ──
+const ART_KEY = (k) => "https://fm.local/art/" + encodeURI(k);
+let artIdx = new Set(store.get("artidx", [])), artUrls = {}, artJob = null;
+const artKeep = () => { clearTimeout(artKeep.t); artKeep.t = setTimeout(() => store.set("artidx", [...artIdx]), 400); };
+const artRedraw = () => { clearTimeout(artRedraw.t); artRedraw.t = setTimeout(() => { podRender(); tvRender(); }, 150); };
+function artGet(k) {                                        // the saved copy's address, or "" (then it loads and the page redraws)
+  if (!artIdx.has(k) || !window.caches) return "";
+  if (k in artUrls) return artUrls[k];
+  artUrls[k] = "";
+  caches.open("fm-art").then((c) => c.match(ART_KEY(k))).then((r) => r && r.blob()).then((b) => {
+    if (b && b.size) { artUrls[k] = URL.createObjectURL(b); artRedraw(); } else { artIdx.delete(k); delete artUrls[k]; artKeep(); }
+  }).catch(() => {});
+  return "";
+}
+async function artFetch(c, k, src) {
+  const r = await fetch(src); if (!r.ok) throw new Error("HTTP " + r.status);
+  const b = await r.blob(); if (!b.size) throw new Error("empty");
+  await c.put(ART_KEY(k), new Response(b, { headers: { "Content-Type": b.type || "image/jpeg" } }));
+  artIdx.add(k); artKeep();
+}
+const artMusic = () => (podAlb || []).filter((a) => a.cover).map((a) => ["c/" + a.path, podServer(a.cover)]);
+function artVideos() {
+  const out = new Map(), add = (kind, v) => { if (v && v.id) out.set("v/" + kind + "/" + v.id, kind === "tr" && v.thumb ? podServer(v.thumb) : tvThumb(v.id)); };
+  tvAllVideos().forEach((v) => add("ch", v)); tvLib.forEach((v) => add("tr", v));
+  tvDl.forEach((d) => add(d.kind, d.kind === "tr" ? tvLib.find((v) => v.id === d.id) || d : d));
+  return [...out.entries()];
+}
+async function artStart(kind) {
+  if (artJob) return toast("Already getting " + (artJob.kind === "music" ? "album covers" : "video pictures") + ".");
+  if (!navigator.onLine) return toast("⚠ No signal. Try again when you're online.");
+  const todo = (kind === "music" ? artMusic() : artVideos()).filter(([k]) => !artIdx.has(k));
+  if (!todo.length) return toast("✓ All the pictures are already saved.");
+  const job = artJob = { kind: kind, n: todo.length, i: 0, fails: 0, stop: false }; artRedraw();
+  const c = await caches.open("fm-art");
+  const worker = async () => { while (!job.stop && todo.length) { const [k, src] = todo.shift(); try { await artFetch(c, k, src); } catch (e) { job.fails++; } job.i++; const el = $("artp"); if (el) el.textContent = job.i + " of " + job.n; } };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  artJob = null; artRedraw();
+  toast(job.stop ? "Stopped. What's saved stays saved." : "🖼 " + (job.n - job.fails) + " pictures saved on this " + (MPN ? "phone" : "device") + "." + (job.fails ? " " + job.fails + " didn't come through, tap again to retry." : ""));
+}
+function artBtn(kind) {                                     // 🖼 Get artwork · 12 missing
+  if (artJob && artJob.kind === kind) return '<div class="wr-dl"><div><b>🖼 Saving pictures</b><span id="artp">' + artJob.i + " of " + artJob.n + '</span></div><span class="mp-btn" data-a="artstop">Stop</span></div>';
+  const all = kind === "music" ? artMusic() : artVideos(); if (!all.length) return "";
+  const miss = all.filter(([k]) => !artIdx.has(k)).length;
+  return miss ? '<div class="mp-btns"><span class="mp-btn" data-a="artget" data-arg="' + kind + '">🖼 Get ' + (kind === "music" ? "artwork" : "pictures") + " · " + miss + " missing</span></div>"
+    : '<div class="mp-msg dim">🖼 All ' + all.length + (kind === "music" ? " album covers" : " video pictures") + " are saved on this " + (MPN ? "phone" : "device") + ".</div>";
+}
+const tvPic = (kind, v) => artGet("v/" + kind + "/" + v.id) || (kind === "tr" && v.thumb ? podServer(v.thumb) : tvThumb(v.id));
 function webCover(path, srv) {                             // the cover saved on the phone (srv = server link, to save it if it's missing)
   if (path in webCovers) return webCovers[path];
   webCovers[path] = "";
@@ -6498,6 +6556,7 @@ function webCover(path, srv) {                             // the cover saved on
 function podCover(a) {                                     // a saved cover from the phone, else the server's signed link
   if (a.coverFile && MPN) { if (!(a.coverFile in podCovers)) podCovers[a.coverFile] = FMShell.musicCover(a.coverFile) || ""; return podCovers[a.coverFile]; }
   if (!MPN && a.path && podSavedFor(a.path)) { const u = webCover(a.path, a.cover); if (u) return u; }   // saved album: its own copy, so it shows offline
+  if (a.path) { const u = artGet("c/" + a.path); if (u) return u; }                                     // 🖼 Get artwork copy
   if (a.cover) return podServer(a.cover);
   return !MPN && a.path ? webCover(a.path) : "";
 }
@@ -6735,7 +6794,7 @@ function podScreen() {
 function podNow() {
   const st = podSt || {}, t = st.track;
   if (!t) return "";
-  const cv = t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : (!MPN && podSavedFor(podDir(t.path)) && webCover(podDir(t.path), t.cover)) || t.cover || (!MPN ? webCover(podDir(t.path)) : "");
+  const cv = t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : (!MPN && podSavedFor(podDir(t.path)) && webCover(podDir(t.path), t.cover)) || artGet("c/" + podDir(t.path)) || t.cover || (!MPN ? webCover(podDir(t.path)) : "");
   const hearted = podHearts.some((h) => h.path === t.path), pct = st.dur ? Math.min(100, (st.pos / st.dur) * 100) : 0;
   const dir = podDir(t.path);
   if (!podNowAl || podNowAl.dir !== dir) {                  // the album this song is from, for the list under the player
@@ -6828,6 +6887,8 @@ async function podAct(a, arg) {
   if (a === "podhtrefresh") return htLoad(true);
   if (a === "podhtfind") return htFind(arg);
   if (a === "poddlall") return dlAllStart();
+  if (a === "artget") return artStart(arg);
+  if (a === "artstop") { if (artJob) artJob.stop = true; return; }
   if (a === "poddlstop") return dlAllStop();
   if (a === "podalbum") {
     const scr = { t: "album", path: arg, al: null }; podGo(scr);
@@ -6913,7 +6974,7 @@ function tvAudio() {                                        // just the sound, t
   const v = s.v, url = podServer(s.kind === "ch" ? v.path : v.video), at = Math.floor((el.currentTime || 0) * 1000);
   if (!url && !MPN) return toast("⚠ This one needs the server to play as sound.");
   el.pause();
-  MP.set([{ title: v.title || "Video", artist: v.channel || "Videos", album: "Videos", path: "tube/" + s.kind + "/" + v.id, url: MPN || !el.src.startsWith("blob:") ? url : el.src, file: "", cover: s.kind === "tr" && v.thumb ? podServer(v.thumb) : tvThumb(v.id), coverFile: "" }], 0);
+  MP.set([{ title: v.title || "Video", artist: v.channel || "Videos", album: "Videos", path: "tube/" + s.kind + "/" + v.id, url: MPN || !el.src.startsWith("blob:") ? url : el.src, file: "", cover: tvPic(s.kind, v), coverFile: "" }], 0);
   if (at > 3000) setTimeout(() => MP.cmd("seek:" + at), MPN ? 50 : 900);
   toast("🎧 Playing the sound only. The screen can go off. Controls are in Music and the notification.");
 }
@@ -6961,7 +7022,7 @@ const tvSaved = (kind, id) => tvDl.find((d) => d.kind === kind && d.id === id);
 function tvCard(v, kind) {
   const sv = tvSaved(kind, v.id);
   const badge = sv ? '<i class="tv-b ok">⬇ Saved</i>' : kind === "ch" && v.state === "ready" ? '<i class="tv-b">Ready</i>' : kind === "tr" && v.state !== "ready" ? '<i class="tv-b">' + esc(v.state === "fail" ? "Failed" : (v.step || "waiting") + " " + (v.pct || 0) + "%") + "</i>" : "";
-  const th = kind === "tr" && v.thumb ? podServer(v.thumb) : tvThumb(v.id);
+  const th = tvPic(kind, v);
   return '<div class="tv-card" data-a="tvopen" data-arg="' + kind + ":" + esc(v.id) + '"><div class="tv-th"><img loading="lazy" src="' + esc(th) + '" alt="">' + (v.dur ? "<em>" + tvDur(v.dur) + "</em>" : "") + badge + "</div><b>" + esc(v.title || "") + "</b><span>" + esc(v.channel || "") + (kind === "tr" && v.category ? " · " + esc(v.category) : "") + "</span></div>";
 }
 function tvScreen() {
@@ -6970,7 +7031,7 @@ function tvScreen() {
   if (s.t === "latest") {
     const all = tvAllVideos();
     if (!tvCh.length) { tvLoadChannels(); return off + '<div class="mp-msg">' + (tvBusy.ch ? "Loading your channels…" : "No channels yet. Go to Channels and add some.") + "</div>"; }
-    return '<div class="tv-grid">' + all.map((v) => tvCard(v, "ch")).join("") + "</div>" + (all.length ? "" : '<div class="mp-msg">Getting the newest videos…</div>');
+    return artBtn("video") + '<div class="tv-grid">' + all.map((v) => tvCard(v, "ch")).join("") + "</div>" + (all.length ? "" : '<div class="mp-msg">Getting the newest videos…</div>');
   }
   if (s.t === "channels") {
     return '<div class="mp-row new" data-a="tvaddch"><div class="mp-noart sm">＋</div><div><b>Add a channel</b><span>Its name, @handle or link</span></div></div>' +
@@ -6999,8 +7060,8 @@ function tvScreen() {
   if (s.t === "watch") {
     const v = s.v, sv = tvSaved(s.kind, v.id), ready = sv || (s.kind === "ch" ? v.state === "ready" && v.path : v.state === "ready");
     const dl = tvDlNow && tvDlNow.id === v.id ? '<span class="mp-btn">Downloading ' + tvDlNow.pct + "%</span>" : sv ? '<span class="mp-btn on" data-a="tvundl">✓ Downloaded</span>' : ready ? '<span class="mp-btn" data-a="tvdl">⬇ Download</span>' : "";
-    const player = ready ? '<video id="tvvid" class="tv-vid" controls playsinline preload="metadata" poster="' + esc(s.kind === "tr" && v.thumb ? podServer(v.thumb) : tvThumb(v.id)) + '"></video>'
-      : '<div class="tv-vid wait"><img src="' + esc(tvThumb(v.id)) + '" alt=""><div>' + (v.state && v.state !== "ready" ? "Getting it ready… " + (v.pct || 0) + "%" : '<span class="mp-btn pri" data-a="tvget">Get it ready</span>') + "</div></div>";
+    const player = ready ? '<video id="tvvid" class="tv-vid" controls playsinline preload="metadata" poster="' + esc(tvPic(s.kind, v)) + '"></video>'
+      : '<div class="tv-vid wait"><img src="' + esc(tvPic(s.kind, v)) + '" alt=""><div>' + (v.state && v.state !== "ready" ? "Getting it ready… " + (v.pct || 0) + "%" : '<span class="mp-btn pri" data-a="tvget">Get it ready</span>') + "</div></div>";
     const tr = s.kind === "tr" ? '<div class="mp-btns"><span class="mp-btn" data-a="tvcopy">Copy text</span><span class="mp-btn" data-a="tvrecat">' + esc(v.category || "Category") + '</span><span class="mp-btn" data-a="tvdel">Delete</span></div><div class="tv-text" id="tvtext">' + esc(s.text || "Loading the words…").replace(/\n/g, "<br>") + "</div>" : "";
     const md = tvMode === "theatre" ? "theatre" : "normal";
     const modes = ready ? '<div class="tv-modes">' + [["normal", "Normal"], ["theatre", "Theatre"], ["full", "Full screen"], ["audio", "🎧 Audio only"]].map((x) => '<span class="' + (md === x[0] ? "on" : "") + '" data-a="tvmode" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" : "";
@@ -7047,6 +7108,11 @@ async function nwsStats(fresh) {
     else nwsStErr = st && st.error === "scope" ? "Shopify needs the read_reports permission on the office's app." : "Shopify numbers didn't load: " + ((st && (st.error || st.detail)) || "no answer");
   } catch (e) { nwsStErr = "Shopify numbers didn't load: " + e.message; }
 }
+const nwsVer = (x) => Math.max(x.at || 0, x.mt || 0);   // newest of writing (at) and links/Robofart/copied (mt)
+const NWS_OLD = "nl-robo-old";                           // Robofart answers for emails written outside the app, synced like an issue
+let nwsSyncAt = 0;
+document.addEventListener("visibilitychange", () => { if (!document.hidden && STANDALONE && Date.now() - nwsSyncAt > 60000) setTimeout(nwsSync, 2000); });
+if (STANDALONE) setTimeout(nwsSync, 6000);
 const nwsSave = () => { store.set("nws", NWS); store.set("nwsq", NWSQ); store.set("nwsdel", NWSDEL); };
 const nwsId = () => "nl-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 async function nwsSync() {
@@ -7062,7 +7128,8 @@ async function nwsSync() {
       if (r && r.kept) NWS[id] = Object.assign(r.kept, { synced: 1 });   // the other device had a newer edit
     }
     const r = await call("nlList", KEY), all = (r && r.issues) || {};
-    for (const id in all) if (!NWSDEL.includes(id) && (!NWS[id] || (all[id].at || 0) > (NWS[id].at || 0)) && !NWSQ.includes(id)) NWS[id] = all[id];
+    for (const id in all) if (!NWSDEL.includes(id) && (!NWS[id] || nwsVer(all[id]) > nwsVer(NWS[id])) && !NWSQ.includes(id)) NWS[id] = all[id];
+    nwsSyncAt = Date.now();
     for (const id in NWS) if (!all[id] && !NWSQ.includes(id) && NWS[id].synced) delete NWS[id];   // deleted on the other device
     for (const id in all) if (NWS[id]) NWS[id].synced = 1;
     nwsErr = "";
@@ -7078,7 +7145,7 @@ function nwsAddUrl(iss, i, url) {
   if (have.includes(url)) return;
   sec.urls = have.concat(url).join("\n"); rec.at = Date.now(); nwsTouch(iss);
 }
-function nwsTouch(id) { if (!NWSQ.includes(id)) NWSQ.push(id); nwsSave(); clearTimeout(nwsTouch.t); nwsTouch.t = setTimeout(nwsSync, 2500); }
+function nwsTouch(id) { if (NWS[id]) NWS[id].mt = Date.now(); if (!NWSQ.includes(id)) NWSQ.push(id); nwsSave(); clearTimeout(nwsTouch.t); nwsTouch.t = setTimeout(nwsSync, 2500); }
 function nwsRowStats(r) {
   const c = r.campaign && r.campaign !== "none" && nwsCamp(r.campaign);
   if (c) return '<div class="nws-st" data-a="nwsstats" data-arg="@' + esc(r.id) + '">📊 ' + esc(nwsLine(c)) + " ›</div>";
@@ -7095,7 +7162,7 @@ function nwsOthers() {                                   // Shopify emails with 
 }
 const nwsDay = (t) => t ? new Date(t).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) + ", " + new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
 let nwsRoboBusy = "", nwsRoboErr = {};                  // 🤖 Ask Robofart
-const nwsRoboGet = (ref) => ref.indexOf("c:") === 0 ? store.get("nwsrobo", {})[ref] : (NWS[ref] || {}).robo;
+const nwsRoboGet = (ref) => ref.indexOf("c:") === 0 ? ((NWS[NWS_OLD] || {}).old || {})[ref] || store.get("nwsrobo", {})[ref] : (NWS[ref] || {}).robo;
 function nwsRoboHtml(ref) {
   const r = nwsRoboGet(ref), busy = nwsRoboBusy === ref, err = nwsRoboErr[ref];
   let h = '<h3 style="margin:var(--s4) 0 var(--s2)">🤖 Robofart says</h3>';
@@ -7114,7 +7181,7 @@ async function nwsRoboAsk(ref) {
   nwsRoboBusy = "";
   if (r && r.ok) {
     const rec = { at: r.at, text: r.text };
-    if (ref.indexOf("c:") === 0) { const all = store.get("nwsrobo", {}); all[ref] = rec; store.set("nwsrobo", all); }
+    if (ref.indexOf("c:") === 0) { const o = NWS[NWS_OLD] || (NWS[NWS_OLD] = { id: NWS_OLD, at: 1, old: {} }); o.old = o.old || {}; o.old[ref] = rec; nwsTouch(NWS_OLD); }
     else if (NWS[ref]) { NWS[ref].robo = rec; nwsTouch(ref); }
   } else nwsRoboErr[ref] = (r && r.error) || "No answer. Try again.";
   const w = stack[stack.length - 1]; if (w && w.kind === "news" && /^@/.test(w.arg || "")) render();
@@ -7145,7 +7212,7 @@ function winNews(id) {
   const bar = (mid, right) => '<div class="nws-bar"><span class="mp-x" data-a="' + (id ? "nwslist" : "nwsclose") + '">' + (id ? "‹" : "✕") + "</span><b>" + mid + "</b>" + (right || "") + "</div>";
   if (id && /^[@#]/.test(id)) return '<div class="nws nws-l">' + bar(id[0] === "#" ? "Which email was it?" : "📊 How it did") + '<div class="nws-in">' + nwsStatsHtml(id) + "</div></div>";
   if (id) return '<div class="nws">' + bar('<i class="nws-ic">📰 &nbsp;</i><span id="nwst"></span>', '<button class="btn raised" data-a="nwscopy"><span class="nws-lg">Copy for Shopify</span><span class="nws-sm">Copy</span></button>') + '<iframe id="nwsfr" src="newsletter.html" title="newsletter"></iframe></div>';
-  const list = Object.values(NWS).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const list = Object.values(NWS).filter((r) => r.id !== NWS_OLD).sort((a, b) => (b.at || 0) - (a.at || 0));
   const rows = list.map((r) => '<div class="li" data-a="nwsopen" data-arg="' + esc(r.id) + '"><div class="lab"><b>' + esc(r.title || "Untitled") + '</b><div class="dim">' + esc(r.at ? ago(r.at) : "") + (r.kb ? " · " + r.kb + " KB" : "") + (NWSQ.includes(r.id) ? " · not saved to the office yet" : "") + '</div>' + nwsRowStats(r) + '</div><button class="btn raised" data-a="nwsdup" data-arg="' + esc(r.id) + '" title="Copy this issue">⧉</button><button class="btn raised" data-a="nwsdel" data-arg="' + esc(r.id) + '" title="Delete">🗑</button></div>').join("");
   return '<div class="nws nws-l">' + bar("📰 Newsletter") + '<div class="nws-in">' +
     '<div class="row" style="gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s3)"><button class="btn raised" data-a="nwsnew">＋ New issue</button><button class="btn raised" data-a="nwsimp">Open an issue.json file</button><input type="file" id="nwsfile" accept=".json,application/json" hidden></div>' +
@@ -7265,6 +7332,8 @@ async function tvAct(a, arg) {
   if (a === "tvback") { const el = $("tvvid"); if (el) el.pause(); if (!tvBack()) back(); return; }
   if (a === "tvtab") { const el = $("tvvid"); if (el) el.pause(); tvNav = [{ t: arg }]; tvSheet = null; if (arg === "transcribe") tvLoadLib(); if (arg === "latest" || arg === "channels") tvLoadChannels(); return tvRender(); }
   if (a === "tvch") return tvGo({ t: "channel", cid: arg });
+  if (a === "artget") return artStart(arg);
+  if (a === "artstop") { if (artJob) artJob.stop = true; return; }
   if (a === "tvopen") {
     const kind = arg.split(":")[0], id = arg.slice(kind.length + 1);
     const v = (kind === "tr" ? tvLib : tvAllVideos()).find((x) => x.id === id) || tvDl.find((d) => d.kind === kind && d.id === id) || { id: id };
@@ -8077,7 +8146,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("7097a39e71") ? "app 7097a39e71" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("9bd57bfe04") ? "app 9bd57bfe04" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
