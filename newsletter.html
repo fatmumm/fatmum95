@@ -214,10 +214,10 @@
     <textarea id="f-signoff" data-k="signoff" rows="2" placeholder="See you next month. — Aron"></textarea>
     <div class="checkline">
       <input type="checkbox" id="f-zipbtn" data-k="zipbtn">
-      <span>add the drawings button (goes to the landing page, where they put their email in for the zip and the 3 emails, counted in 📊)</span>
+      <span>add the drawings button (goes to fatmum.co.uk/pages/drawings tagged with this email, so sign ups count against it in 📊)</span>
     </div>
     <label for="f-ziptext">Button words</label>
-    <input type="text" id="f-ziptext" data-k="ziptext" placeholder="⬇ Download all my drawings">
+    <input type="text" id="f-ziptext" data-k="ziptext" placeholder="Download all my drawings 2 enjoy offline here">
     <label for="f-links">Links at the bottom — one per line, <code>label | url</code></label>
     <textarea id="f-links" class="urls" data-k="links" rows="3" placeholder="book a tattoo | https://fatmum.co.uk/pages/book
 the shop | https://fatmum.co.uk
@@ -483,7 +483,7 @@ const BLANK = () => ({
   kicker:"", title:"", small:"", intro:"",
   sections:[ newSection() ],
   signoff:"", links:"", unsub:false,
-  zipbtn:true, ziptext:"\u2B07 Download all my drawings",
+  zipbtn:true, ziptext:"Download all my drawings 2 enjoy offline here",
   font:"sans", headfont:"body", peek:"78", paper:"#FAF8F2", ink:"#14140F",
   accent:"#14140F", muted:"#5F5C56", line:"#B9B5AA",
   fontsize:"16", leading:"1.62", titlesize:"27",
@@ -961,7 +961,7 @@ function buildEmail(s){
   if (s.zipbtn){
     const zt = (s.ziptext || "").trim() || "\u2B07 Download all my drawings";
     rule("30px");
-    row('<p style="margin:0;text-align:center;"><a href="https://www.fatmum.co.uk/pages/fatmum" style="font-family:' + MONO +
+    row('<p style="margin:0;text-align:center;"><a href="https://www.fatmum.co.uk/pages/drawings" style="font-family:' + MONO +
         ';font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:bold;display:inline-block;background:' + accent + ';color:' + paper +
         ';text-decoration:none;padding:14px 22px;' + (rad ? "border-radius:" + rad + "px;" : "") + '">' + esc(zt) + "</a></p>", "0 " + padX + "px 0");
   }
