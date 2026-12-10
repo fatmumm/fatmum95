@@ -98,6 +98,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px 12px}
 #gmini{display:none}body.hasgm #gmini{display:flex;position:fixed;left:8px;right:8px;bottom:calc(max(var(--tbh,0px), env(safe-area-inset-bottom)) + 8px);z-index:15;max-width:560px;margin:0 auto;align-items:center;gap:10px;padding:6px 8px;cursor:pointer}#gmini img,#gmini .mp-noart{width:52px;height:52px;flex:none;object-fit:cover;display:block}#gmini .gm-art{flex:none}#gmini .gm-mid{flex:1;min-width:0}#gmini b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini span.dim{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.hasgm #gmini{background:var(--win);color:var(--tx);border:2px solid var(--tx);box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:1}body.mf.hasgm #gmini{background:var(--mbg,var(--win));color:var(--mtx,var(--tx));border-color:var(--mtx,var(--tx))}
+.rx-pick{display:block;width:100%;margin-top:var(--s2);min-height:42px;font:inherit}
 #gmini .gm-prog{display:flex;align-items:center;gap:6px;margin-top:4px}#gmini .gm-prog i{flex:1;height:4px;background:var(--line,rgba(127,127,127,.35));position:relative;overflow:hidden}#gmini .gm-prog u{position:absolute;left:0;top:0;bottom:0;width:0;background:currentColor}#gmini #gmtime{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.8}
 #gmini .gm-c{display:flex;gap:4px;flex:none}#gmini .gm-c .btn{min-width:40px;width:40px;height:40px;padding:0;flex:none;background:none;color:inherit;border:0;box-shadow:none;font-size:16px}
 body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 92px)}body.hasgm .mp-body{padding-bottom:calc(var(--tbh,0px) + 100px)}
@@ -6624,6 +6625,7 @@ function rxSource(it) {
   return base ? base.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "Other";
 }
 let rxSrc = store.get("rxsrc", "");
+function rxPick(v) { rxSrc = v || ""; store.set("rxsrc", rxSrc); render.noKeep = true; render(); }
 const rxItem = (id) => RX ? (RX.new || []).concat(RX.saved || []).find((x) => x.id === id) : null;
 const rxMins = (w) => w ? Math.max(1, Math.round(w / 230)) + " min" : "";
 function rxRow(it) {
@@ -6645,7 +6647,7 @@ function winReads() {
   const srcs = {}; all.forEach((it) => { const k = rxSource(it); srcs[k] = (srcs[k] || 0) + 1; });
   if (rxSrc && !srcs[rxSrc]) rxSrc = "";
   const names = Object.keys(srcs).sort((a, b) => srcs[b] - srcs[a] || a.localeCompare(b));
-  if (names.length > 1) h += '<div class="mtabs mwrap rx-src" style="margin-top:var(--s2)">' + [["", "All · " + all.length]].concat(names.map((k) => [k, k + " · " + srcs[k]])).map((x) => '<span class="' + (rxSrc === x[0] ? "on" : "") + '" data-a="rxsrc" data-arg="' + esc(x[0]) + '">' + esc(x[1]) + "</span>").join("") + "</div>";
+  if (names.length > 1) h += '<select class="inp rx-pick" aria-label="Which journal" onchange="rxPick(this.value)">' + [["", "All journals (" + all.length + ")"]].concat(names.map((k) => [k, k + " (" + srcs[k] + ")"])).map((x) => '<option value="' + esc(x[0]) + '"' + (rxSrc === x[0] ? " selected" : "") + ">" + esc(x[1]) + "</option>").join("") + "</select>";
   const list = rxSrc ? all.filter((it) => rxSource(it) === rxSrc) : all;
   h += list.length ? '<div class="lv sunk" style="margin-top:var(--s2)">' + list.map(rxRow).join("") + "</div>"
     : '<div class="dim" style="margin-top:var(--s2)">' + (rxTab === "saved" ? "Nothing saved. Tap ★ Save or 📤 Kindle on an essay and it waits here." : "No new essays. They come in from your newsletters every hour.") + "</div>";
@@ -9375,7 +9377,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("2e8bcc7c6f") ? "app 2e8bcc7c6f" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("db50e9ec7b") ? "app db50e9ec7b" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
