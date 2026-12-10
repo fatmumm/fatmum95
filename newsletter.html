@@ -833,6 +833,7 @@ function buildEmail(s){
               (it.title ? '<p style="margin:0 0 4px;font-family:' + HEAD + ";font-size:" + Math.max(16, fsz + 2) + "px;line-height:1.3;font-weight:" + (MFH ? 400 : 700) + ";color:" + ink + ";" + (MFH ? "text-transform:uppercase;letter-spacing:.04em;" : "") + '">' +
                 '<a href="' + u + '" style="color:' + ink + ';text-decoration:none;">' + esc(it.title) + "</a></p>" : "") +
               (it.price ? '<p style="margin:0 0 10px;font-family:' + MONO + ";font-size:13px;letter-spacing:.06em;color:" + muted + ';">' + esc(it.price) + "</p>" : "") +
+              (it.live ? '<div style="font-size:0;line-height:0;">' + stockImg(it.url, ink, s.cardbg || paper) + "</div>" : "") +
               (it.note ? '<p style="margin:0 0 12px;font-family:' + BODY + ";font-size:" + Math.max(13, fsz - 1) + "px;line-height:1.5;color:" + ink + ';">' + inlineMarkup(esc(it.note), accent) + "</p>" : "") +
               '<p style="margin:' + (it.note ? 0 : 4) + 'px 0 0;">' + btn + "</p>" +
             "</td></tr></table>";
@@ -1171,6 +1172,16 @@ function renderSections(){
 
 /* ---- shop: products to buy, each a card with a picture, name, price and a button ----
    Filled by hand here. Inside Fat Mum 95 a "pick from my shop" list fills them from Shopify. */
+/* Live "X left": a picture drawn by the home server (stock.py, public through Tailscale Funnel) every time the email is opened.
+   Only products listed in the server's stock.json answer. If the Mac is off, the line is just blank. */
+const STOCK_BASE = "https://maxs-macbook-pro.tail8ab373.ts.net:10000/stock/";
+function stockImg(url, ink, paper){
+  const m = /\/products\/([a-z0-9-]+)/i.exec(url || ""); if (!m) return "";
+  const hx = (c) => /^#?[0-9a-f]{6}$/i.test(c || "") ? String(c).replace("#", "") : "";
+  const q = [hx(ink) && "ink=" + hx(ink), hx(paper) && "paper=" + hx(paper)].filter(Boolean).join("&amp;");
+  return '<img src="' + STOCK_BASE + m[1].toLowerCase() + ".png" + (q ? "?" + q : "") + '" alt="Limited run" height="26" ' +
+         'style="display:inline-block;height:26px;width:auto;border:0;margin:0 0 12px;">';
+}
 function shopItems(sec){ return (sec.shop || []).filter(it => (it.url || "").trim()); }
 function addShopItem(i, it){
   const sec = S.sections[i]; if (!sec) return;
@@ -1195,6 +1206,7 @@ function drawShop(fs, i){
         '<input type="url" data-s="img" placeholder="picture link (optional)" value="' + esc(it.img || "") + '">' +
         '<input type="text" data-s="button" placeholder="button words" value="' + esc(it.button || "") + '">' +
         '<input type="text" data-s="note" placeholder="one line about it (optional)" value="' + esc(it.note || "") + '">' +
+        '<label class="hint" style="display:flex;gap:6px;align-items:center;margin:2px 0 6px"><input type="checkbox" data-s="live"' + (it.live ? " checked" : "") + ' style="width:auto"> show live stock in the email ("7 LEFT", counts down as people buy)</label>' +
         '<button class="tiny danger recdel" data-shopdel="' + n + '">remove</button>' +
       "</div>").join("") +
     (sec.shop.length ? "" : '<p class="hint" style="margin:2px 0 8px">No products yet.</p>') +
@@ -1202,7 +1214,7 @@ function drawShop(fs, i){
   box.oninput = (e) => {
     const f = e.target.dataset.s; if (!f) return;
     const it = sec.shop[+e.target.closest(".recrow").dataset.n];
-    it[f] = e.target.value;
+    it[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     if (f === "url") it.draft = false;
     update();
   };
