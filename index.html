@@ -96,7 +96,8 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-get{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--mline)}.mp-get img.gc,.mp-get .mp-noart.gc{width:84px;height:84px;flex:none;border-radius:6px;object-fit:cover;font-size:28px}
 .mp-getx{flex:1;min-width:0}.mp-getx b{display:block}.mp-getx span{display:block;font-size:13px;color:var(--mdim)}.mp-getx .mp-btns{justify-content:flex-start;margin:8px 0 0}.mp-getx .mp-btn{padding:7px 12px;font-size:13px}
 .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px 12px}
-#gmini{display:none}body.hasgm #gmini{display:flex;position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:15;max-width:560px;margin:0 auto;align-items:center;gap:10px;padding:6px 8px;cursor:pointer}#gmini img,#gmini .mp-noart{width:40px;height:40px;flex:none;object-fit:cover}#gmini>div{flex:1;min-width:0}#gmini b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini span.dim{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini .btn{min-width:44px;height:40px;flex:none}body.hasgm #main{padding-bottom:76px}body.hasgm .mp-body{padding-bottom:84px}
+#gmini{display:none}body.hasgm #gmini{display:flex;position:fixed;left:8px;right:8px;bottom:calc(max(var(--tbh,0px), env(safe-area-inset-bottom)) + 8px);z-index:15;max-width:560px;margin:0 auto;align-items:center;gap:10px;padding:6px 8px;cursor:pointer}#gmini img,#gmini .mp-noart{width:40px;height:40px;flex:none;object-fit:cover}#gmini>div{flex:1;min-width:0}#gmini b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini span.dim{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini .btn{min-width:44px;height:40px;flex:none}body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 76px)}body.hasgm .mp-body{padding-bottom:calc(var(--tbh,0px) + 84px)}
+.robo .row>.btn{flex:none;width:auto;min-width:0;padding:0 var(--s3)}.robo .row>input{flex:1;min-width:0}.robo-q{margin:var(--s3) 0 var(--s1);font-weight:700}.robo-a{line-height:1.5;white-space:normal}.mp .robo{padding:0 4px 20px}.mp .robo .card{background:var(--mcard);color:var(--mtx)}
 .tv-card{cursor:pointer;min-width:0}.tv-th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--mcard)}.tv-th img{width:100%;height:100%;object-fit:cover;display:block}.tv-th.fm{aspect-ratio:2/3}.tv-card .fm-x,.fm-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;z-index:2;cursor:pointer;white-space:normal}.fm-resume{display:flex;flex-direction:column;align-items:center;gap:8px}.fm-resume b{color:#fff;text-shadow:0 1px 4px #000}.fm-next{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:8px;background:var(--mcard);border-radius:8px}.fm-next i{font-style:normal;font-weight:bold}.tv-th.fm.sq{aspect-ratio:1}.tv-th.fm.round{border-radius:50%}.tv-th.fm.wide{aspect-ratio:16/9}.mp.tv .mp-tabs{gap:0}.tv-vid.yt iframe,#tvytp{width:100%;height:100%;border:0;display:block}.fm-v img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;flex:none}.tv-grid.fm-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}.fm-grid .tv-card b{font-size:13px}.fm-np{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-style:normal;font-size:13px;opacity:.7}.mp.tv .mp-tabs span{padding:7px 7px;font-size:13.5px}.fm-head{display:flex;gap:12px;margin:6px 0 10px}.fm-head img{width:110px;border-radius:8px;align-self:flex-start}.fm-head b{display:block;font-size:1.15em}.fm-head span{display:block;opacity:.7;font-size:.85em;margin:2px 0 6px}.fm-head p{margin:0;font-size:.9em;line-height:1.35}.mp-row.on{background:var(--mcard)}.mp-row.dim{opacity:.55}
 .tv-th em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:12px;color:#fff;background:rgba(0,0,0,.8);padding:1px 5px;border-radius:4px}
 .tv-b{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.75);padding:2px 6px;border-radius:4px}.tv-b.ok{background:var(--mon);color:var(--montx)}
@@ -457,7 +458,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
-const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "nlSave", "nlDel", "nlFiles", "nlUpload"];   // these live only in the office script
+const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "nlSave", "nlDel", "nlFiles", "nlUpload"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (STANDALONE) {
@@ -6657,6 +6658,93 @@ function wrapCalc(p) {
   };
 }
 const wrapHrs = (s) => s >= 3600 ? (s / 3600).toFixed(s >= 36000 ? 0 : 1).replace(/\.0$/, "") + "h" : Math.round(s / 60) + " min";
+// ── 🤖 Robofart in the data areas, Mac app only. Each area sends a stripped snapshot (totals, no names, emails or notes) to the office, which asks Claude ──
+const roboDesk = () => window.matchMedia && matchMedia("(min-width:900px) and (hover:hover)").matches;
+const ROBO_NAME = { stats: "How I'm doing", takings: "Takings", money: "Money", leads: "Leads", bookings: "Clients", posting: "Posting", time: "Time", habits: "Habits", insta: "Insta week", rings: "Rings", wrap: "Music Wrap" };
+const roboMonth = (iso) => String(iso || "").slice(0, 7);
+function roboSnap(area) {
+  const t = todayISO();
+  if (area === "stats") {
+    const out = {};
+    ["week", "month"].forEach((k) => { out[k] = [0, 1, 2, 3].map((b) => { const [f, to] = periodRange(k, b); return Object.assign({ from: f, to: to }, periodStats(f, to)); }); });
+    out.booked_ahead_gbp = live().filter((r) => r.deposit && !r.cancelled && r.iso > t).reduce((a, r) => a + (Number(r.price) || 0), 0);
+    out.meta_ad_spend_gbp = Number(((BL || {}).spend || {}).meta) || 0;
+    return out;
+  }
+  if (area === "takings") {
+    const m = {};
+    live().forEach((r) => {
+      const mo = roboMonth(r.iso); if (!mo) return;
+      const x = m[mo] || (m[mo] = { sessions: 0, price_total: 0, paid_cash: 0, paid_card: 0, paid_transfer: 0, deposits_in: 0, still_owed: 0 });
+      if (r.deposit) { x.sessions++; x.price_total += Number(r.price) || 0; x.deposits_in += Number(r.deposit.amt || r.deposit) || 0; }
+      if (r.paid && r.paid.how) x["paid_" + r.paid.how] = (x["paid_" + r.paid.how] || 0) + (Number(r.paid.amt) || 0);
+      if (r.iso <= t && !r.paid) x.still_owed += Number(r.owed) || 0;
+    });
+    return { by_month: m };
+  }
+  if (area === "money") { const mm = (macSnap() || {}).money; if (!mm) return {}; const o = Object.assign({}, mm); delete o.recent; return o; }
+  if (area === "leads") { if (!LD) return {}; return { summary: LD.summary, now: LD.now, weeks: (LD.weeks || []).map((w) => { const o = Object.assign({}, w); delete o.people; return o; }), posts: LD.posts, people_count: (LD.people || []).length, replies_count: (LD.replies || []).length }; }
+  if (area === "bookings") {
+    return { clients: rows().map((r) => ({ stage: stage(r), session_date: r.iso || null, asked_on: r.submitted ? String(r.submitted).slice(0, 10) : null, price: Number(r.price) || null, deposit_paid: !!r.deposit, paid: !!r.paid, cancelled: !!r.cancelled, found_via: r.found || null })) };
+  }
+  if (area === "posting") {
+    const weeks = []; let mon = socMon(t);
+    for (let i = 0; i < 12; i++) { weeks.push({ week_of: mon, posted: socPosted(mon), target: socCfg().min }); mon = addDays(mon, -7); }
+    const hooks = socHooks().map((h) => ({ text: h.text || h.hook || "", stars: h.stars || 0, status: h.status || "", pillar: h.pillar || "" })).slice(0, 80);
+    return { streaks: socStreaks(), weeks: weeks, hooks: hooks };
+  }
+  if (area === "time") {
+    const weeks = []; let mon = addDays(t, -dow(t));
+    for (let i = 0; i < 8; i++) {
+      const tot = tTotals(mon, i ? addDays(mon, 6) : t), hrs = {};
+      Object.keys(tot).forEach((k) => { hrs[tcat(k)[2]] = Math.round(tot[k] / 360000) / 10; });
+      weeks.push({ week_of: mon, hours: hrs }); mon = addDays(mon, -7);
+    }
+    return { weeks: weeks };
+  }
+  if (area === "habits") {
+    const v = todoView(); if (!v) return {};
+    const since = addDays(t, -90);
+    return { all_done_streak: allStreak(v), best_streak: allBest(v), habits: v.habits.map((h) => ({ name: h.name || "", days: h.days || null, streak: streak(h, t), best: bestStreak(h), done_last_90_days: (h.log || []).filter((d) => d >= since) })) };
+  }
+  if (area === "insta") return { weekly_reports: ((O() || {}).muse || []).slice().sort((a, b) => a.week < b.week ? -1 : 1).slice(-3) };
+  if (area === "rings") { const o = Object.assign({}, RINGS); o.orders = (RINGS.orders || []).map((x) => ({ run: x.run || x.kind, price: x.price, at: x.at, step: x.step || x.state })); delete o.ideas; delete o.gone; return o; }
+  if (area === "wrap") { const w = wrapCalc(wrapP); if (!w) return {}; const strip = (a) => (a || []).map((x) => { const o = Object.assign({}, x); delete o.path; delete o.dir; delete o.dirs; return o; }); return Object.assign({}, w, { period: wrapP, artists: strip(w.artists), albums: strip(w.albums), top: strip(w.top), repeat: strip(w.repeat), fresh: strip(w.fresh), skips: strip(w.skips) }); }
+  return {};
+}
+function roboClean(snap) { return JSON.parse(JSON.stringify(snap || {}).replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "(email)")); }   // belt and braces: no email ever leaves
+let ROBO = store.get("robo", {}), roboBusy = "", roboErr = {};
+function roboHtml(area) {
+  if (!ROBO_NAME[area] || !roboDesk()) return "";
+  const chat = ROBO[area] || [], busy = roboBusy === area, err = roboErr[area];
+  let h = '<div class="robo"><h3 style="margin:var(--s4) 0 var(--s2)">🤖 Robofart</h3>';
+  chat.forEach((x) => { h += (x.q !== "READ" ? '<div class="robo-q">' + esc(x.q) + "</div>" : "") + '<div class="card sunk robo-a">' + esc(x.a).replace(/\n/g, "<br>") + '<div class="dim" style="margin-top:var(--s1);font-size:var(--t1)">' + esc(new Date(x.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + "</div></div>"; });
+  if (busy) h += '<div class="card sunk">Robofart is reading the numbers… (about 20 seconds)</div>';
+  else if (err === "nokey") h += '<div class="card sunk">Robofart needs an Anthropic key in the office first:<br>1. Sign in at console.anthropic.com, add a card, then API keys → Create key.<br>2. Open the home office in Apps Script → Project Settings → Script properties → Add script property. Name it <b>anthropic_key</b> and paste the key as the value. Save.<br>The newsletter Robofart uses the same key. Each ask costs a few pence.</div>';
+  else if (err) h += '<div class="card sunk bad">⚠ ' + esc(err) + "</div>";
+  if (!busy) h += '<div class="row" style="margin-top:var(--s2);gap:var(--s2);display:flex;flex-wrap:wrap"><button class="btn raised" data-a="roboread" data-arg="' + area + '">🤖 ' + (chat.length ? "Read it again" : "Ask Robofart") + "</button>" +
+    (chat.length ? '<button class="btn raised" data-a="roboclr" data-arg="' + area + '">Clear</button>' : "") + "</div>" +
+    '<div class="row" style="margin-top:var(--s2);display:flex;gap:var(--s2)"><input id="roboq-' + area + '" class="sunk" style="flex:1" placeholder="Ask Robofart about this…" autocomplete="off"><button class="btn raised" data-a="roboq" data-arg="' + area + '">Ask</button></div>';
+  return h + "</div>";
+}
+async function roboAskArea(area, q) {
+  if (roboBusy) return toast("Robofart is still thinking about the last one.");
+  q = (q || "").trim() || "READ";
+  roboBusy = area; delete roboErr[area]; render();
+  const hist = (ROBO[area] || []).map((x) => ({ q: x.q === "READ" ? "Give me your read of these numbers." : x.q, a: x.a }));
+  let r;
+  try { r = await call("roboAsk", KEY, ROBO_NAME[area], roboClean(roboSnap(area)), q === "READ" ? "READ" : q, q === "READ" ? [] : hist); } catch (e) { r = { error: "Couldn't reach the office: " + e.message }; }
+  roboBusy = "";
+  if (r && r.ok) { ROBO[area] = (q === "READ" ? [] : (ROBO[area] || [])).concat([{ q: q, a: r.text, at: r.at || Date.now() }]).slice(-12); store.set("robo", ROBO); }
+  else roboErr[area] = (r && r.error) || "No answer. Try again.";
+  render();
+}
+function roboAct(a, arg) {
+  if (a === "roboread") return roboAskArea(arg, "READ");
+  if (a === "roboq") { const el = $("roboq-" + arg), v = el ? el.value.trim() : ""; if (!v) return toast("Type a question first."); return roboAskArea(arg, v); }
+  if (a === "roboclr") return ask("Clear Robofart's answers for " + ROBO_NAME[arg] + "?", () => { delete ROBO[arg]; store.set("robo", ROBO); render(); });
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && /^roboq-/.test(e.target.id || "")) roboAskArea(e.target.id.slice(6), e.target.value); });
 function wrapHtml() {
   const chips = '<div class="wr-chips">' + WR_P.map((x) => '<span class="' + (wrapP === x[0] ? "on" : "") + '" data-a="podwrapp" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>";
   const w = wrapCalc(wrapP);
@@ -6680,7 +6768,7 @@ function wrapHtml() {
     sec("On repeat", w.repeat.map((s, i) => songRow(s, i, s.wk + " plays this week")).join("")) +
     sec("New for you", w.fresh.map((a, i) => artRow(a, i, "first played " + new Date(mzPlays.find((x) => x.artist === a.name).at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" }))).join("")) +
     sec("You skip these", w.skips.map((s, i) => songRow(s, i, "skipped " + s.skips + " of " + s.n)).join("")) +
-    sec("When you listen", bars) + "</div>" +
+    sec("When you listen", bars) + "</div>" + roboHtml("wrap") +
     '<div class="mp-msg dim">' + w.n + " plays counted. Every song you hear for 5 seconds or more counts.</div>";
 }
 async function wrapPlaySong(path) {
@@ -7267,11 +7355,18 @@ function winPod() {
   const mini = t ? '<div class="mp-mini" data-a="podnowopen">' + podImg(t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : t.cover || (!MPN ? webCover(podDir(t.path)) : ""), "xs") + "<div><b>" + esc(t.title) + "</b><span>" + esc(t.artist) + '</span></div><span class="mp-pp" data-a="podcmd" data-arg="toggle">' + ((podSt || {}).playing ? "❚❚" : "▶") + "</span></div>" : "";
   return '<div class="mp' + (t ? " hasmini" : "") + '">' + top + '<div class="mp-body" id="podscr">' + back + podScreen() + "</div>" + mini + (podNowOpen ? podNow() : "") + (podSheet ? podSheetHtml() : "") + "</div>";
 }
+function gmLift() {                                          // sit just above the taskbar / MF bottom bar, never under it
+  const tb = $("tbar"), r = tb && tb.getClientRects().length && getComputedStyle(tb).position === "fixed" ? tb.getBoundingClientRect() : null;
+  const h = r && r.height && r.top > innerHeight / 2 ? Math.ceil(innerHeight - r.top) : 0;
+  document.documentElement.style.setProperty("--tbh", h + "px");
+}
+addEventListener("resize", () => { if (document.body.classList.contains("hasgm")) gmLift(); });
 function gmini() {                                           // what's playing, on every screen except Music (it has its own), so he can pause from anywhere
   const el = $("gmini"); if (!el) return;
   const t = podSt && podSt.track, topK = stack.length ? stack[stack.length - 1].kind : "", on = !!t && topK !== "ipod";
   document.body.classList.toggle("hasgm", on);
-  if (!on) { el.innerHTML = ""; return; }
+  if (!on) { el.innerHTML = ""; el.dataset.k = ""; return; }
+  gmLift();
   const cover = t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : t.cover || (!MPN ? webCover(podDir(t.path)) : "");
   const key = [t.path, podSt.playing, cover].join("|"); if (el.dataset.k === key) return; el.dataset.k = key;
   el.className = "raised";
@@ -8354,7 +8449,7 @@ function render() {
     const w = stack[stack.length - 1];
     if ((w.kind === "note" && nEditing()) || (w.kind === "blead" && document.activeElement && /^(blk_|bltag)/.test(document.activeElement.id || "")) || (w.kind === "ref" && $("rvc") && RV && RV.i === Number(w.arg))) { drawCharts(); beanDraw(); boxBadge(); return; }
     let body = "";
-    try { body = D ? winBody(w) : '<div class="card sunk">Loading…</div>'; } catch (e) { body = '<div class="card sunk bad">⚠ ' + esc(e.message) + "</div>"; }
+    try { body = D ? winBody(w) + (w.kind !== "ipod" ? roboHtml(w.kind) : "") : '<div class="card sunk">Loading…</div>'; } catch (e) { body = '<div class="card sunk bad">⚠ ' + esc(e.message) + "</div>"; }
     const wkey = w.kind + "|" + w.arg, keep = render.lastKey === wkey && !render.noKeep ? fieldSnapshot() : null;
     render.lastKey = wkey; render.noKeep = false;
     setMain('<div class="win raised"><div class="title">' + (stack.length > 1 ? '<button class="btn raised tb" data-a="back" aria-label="Back">←</button>' : "") +
@@ -8992,7 +9087,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("3896ec2fcb") ? "app 3896ec2fcb" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("51b6fe8175") ? "app 51b6fe8175" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -9884,6 +9979,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "thmode") setPref("thmode", arg);
   else if (a === "thstyle") { setPref("style", arg); window.scrollTo(0, 0); }
   else if (a.startsWith("nws")) nwsAct(a, arg);
+  else if (a.startsWith("robo")) roboAct(a, arg);
   else if (a.startsWith("pod")) podAct(a, arg);
   else if (a.startsWith("tv")) tvAct(a, arg);
   else if (a.startsWith("rx")) rxAct(a, arg);
