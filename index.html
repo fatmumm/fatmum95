@@ -47,7 +47,7 @@ body.podfull #tbar,body.podfull #bean,body.podfull .ptr,body.podfull #menu{displ
 body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}body.podfull .win>.title{display:none}body.podfull .win>.body{padding:0;margin:0;background:none;border:0}
 .mp{position:relative;box-sizing:border-box;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--mbg);color:var(--mtx);font:15px/1.3 -apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .mp *{box-sizing:border-box}
-.mp-top{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 8px) 8px 6px;flex:none;background:var(--mbg)}
+.mp-top{display:flex;align-items:center;gap:4px;padding:calc(max(env(safe-area-inset-top), 24px) + 22px) 8px 6px;flex:none;background:var(--mbg)}
 .mp-x{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--mdim);cursor:pointer;border-radius:50%}
 .mp-tabs{flex:1;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.mp-tabs::-webkit-scrollbar{display:none}
 .mp-tabs span{flex:none;padding:7px 12px;border-radius:18px;font-size:14px;color:var(--mdim);cursor:pointer;white-space:nowrap}.mp-tabs span.on{background:var(--mpri);color:var(--mprit);font-weight:600}
@@ -81,7 +81,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-mini{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;align-items:center;gap:10px;padding:7px 8px;background:var(--mcard);border-radius:10px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 .mp-mini>div{flex:1;min-width:0}.mp-mini b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-mini span{font-size:12px;color:var(--mdim)}
 .mp-pp{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:18px}
-.mp-now{position:absolute;inset:0;z-index:5;display:block;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 10px) 22px calc(env(safe-area-inset-bottom) + 18px);background:var(--mbg)}
+.mp-now{position:absolute;inset:0;z-index:5;display:block;overflow-y:auto;overscroll-behavior:contain;padding:calc(max(env(safe-area-inset-top), 24px) + 22px) 22px calc(env(safe-area-inset-bottom) + 18px);background:var(--mbg)}
 .mp-nowmain{display:flex;flex-direction:column;height:100%}.mp-nowart{touch-action:pan-y}.mp-nowart img{transition:transform .18s,opacity .18s}.mp-nowal{padding-top:18px}.mp-nowal .mp-h{margin:0 0 6px;font-weight:700}.mp-nowal .mp-song.on b{font-weight:800;color:var(--mtx)}.mp-nowal .mp-song:not(.on) b{font-weight:400}.mp-nowtop{display:flex;justify-content:space-between;align-items:center;color:var(--mdim)}.mp-nowtop span{font-size:24px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mtx)}
 .mp-nowart{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 0}.mp-nowart img,.mp-nowart .mp-noart{width:100%;max-width:420px;max-height:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.7);font-size:70px}
 .mp-nowtxt b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-nowtxt span{display:block;color:var(--mdim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -96,6 +96,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-get{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--mline)}.mp-get img.gc,.mp-get .mp-noart.gc{width:84px;height:84px;flex:none;border-radius:6px;object-fit:cover;font-size:28px}
 .mp-getx{flex:1;min-width:0}.mp-getx b{display:block}.mp-getx span{display:block;font-size:13px;color:var(--mdim)}.mp-getx .mp-btns{justify-content:flex-start;margin:8px 0 0}.mp-getx .mp-btn{padding:7px 12px;font-size:13px}
 .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px 12px}
+#gmini{display:none}body.hasgm #gmini{display:flex;position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:15;max-width:560px;margin:0 auto;align-items:center;gap:10px;padding:6px 8px;cursor:pointer}#gmini img,#gmini .mp-noart{width:40px;height:40px;flex:none;object-fit:cover}#gmini>div{flex:1;min-width:0}#gmini b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini span.dim{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini .btn{min-width:44px;height:40px;flex:none}body.hasgm #main{padding-bottom:76px}body.hasgm .mp-body{padding-bottom:84px}
 .tv-card{cursor:pointer;min-width:0}.tv-th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--mcard)}.tv-th img{width:100%;height:100%;object-fit:cover;display:block}.tv-th.fm{aspect-ratio:2/3}.tv-card .fm-x,.fm-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;z-index:2;cursor:pointer;white-space:normal}.fm-resume{display:flex;flex-direction:column;align-items:center;gap:8px}.fm-resume b{color:#fff;text-shadow:0 1px 4px #000}.fm-next{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:8px;background:var(--mcard);border-radius:8px}.fm-next i{font-style:normal;font-weight:bold}.tv-th.fm.sq{aspect-ratio:1}.tv-th.fm.round{border-radius:50%}.tv-th.fm.wide{aspect-ratio:16/9}.mp.tv .mp-tabs{gap:0}.tv-vid.yt iframe,#tvytp{width:100%;height:100%;border:0;display:block}.fm-v img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;flex:none}.tv-grid.fm-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}.fm-grid .tv-card b{font-size:13px}.fm-np{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-style:normal;font-size:13px;opacity:.7}.mp.tv .mp-tabs span{padding:7px 7px;font-size:13.5px}.fm-head{display:flex;gap:12px;margin:6px 0 10px}.fm-head img{width:110px;border-radius:8px;align-self:flex-start}.fm-head b{display:block;font-size:1.15em}.fm-head span{display:block;opacity:.7;font-size:.85em;margin:2px 0 6px}.fm-head p{margin:0;font-size:.9em;line-height:1.35}.mp-row.on{background:var(--mcard)}.mp-row.dim{opacity:.55}
 .tv-th em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:12px;color:#fff;background:rgba(0,0,0,.8);padding:1px 5px;border-radius:4px}
 .tv-b{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.75);padding:2px 6px;border-radius:4px}.tv-b.ok{background:var(--mon);color:var(--montx)}
@@ -385,6 +386,7 @@ textarea.inp{height:190px;font-size:var(--t2);line-height:1.35}
 <div class="ptr" id="ptr">↻ Pull to refresh</div>
 <div id="prog"></div>
 <div id="main"></div>
+<div id="gmini"></div>
 <div id="dlg"></div>
 <div id="bean"></div>
 <script>
@@ -7265,9 +7267,25 @@ function winPod() {
   const mini = t ? '<div class="mp-mini" data-a="podnowopen">' + podImg(t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : t.cover || (!MPN ? webCover(podDir(t.path)) : ""), "xs") + "<div><b>" + esc(t.title) + "</b><span>" + esc(t.artist) + '</span></div><span class="mp-pp" data-a="podcmd" data-arg="toggle">' + ((podSt || {}).playing ? "❚❚" : "▶") + "</span></div>" : "";
   return '<div class="mp' + (t ? " hasmini" : "") + '">' + top + '<div class="mp-body" id="podscr">' + back + podScreen() + "</div>" + mini + (podNowOpen ? podNow() : "") + (podSheet ? podSheetHtml() : "") + "</div>";
 }
+function gmini() {                                           // what's playing, on every screen except Music (it has its own), so he can pause from anywhere
+  const el = $("gmini"); if (!el) return;
+  const t = podSt && podSt.track, topK = stack.length ? stack[stack.length - 1].kind : "", on = !!t && topK !== "ipod";
+  document.body.classList.toggle("hasgm", on);
+  if (!on) { el.innerHTML = ""; return; }
+  const cover = t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : t.cover || (!MPN ? webCover(podDir(t.path)) : "");
+  const key = [t.path, podSt.playing, cover].join("|"); if (el.dataset.k === key) return; el.dataset.k = key;
+  el.className = "raised";
+  el.innerHTML = podImg(cover, "xs") + "<div><b>" + esc(t.title || "") + '</b><span class="dim">' + esc(t.artist || "") + '</span></div><button class="btn raised" data-gm="pp" aria-label="' + (podSt.playing ? "Pause" : "Play") + '">' + (podSt.playing ? "❚❚" : "▶") + "</button>";
+}
+document.addEventListener("click", (e) => {
+  const g = e.target.closest && e.target.closest("#gmini"); if (!g) return;
+  e.stopPropagation(); e.preventDefault();
+  if (e.target.closest("[data-gm]")) { try { MP.cmd("toggle"); } catch (x) {} return; }
+  window.fmShellNowPlaying();
+}, true);
 window.fmShellMusic = (json) => {                         // the player changed (or a second went by while playing)
   let n; try { n = JSON.parse(json); } catch (e) { return; }
-  const old = podSt; podSt = n;
+  const old = podSt; podSt = n; gmini();
   if (MPN && (!old || !old.track || !n.track || old.track.path !== n.track.path || old.playing !== n.playing)) { clearTimeout(playsSync.t); playsSync.t = setTimeout(playsSync, 1500); kvSoon(800); }
   const top = stack[stack.length - 1]; if (!top || top.kind !== "ipod") return;
   const same = old && old.track && n.track && old.track.path === n.track.path && old.playing === n.playing && old.shuffle === n.shuffle && old.repeat === n.repeat;
@@ -7484,8 +7502,8 @@ function tvvScreen() {
   const pos = store.get("tvpos", {}), rec = store.get("tvrecent", []).filter((x) => x.kind === "ch");
   let h = off + '<div class="tv-new"><input id="fmych" class="mp-search" placeholder="Add a channel: name, @handle or link" autocomplete="off" autocapitalize="off"><span class="mp-btn pri" data-a="tvfmych">' + (tvBusy.add ? "Finding it…" : "Add") + "</span></div>";
   if (rec.length) h += '<div class="mp-title">Continue watching</div><div class="tv-grid fm-grid">' + rec.map((x) => '<div class="tv-card" data-a="tvvrec" data-arg="' + esc(x.id) + '"><div class="tv-th fm wide">' + fmX(x) + '<img loading="lazy" src="' + esc(x.poster || tvThumb(x.vid)) + '" alt="">' + (pos["ch:" + x.vid] ? "<em>" + tvDur(pos["ch:" + x.vid]) + "</em>" : "") + "</div><b>" + esc(x.vtitle || "") + "</b><span>" + esc(x.name || "") + "</span></div>").join("") + "</div>";
-  const view = store.get("vidview", "channels");
-  h += '<div class="tv-chips"><span class="' + (view === "channels" ? "on" : "") + '" data-a="tvvview" data-arg="channels">My channels</span><span class="' + (view === "feed" ? "on" : "") + '" data-a="tvvview" data-arg="feed">Feed, newest first</span></div>';
+  const view = store.get("vidview", "feed");
+  h += '<div class="tv-chips"><span class="' + (view === "feed" ? "on" : "") + '" data-a="tvvview" data-arg="feed">Feed</span><span class="' + (view === "channels" ? "on" : "") + '" data-a="tvvview" data-arg="channels">My channels</span></div>';
   if (!tvCh.length) return h + '<div class="mp-msg">' + (tvBusy.ch ? "Loading your channels…" : "No channels yet. Type one above.") + "</div>";
   if (view === "feed") {
     const list = tvvList("feed");
@@ -8347,7 +8365,7 @@ function render() {
     if (w.kind === "tube") tvAfter();
     if (w.kind === "news") nwsAfter();
   }
-  drawCharts();
+  drawCharts(); gmini();
   beanDraw();
   boxBadge();
 }
@@ -8974,7 +8992,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("20a8192371") ? "app 20a8192371" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("3896ec2fcb") ? "app 3896ec2fcb" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
