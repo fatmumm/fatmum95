@@ -97,6 +97,11 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-getx{flex:1;min-width:0}.mp-getx b{display:block}.mp-getx span{display:block;font-size:13px;color:var(--mdim)}.mp-getx .mp-btns{justify-content:flex-start;margin:8px 0 0}.mp-getx .mp-btn{padding:7px 12px;font-size:13px}
 .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px 12px}
 #gmini{display:none}body.hasgm #gmini{display:flex;position:fixed;left:8px;right:8px;bottom:calc(max(var(--tbh,0px), env(safe-area-inset-bottom)) + 8px);z-index:15;max-width:560px;margin:0 auto;align-items:center;gap:10px;padding:6px 8px;cursor:pointer}#gmini img,#gmini .mp-noart{width:40px;height:40px;flex:none;object-fit:cover}#gmini>div{flex:1;min-width:0}#gmini b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini span.dim{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini .btn{min-width:44px;height:40px;flex:none}body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 76px)}body.hasgm .mp-body{padding-bottom:calc(var(--tbh,0px) + 84px)}
+.emdesk .emb{margin-bottom:var(--s3)}.emb-h{display:flex;gap:var(--s3);align-items:baseline;flex-wrap:wrap}.emb-h .dim{flex:1;font-size:var(--t1)}.emb-l{margin:var(--s2) 0 var(--s1);padding-left:22px;line-height:1.5}.emb-l li[data-a]{cursor:pointer}.emb-l li[data-a]:hover{background:var(--sel);color:var(--seltx)}
+.emc{border:2px solid var(--sh);background:var(--win);padding:var(--s2) var(--s3);margin-bottom:var(--s2)}.emc-h{display:flex;justify-content:space-between;gap:var(--s3);align-items:baseline}.emc-h .dim{font-size:var(--t1);text-align:right}
+.emc .details{margin-top:var(--s2)}.emc-pics{display:flex;gap:var(--s1);margin-top:var(--s2)}.emc-pics img{width:72px;height:72px;object-fit:cover;display:block;border:1px solid var(--sh)}
+.emc-b{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap}.emc-b .btn,.emc-b .btn.main{flex:none;width:auto;display:inline-block;margin:0;padding:0 var(--s5,24px);min-height:40px}.emc-b .emq{width:90px;flex:none;margin:0}.emql{flex:1;font-size:var(--t2);color:var(--dim)}.emc-b .link{cursor:pointer;font-size:var(--t2)}
+.emdesk .lv.sunk .li{padding:6px var(--s2);min-height:0}.emdesk .lv.sunk .li .dim{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.emneed{color:#c0392b}
 .robo .row>.btn{flex:none;width:auto;min-width:0;padding:0 var(--s3)}.robo .row>input{flex:1;min-width:0}.robo-q{margin:var(--s3) 0 var(--s1);font-weight:700}.robo-a{line-height:1.5;white-space:normal}.mp .robo{padding:0 4px 20px}.mp .robo .card{background:var(--mcard);color:var(--mtx)}
 .tv-card{cursor:pointer;min-width:0}.tv-th{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--mcard)}.tv-th img{width:100%;height:100%;object-fit:cover;display:block}.tv-th.fm{aspect-ratio:2/3}.tv-card .fm-x,.fm-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;z-index:2;cursor:pointer;white-space:normal}.fm-resume{display:flex;flex-direction:column;align-items:center;gap:8px}.fm-resume b{color:#fff;text-shadow:0 1px 4px #000}.fm-next{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:8px;background:var(--mcard);border-radius:8px}.fm-next i{font-style:normal;font-weight:bold}.tv-th.fm.sq{aspect-ratio:1}.tv-th.fm.round{border-radius:50%}.tv-th.fm.wide{aspect-ratio:16/9}.mp.tv .mp-tabs{gap:0}.tv-vid.yt iframe,#tvytp{width:100%;height:100%;border:0;display:block}.fm-v img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;flex:none}.tv-grid.fm-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}.fm-grid .tv-card b{font-size:13px}.fm-np{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-style:normal;font-size:13px;opacity:.7}.mp.tv .mp-tabs span{padding:7px 7px;font-size:13.5px}.fm-head{display:flex;gap:12px;margin:6px 0 10px}.fm-head img{width:110px;border-radius:8px;align-self:flex-start}.fm-head b{display:block;font-size:1.15em}.fm-head span{display:block;opacity:.7;font-size:.85em;margin:2px 0 6px}.fm-head p{margin:0;font-size:.9em;line-height:1.35}.mp-row.on{background:var(--mcard)}.mp-row.dim{opacity:.55}
 .tv-th em{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:12px;color:#fff;background:rgba(0,0,0,.8);padding:1px 5px;border-radius:4px}
@@ -459,7 +464,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
-const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "nlSave", "nlDel", "nlFiles", "nlUpload"];   // these live only in the office script
+const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlUpload"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (STANDALONE) {
@@ -804,14 +809,17 @@ function act(id, what, o) {
   toast(navigator.onLine ? (DRY ? "(test) " : "") + "Done ✓ Sending now." : "Saved on your phone 📤 It sends by itself when you're back online.");
 }
 
+function sendDepositInvoice(r, total) {
+  confirmMails("Send the invoice?", "", [{ to: r.email, mail: fill("deposit_invoice", Object.assign({}, r, { price: total })), attach: "Invoice FM-(next number).pdf" }],
+    (m) => act(r.id, "deposit_invoice", { total: total, mail: m[0] }));
+}
 function startInvoice(r) {
   dialog('<label class="field">The whole tattoo price for ' + esc(r.first) + ' (£)</label><input class="inp money" id="tot" inputmode="decimal" value="' + (r.price || "") + '">' +
     '<div id="totline" style="margin-top:var(--s2);font-weight:600"></div><div class="dim" style="margin-top:var(--s1)">Their slot is held for 48 hours.</div>',
     [["Next", () => {
       const total = Number(String($("tot").value).replace(/[£,]/g, ""));
       if (!(total > 0)) return false;
-      setTimeout(() => confirmMails("Send the invoice?", "", [{ to: r.email, mail: fill("deposit_invoice", Object.assign({}, r, { price: total })), attach: "Invoice FM-(next number).pdf" }],
-        (m) => act(r.id, "deposit_invoice", { total: total, mail: m[0] })), 0);
+      setTimeout(() => sendDepositInvoice(r, total), 0);
     }, 1], ["Cancel"]], "📨", { title: "Deposit invoice" });
   const tl = () => { const t = Number(String($("tot").value).replace(/[£,]/g, "")); $("totline").textContent = t > 0 ? "£" + DEPOSIT + " deposit now, " + money(Math.max(0, t - DEPOSIT)) + " on the day" : ""; };
   $("tot").oninput = tl; tl();
@@ -1811,7 +1819,72 @@ function mailTabs() {
   return '<div class="mtabs mwrap">' + MAIL_TABS.map((x) => '<span class="' + (mailTab === x[0] ? "on" : "") + '" data-a="mailbox" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" +
     '<div class="row" style="margin-top:var(--s2)"><button class="btn raised" data-a="mailnew">✏️ New email</button><button class="btn raised" data-a="mailrefresh">↻</button></div>';
 }
-function winInbox() {
+// ── 📧 Email on the Mac: Robofart's summary, ready-to-send cards, then the mail. The phone keeps the plain page. ──
+let EMB = store.get("mailbrief", null), embBusy = false, embErr = "", embErrAt = 0, emQuote = {};
+async function embLoad() {
+  if (embBusy) return; embBusy = true; embErr = ""; render();
+  let r; try { r = await call("mailBrief", KEY); } catch (e) { r = { error: e instanceof NetErr ? "Offline, showing the last summary." : e.message }; }
+  embBusy = false;
+  if (r && r.ok) { EMB = r; store.set("mailbrief", r); } else { embErr = (r && r.error) || "No answer. Try again."; embErrAt = Date.now(); }
+  render();
+}
+function embHtml() {
+  const stale = !EMB || Date.now() - EMB.at > 30 * 60000;
+  if (stale && !embBusy && (!embErrAt || Date.now() - embErrAt > 30 * 60000)) setTimeout(embLoad, 0);
+  let h = '<div class="emb card sunk"><div class="emb-h"><b>🤖 Robofart\'s summary</b><span class="dim">' + (embBusy ? "Robofart is reading your emails… (about 30 seconds)" : EMB ? "checked " + esc(ago(new Date(EMB.at).toISOString())) : "") + '</span><span class="nt-btn" data-a="embre">↻ Check again</span></div>';
+  if (embErr === "nokey") h += '<div>Robofart needs an Anthropic key in the office first:<br>1. Sign in at console.anthropic.com, add a card, then API keys → Create key.<br>2. Open the home office in Apps Script → Project Settings → Script properties → Add script property. Name it <b>anthropic_key</b> and paste the key as the value. Save.<br>Everything below works without it.</div>';
+  else if (embErr) h += '<div class="bad">⚠ ' + esc(embErr) + "</div>";
+  if (EMB && EMB.summary) {
+    const need = (EMB.items || []).filter((x) => x.needsYou).length;
+    h += '<ol class="emb-l">' + EMB.summary.map((x) => "<li" + (x.id ? ' data-a="mthread" data-arg="' + esc(x.id) + '"' : "") + ">" + esc(x.text) + (x.id ? ' <span class="dim">›</span>' : "") + "</li>").join("") + "</ol>" +
+      (need ? '<div class="dim">' + need + (need === 1 ? " email needs you" : " emails need you") + " (marked ● below)</div>" : "");
+  }
+  return h + "</div>";
+}
+function emReadyCards() {
+  const t = todayISO(), out = [];
+  live().forEach((r) => {
+    if (!r.email) return;
+    const s = stage(r), first = esc(titleCase(r.first || r.name || "them"));
+    if (s === "new" && !r.tbc) { out.push(emDepCard(r)); return; }
+    let m = null;
+    if (s === "tbc" || (s === "new" && r.tbc)) m = ["📅 Pick " + first + "'s date", "slot"];
+    else if (s === "book") m = ["📅 Send " + first + " the calendar invite", "book"];
+    else if (s === "remind") m = ["⏰ Send " + first + " the reminder", "remind"];
+    else if (s === "aftercare") m = ["🩹 Send " + first + " aftercare", "aftercare"];
+    else if (["due", "booked", "ticket"].includes(s) && r.iso && r.iso <= t && !r.paid && owed(r) > 0 && !r.inv) m = ["🧾 Send " + first + " the invoice for the rest " + money(owed(r)), "balinv"];
+    if (m) out.push('<div class="emc"><div class="emc-h"><b>' + m[0] + '</b><span class="dim">' + esc(r.iso ? shortDay(r.iso) : r.slot || "") + (r.pkg ? " · " + esc(r.pkg) : "") + '</span></div><div class="emc-b"><button class="btn raised" data-a="step" data-id="' + esc(r.id) + '" data-arg="' + m[1] + '">Do it</button><span class="link" data-a="client" data-id="' + esc(r.id) + '">Open client page ›</span></div></div>');
+  });
+  return out;
+}
+function emDepCard(r) {
+  const id = esc(r.id), q = emQuote[r.id] != null ? emQuote[r.id] : (r.price || ""), asked = r.submitted ? daysBetween(r.submitted.slice(0, 10), todayISO()) : 0;
+  const pics = (r.photos || []).filter((u) => /^https:\/\//.test(u)).slice(0, 4).map((u) => '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="" loading="lazy"></a>').join("");
+  const det = [["Date", r.iso ? shortDay(r.iso) + (r.time ? " · " + r.time : "") : r.slot], ["Size", r.pkg], ["Design", r.design], ["Flash", r.flash], ["Timing", r.timing]].filter((x) => x[1]);
+  return '<div class="emc dep"><div class="emc-h"><b>📨 Send ' + esc(titleCase(r.first || r.name || "them")) + ' the deposit email</b><span class="dim">' + (asked ? "asked " + asked + (asked === 1 ? " day" : " days") + " ago" : "asked today") + "</span></div>" +
+    '<div class="details">' + det.map((x) => "<b>" + x[0] + "</b><span>" + esc(x[1]) + "</span>").join("") + "</div>" + (pics ? '<div class="emc-pics">' + pics + "</div>" : "") +
+    '<div class="emc-b"><label>Quote £</label><input class="inp money emq" id="emq-' + id + '" data-id="' + id + '" inputmode="decimal" value="' + esc(q) + '"><span class="emql" id="emql-' + id + '">' + emQLine(q) + "</span>" +
+    '<button class="btn raised main" data-a="emsend" data-arg="' + id + '">Send</button><span class="link" data-a="client" data-id="' + id + '">Open client page ›</span></div></div>';
+}
+const emQNum = (v) => Number(String(v || "").replace(/[£,\s]/g, ""));
+const emQLine = (v) => { const t = emQNum(v); return t > 0 ? "£" + DEPOSIT + " deposit now, " + money(Math.max(0, t - DEPOSIT)) + " on the day" : "Type the whole price"; };
+document.addEventListener("input", (e) => { const el = e.target; if (!el || !el.classList || !el.classList.contains("emq")) return; emQuote[el.dataset.id] = el.value; const l = $("emql-" + el.dataset.id); if (l) l.textContent = emQLine(el.value); });
+function emAct(a, arg) {
+  if (a === "embre") { embErrAt = 0; return embLoad(); }
+  if (a === "emsend") {
+    const r = byId(arg); if (!r) return;
+    const el = $("emq-" + arg), total = emQNum(el ? el.value : emQuote[arg]);
+    if (!(total > 0)) { toast("Type the quote first."); if (el) el.focus(); return; }
+    if (!r.email) return toast("⚠ No email on their booking.");
+    sendDepositInvoice(r, total);
+  }
+}
+function winInboxDesk() {
+  const cards = emReadyCards(), need = new Set(((EMB && EMB.items) || []).filter((x) => x.needsYou).map((x) => x.id));
+  return '<div class="emdesk">' + embHtml() + (cards.length ? '<div class="h">Ready to send (' + cards.length + ")</div>" + cards.join("") : "") + '<div class="h">Mail</div>' + winInbox(need) + "</div>";
+}
+function winInbox(need) {
+  if (!need && roboDesk()) return winInboxDesk();
   if (mailTab === "clients") return mailTabs() + winClientInbox();
   const k = mailKey(mailTab, mailQ), l = mailLists[k];
   if ((!l || Date.now() - l.at > 60000) && (mailTab !== "search" || mailQ)) mailLoad(mailTab, mailQ);
@@ -1820,7 +1893,7 @@ function winInbox() {
   if (!l) return h + '<div class="card sunk" style="margin-top:var(--s2)">' + (mailTab === "search" && !mailQ ? "Type and press search." : "Loading…") + "</div>";
   const done = new Set(outbox.filter((it) => it.fn === "mailAct" && ["archive", "bin"].includes(it.args[2])).flatMap((it) => it.args[1]));
   const ts = l.threads.filter((t) => !done.has(t.id) && (mailTab !== "inbox" || t.inbox !== false));
-  h += ts.length ? '<div class="lv sunk" style="margin-top:var(--s2)">' + ts.map(mailRow).join("") + "</div>" : '<div class="dim" style="margin-top:var(--s2)">Nothing here.</div>';
+  h += ts.length ? '<div class="lv sunk" style="margin-top:var(--s2)">' + ts.map((t) => need && need.has(t.id) ? mailRow(t).replace('<span class="lab">', '<span class="lab"><span class="emneed">●</span> ') : mailRow(t)).join("") + "</div>" : '<div class="dim" style="margin-top:var(--s2)">Nothing here.</div>';
   if (l.more) h += '<div class="row"><button class="btn raised" data-a="mailmore">' + (mailBusy[k] ? "Loading…" : "Show more") + "</button></div>";
   return h + '<div class="dim" style="margin-top:var(--s2)">Checked ' + esc(ago(new Date(l.at).toISOString())) + ".</div>";
 }
@@ -9097,7 +9170,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("b4e24c6f7a") ? "app b4e24c6f7a" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("5be8d5f805") ? "app 5be8d5f805" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -9990,6 +10063,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "thstyle") { setPref("style", arg); window.scrollTo(0, 0); }
   else if (a.startsWith("nws")) nwsAct(a, arg);
   else if (a.startsWith("robo")) roboAct(a, arg);
+  else if (a === "embre" || a === "emsend") emAct(a, arg);
   else if (a.startsWith("pod")) podAct(a, arg);
   else if (a.startsWith("tv")) tvAct(a, arg);
   else if (a.startsWith("rx")) rxAct(a, arg);
