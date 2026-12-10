@@ -495,7 +495,7 @@ const BLANK = () => ({
   border:true, swipelabel:true
 });
 function newSection(){ return { heading:"", body:"", urls:"", caption:"", linkText:"", linkUrl:"",
-                                layout:"gallery", pets:{}, recs:[] }; }
+                                layout:"gallery", pets:{}, recs:[], shop:[] }; }
 
 /* The kinds offered in the dropdown. "other" swaps in a box so you can write
    your own — nothing here is a fixed list you have to live inside. */
@@ -645,12 +645,13 @@ function orderOf(list, defs){
 const HEAD_NAMES = { kicker: "top line", title: "title", small: "small print", intro: "opening" };
 function secHas(sec, k){
   if (k === "media") return sec.layout === "recs" ? (sec.recs || []).some(r => (r.title || "").trim() || (r.url || "").trim())
+                          : sec.layout === "shop" ? shopItems(sec).length > 0
                           : sec.layout !== "words" && lines(sec.urls).length > 0;
   if (k === "link") return !!(sec.linkText && sec.linkUrl);
   return !!(sec[k] || "").trim();
 }
 function secName(sec, k){
-  if (k === "media") return sec.layout === "recs" ? "the list" : sec.layout === "stack" ? "pet cards" : "pictures";
+  if (k === "media") return sec.layout === "recs" ? "the list" : sec.layout === "shop" ? "products" : sec.layout === "stack" ? "pet cards" : "pictures";
   return { heading: "heading", body: "words", caption: "caption", link: "link button" }[k];
 }
 /* The chips: only the parts with something in them, each with ‹ › to swap it with its neighbour. */
@@ -770,9 +771,10 @@ function buildEmail(s){
 
   /* ---- sections ---- */
   (s.sections || []).forEach((sec, si) => {
-    const urls = (sec.layout === "words" || sec.layout === "recs") ? [] : lines(sec.urls);
+    const urls = (sec.layout === "words" || sec.layout === "recs" || sec.layout === "shop") ? [] : lines(sec.urls);
     const hasAny = sec.heading || sec.body || urls.length ||
-                   (sec.layout === "recs" && (sec.recs || []).length);
+                   (sec.layout === "recs" && (sec.recs || []).length) ||
+                   (sec.layout === "shop" && shopItems(sec).length);
     if (!hasAny) return;
 
     if (si > 0 || s.intro || hasHead) rule(si === 0 ? "22px" : "30px");
@@ -805,6 +807,37 @@ function buildEmail(s){
                  "</p>";
         }).join("");
         row(html, (block ? "4px" : "0") + " " + padX + "px 0");
+      }
+    } else if (sec.layout === "shop"){
+      /* SHOP: a card per product. Picture, name, price, a line, and a solid button. Every part links
+         to the product page. Tables, because Outlook's engine ignores a bordered div. */
+      const items = shopItems(sec);
+      if (items.length){
+        const bw = s.cardstyle === "none" ? 0 : (s.cardstyle === "hairline" ? 1 : 2);
+        const cPad = 16, picW = inner - bw * 2;
+        const face = "font-family:" + MONO + ";font-size:11px;letter-spacing:.1em;text-transform:uppercase;";
+        const html = items.map((it, n) => {
+          const u = esc(it.url.trim());
+          const pic = (it.img || "").trim()
+            ? '<tr><td style="padding:0;font-size:0;line-height:0;"><a href="' + u + '" style="text-decoration:none;">' +
+              '<img src="' + esc(emailSrc(it.img.trim(), picW)) + '" alt="' + esc(it.title || "in the shop") + '" width="' + picW + '" ' +
+              'style="display:block;width:100%;max-width:' + picW + 'px;height:auto;border:0;' + (rad && !bw ? "border-radius:" + rad + "px;" : "") + '"></a></td></tr>'
+            : "";
+          const btn = '<a href="' + u + '" style="' + face + 'display:inline-block;background:' + accent + ';color:' + paper +
+                      ';text-decoration:none;padding:11px 18px;' + (rad ? "border-radius:" + rad + "px;" : "") + '">' +
+                      esc((it.button || "Shop now").trim()) + " &rarr;</a>";
+          return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;' +
+            (bw ? "border:" + bw + "px solid " + ink + ";" : "") + "background:" + (s.cardbg || paper) + ";" +
+            (rad ? "border-radius:" + rad + "px;" : "") + "margin:0 0 " + (n < items.length - 1 ? 18 : 0) + 'px;">' + pic +
+            '<tr><td style="padding:' + cPad + "px " + (bw ? cPad : 0) + "px " + cPad + 'px;' + (alignC ? "text-align:center;" : "") + '">' +
+              (it.title ? '<p style="margin:0 0 4px;font-family:' + HEAD + ";font-size:" + Math.max(16, fsz + 2) + "px;line-height:1.3;font-weight:" + (MFH ? 400 : 700) + ";color:" + ink + ";" + (MFH ? "text-transform:uppercase;letter-spacing:.04em;" : "") + '">' +
+                '<a href="' + u + '" style="color:' + ink + ';text-decoration:none;">' + esc(it.title) + "</a></p>" : "") +
+              (it.price ? '<p style="margin:0 0 10px;font-family:' + MONO + ";font-size:13px;letter-spacing:.06em;color:" + muted + ';">' + esc(it.price) + "</p>" : "") +
+              (it.note ? '<p style="margin:0 0 12px;font-family:' + BODY + ";font-size:" + Math.max(13, fsz - 1) + "px;line-height:1.5;color:" + ink + ';">' + inlineMarkup(esc(it.note), accent) + "</p>" : "") +
+              '<p style="margin:' + (it.note ? 0 : 4) + 'px 0 0;">' + btn + "</p>" +
+            "</td></tr></table>";
+        }).join("");
+        row(html, (block ? "6px" : "0") + " " + padX + "px 0");
       }
     } else if (sec.layout === "words"){
       /* nothing after the writing — any urls left behind by a layout change stay
@@ -1037,6 +1070,7 @@ function insertBar(at){
     '<button class="tiny ghost" data-new="gallery" data-at="' + at + '">+ words &amp; images</button>' +
     '<button class="tiny ghost" data-new="stack" data-at="' + at + '">+ pet portraits</button>' +
     '<button class="tiny ghost" data-new="recs" data-at="' + at + '">+ recommendations</button>' +
+    '<button class="tiny ghost" data-new="shop" data-at="' + at + '">+ shop</button>' +
     '<span class="insline"></span>';
   d.addEventListener("click", (e) => {
     const b = e.target.closest("[data-new]");
@@ -1046,6 +1080,7 @@ function insertBar(at){
     sec.layout = b.dataset.new;
     if (sec.layout === "stack") sec.heading = "pet portraits";
     if (sec.layout === "recs")  sec.heading = "what I've been consuming";
+    if (sec.layout === "shop")  sec.heading = "in the shop";
     S.sections.splice(+b.dataset.at, 0, sec);
     renderSections(); update();
     const fresh = secWrap.querySelectorAll("fieldset")[+b.dataset.at];
@@ -1082,14 +1117,16 @@ function renderSections(){
         '<option value="gallery"' + (sec.layout === "gallery" || !sec.layout ? " selected" : "") + '>Words + a swipe gallery</option>' +
         '<option value="stack"' + (sec.layout === "stack" ? " selected" : "") + '>Pet portraits — a card each, with a name and their words</option>' +
         '<option value="recs"' + (sec.layout === "recs" ? " selected" : "") + '>Recommendations — a list of links</option>' +
+        '<option value="shop"' + (sec.layout === "shop" ? " selected" : "") + '>Shop — products to buy</option>' +
       "</select>" +
-      (sec.layout === "words" || sec.layout === "recs" ? "" :
+      (sec.layout === "words" || sec.layout === "recs" || sec.layout === "shop" ? "" :
       "<label>Image URLs or filenames — one per line</label>" +
       '<textarea data-f="urls" class="urls" rows="5" placeholder="https://cdn.shopify.com/…/scan-01.jpg?width=1200">' + esc(sec.urls) + "</textarea>" +
       '<p class="hint">Shopify → Content → Files. Copy each link, then add <b>?width=1200</b> on the end so the scans don\'t take a minute to load on mobile data.</p>' +
       '<div class="thumbs" data-thumbs></div>' +
       '<div class="petlist" data-pets></div>') +
       '<div class="reclist" data-recs></div>' +
+      '<div class="reclist" data-shop></div>' +
       '<label>Caption under the gallery (optional)</label><input type="text" data-f="caption" value="' + esc(sec.caption) + '">' +
       '<div class="grid2" style="margin-top:4px">' +
         '<div><label>Link text (optional)</label><input type="text" data-f="linkText" value="' + esc(sec.linkText) + '" placeholder="see the full page"></div>' +
@@ -1126,9 +1163,61 @@ function renderSections(){
     drawThumbs(fs, i);
     drawPets(fs, i);
     drawRecs(fs, i);
+    drawShop(fs, i);
     secWrap.appendChild(fs);
   });
   secWrap.appendChild(insertBar(S.sections.length));
+}
+
+/* ---- shop: products to buy, each a card with a picture, name, price and a button ----
+   Filled by hand here. Inside Fat Mum 95 a "pick from my shop" list fills them from Shopify. */
+function shopItems(sec){ return (sec.shop || []).filter(it => (it.url || "").trim()); }
+function addShopItem(i, it){
+  const sec = S.sections[i]; if (!sec) return;
+  sec.shop = sec.shop || [];
+  sec.shop.push(Object.assign({ title:"", price:"", url:"", img:"", button:"Shop now", note:"", draft:false }, it || {}));
+  renderSections(); update();
+}
+function drawShop(fs, i){
+  const box = fs.querySelector("[data-shop]");
+  if (!box) return;
+  const sec = S.sections[i];
+  if (sec.layout !== "shop"){ box.innerHTML = ""; return; }
+  sec.shop = sec.shop || [];
+  box.innerHTML =
+    sec.shop.map((it, n) =>
+      '<div class="recrow" data-n="' + n + '">' +
+        ((it.img || "").trim() ? '<img src="' + esc(thumbUrl(it.img.trim())) + '" alt="" style="width:64px;height:64px;object-fit:cover;float:right;margin:0 0 6px 8px;border:1px solid var(--line)">' : "") +
+        (it.draft ? '<p class="hint" style="margin:0 0 6px;color:#b3261e">Draft in Shopify: not on sale yet, so this link won\'t work until you publish it.</p>' : "") +
+        '<input type="text" data-s="title" placeholder="what it\'s called" value="' + esc(it.title || "") + '">' +
+        '<input type="text" data-s="price" placeholder="price, e.g. £30" value="' + esc(it.price || "") + '">' +
+        '<input type="url" data-s="url" placeholder="the product link (fatmum.co.uk/products/…)" value="' + esc(it.url || "") + '">' +
+        '<input type="url" data-s="img" placeholder="picture link (optional)" value="' + esc(it.img || "") + '">' +
+        '<input type="text" data-s="button" placeholder="button words" value="' + esc(it.button || "") + '">' +
+        '<input type="text" data-s="note" placeholder="one line about it (optional)" value="' + esc(it.note || "") + '">' +
+        '<button class="tiny danger recdel" data-shopdel="' + n + '">remove</button>' +
+      "</div>").join("") +
+    (sec.shop.length ? "" : '<p class="hint" style="margin:2px 0 8px">No products yet.</p>') +
+    '<div class="petadd" data-shopadd-row><button data-shopadd="1">+ add a product by hand</button></div>';
+  box.oninput = (e) => {
+    const f = e.target.dataset.s; if (!f) return;
+    const it = sec.shop[+e.target.closest(".recrow").dataset.n];
+    it[f] = e.target.value;
+    if (f === "url") it.draft = false;
+    update();
+  };
+  box.onclick = (e) => {
+    const del = e.target.closest("[data-shopdel]");
+    if (del){
+      e.preventDefault();
+      const n = +del.dataset.shopdel, it = sec.shop[n];
+      if (!confirm("Remove " + (it.title ? '"' + it.title + '"' : "this product") + "?")) return;
+      sec.shop.splice(n, 1); drawShop(fs, i); update(); return;
+    }
+    if (!e.target.closest("[data-shopadd]")) return;
+    e.preventDefault();
+    addShopItem(i, {});
+  };
 }
 
 /* ---- recommendations: a kind, a title, a link, and an optional line -------- */
@@ -1740,6 +1829,9 @@ update();
 #save,#download,#loadlib,#libfile{display:none!important}
 .nlph{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;align-items:center}
 .nlph .st{font-size:12px;opacity:.75}
+.nlprods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0;max-height:360px;overflow:auto;padding:4px;border:1px solid #B9B5AA}
+.nlprod{display:flex!important;flex-direction:column;align-items:stretch;gap:3px;text-align:left;padding:6px!important;text-transform:none!important;letter-spacing:0!important;height:auto!important}
+.nlprod img{width:100%;aspect-ratio:1;object-fit:cover}.nlprod b{font-size:12px;line-height:1.25}.nlprod span{font-size:11px;opacity:.75}
 .nlpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin:6px 0;max-height:320px;overflow:auto;padding:4px;border:1px solid #B9B5AA}
 .nlpick img{width:100%;aspect-ratio:1;object-fit:contain;background:#eee;cursor:pointer;display:block}
 .nlpick .on{outline:3px solid #14140F;outline-offset:-3px;opacity:.45}
@@ -1842,6 +1934,33 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
     next();
   }
   let lib = null;
+  /* 🛍 shop sections: "pick from my shop" lists the Shopify products (from the office), a tap adds one as a card */
+  let prods = null, shopPick = null;
+  if (typeof drawShop === "function") {
+    const _ds = drawShop;
+    drawShop = function (fs, i) {
+      _ds.apply(this, arguments);
+      const row = fs.querySelector("[data-shopadd-row]"); if (!row) return;
+      const b = document.createElement("button"); b.dataset.nlshop = i; b.textContent = shopPick === i ? "close the shop list" : "＋ pick from my shop";
+      row.prepend(b);
+      if (shopPick !== i) return;
+      const g = document.createElement("div"); g.className = "nlprods";
+      if (!prods) g.textContent = "loading your shop…";
+      else if (prods.error) g.textContent = "⚠ " + prods.error;
+      else g.innerHTML = prods.products.map((p, n) => '<button type="button" class="nlprod" data-nlprod="' + n + '">' + (p.img ? '<img loading="lazy" alt="" src="' + esc(p.img + (p.img.includes("?") ? "&" : "?") + "width=160") + '">' : "") +
+        '<b>' + esc(p.title) + "</b><span>" + esc(p.price) + (p.draft ? " · draft, not on sale yet" : "") + "</span></button>").join("") || "no products in the shop";
+      row.after(g);
+    };
+  }
+  document.addEventListener("click", (e) => {
+    const sb = e.target.closest("[data-nlshop]"), pb = e.target.closest("[data-nlprod]");
+    if (sb) { e.preventDefault(); e.stopPropagation(); const i = Number(sb.dataset.nlshop); shopPick = shopPick === i ? null : i; if (shopPick != null && (!prods || prods.error)) { prods = null; send({ t: "products" }); } renderSections(); }
+    if (pb && prods && prods.products) {
+      e.preventDefault(); e.stopPropagation();
+      const p = prods.products[Number(pb.dataset.nlprod)], i = shopPick; shopPick = null;
+      addShopItem(i, { title: p.title, price: p.price, url: p.url, img: p.img, draft: p.draft });
+    }
+  }, true);
   function pickGrid(i){
     const g = document.createElement("div"); g.className = "nlpick";
     if (!lib) { g.textContent = "loading your Shopify pictures…"; return g; }
@@ -1887,6 +2006,7 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
     }
     if (m.t === "uploaded" && waiting[m.id]) { waiting[m.id](m); delete waiting[m.id]; }
     if (m.t === "files") { lib = m.r || { error: "no answer" }; if (picks) renderSections(); }
+    if (m.t === "products") { prods = m.r || { error: "no answer" }; if (shopPick != null) renderSections(); }
   });
   const tog = document.createElement("button"); tog.className = "nltog"; tog.textContent = "Preview";
   tog.onclick = () => { const on = document.body.classList.toggle("nlpv"); tog.textContent = on ? "Edit" : "Preview"; window.scrollTo(0, 0); };
