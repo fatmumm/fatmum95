@@ -96,7 +96,11 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-get{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--mline)}.mp-get img.gc,.mp-get .mp-noart.gc{width:84px;height:84px;flex:none;border-radius:6px;object-fit:cover;font-size:28px}
 .mp-getx{flex:1;min-width:0}.mp-getx b{display:block}.mp-getx span{display:block;font-size:13px;color:var(--mdim)}.mp-getx .mp-btns{justify-content:flex-start;margin:8px 0 0}.mp-getx .mp-btn{padding:7px 12px;font-size:13px}
 .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px 12px}
-#gmini{display:none}body.hasgm #gmini{display:flex;position:fixed;left:8px;right:8px;bottom:calc(max(var(--tbh,0px), env(safe-area-inset-bottom)) + 8px);z-index:15;max-width:560px;margin:0 auto;align-items:center;gap:10px;padding:6px 8px;cursor:pointer}#gmini img,#gmini .mp-noart{width:40px;height:40px;flex:none;object-fit:cover}#gmini>div{flex:1;min-width:0}#gmini b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini span.dim{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini .btn{min-width:44px;height:40px;flex:none}body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 76px)}body.hasgm .mp-body{padding-bottom:calc(var(--tbh,0px) + 84px)}
+#gmini{display:none}body.hasgm #gmini{display:flex;position:fixed;left:8px;right:8px;bottom:calc(max(var(--tbh,0px), env(safe-area-inset-bottom)) + 8px);z-index:15;max-width:560px;margin:0 auto;align-items:center;gap:10px;padding:6px 8px;cursor:pointer}#gmini img,#gmini .mp-noart{width:52px;height:52px;flex:none;object-fit:cover;display:block}#gmini .gm-art{flex:none}#gmini .gm-mid{flex:1;min-width:0}#gmini b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gmini span.dim{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.hasgm #gmini{background:var(--win);color:var(--tx);border:2px solid var(--tx);box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:1}body.mf.hasgm #gmini{background:var(--mbg,var(--win));color:var(--mtx,var(--tx));border-color:var(--mtx,var(--tx))}
+#gmini .gm-prog{display:flex;align-items:center;gap:6px;margin-top:4px}#gmini .gm-prog i{flex:1;height:4px;background:var(--line,rgba(127,127,127,.35));position:relative;overflow:hidden}#gmini .gm-prog u{position:absolute;left:0;top:0;bottom:0;width:0;background:currentColor}#gmini #gmtime{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.8}
+#gmini .gm-c{display:flex;gap:4px;flex:none}#gmini .gm-c .btn{min-width:40px;width:40px;height:40px;padding:0;flex:none;background:none;color:inherit;border:0;box-shadow:none;font-size:16px}
+body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 92px)}body.hasgm .mp-body{padding-bottom:calc(var(--tbh,0px) + 100px)}
 .emdesk .emb{margin-bottom:var(--s3)}.emb-h{display:flex;gap:var(--s3);align-items:baseline;flex-wrap:wrap}.emb-h .dim{flex:1;font-size:var(--t1)}.emb-l{margin:var(--s2) 0 var(--s1);padding-left:22px;line-height:1.5}.emb-l li[data-a]{cursor:pointer}.emb-l li[data-a]:hover{background:var(--sel);color:var(--seltx)}
 .emc{border:2px solid var(--sh);background:var(--win);padding:var(--s2) var(--s3);margin-bottom:var(--s2)}.emc-h{display:flex;justify-content:space-between;gap:var(--s3);align-items:baseline}.emc-h .dim{font-size:var(--t1);text-align:right}
 .emc .details{margin-top:var(--s2)}.emc-pics{display:flex;gap:var(--s1);margin-top:var(--s2)}.emc-pics img{width:72px;height:72px;object-fit:cover;display:block;border:1px solid var(--sh)}
@@ -6591,12 +6595,42 @@ async function rxLoad(path, body, quiet) {
   catch (e) { rxErr = rxWhy(e); if (body && !quiet) toast("⚠ " + rxErr); rxBusy = false; render.noKeep = true; render(); return false; }
   rxBusy = false; render.noKeep = true; render(); return true;
 }
+// summaries come from the page's description or first paragraph, which often carries sign-up padding: keep the real sentences only
+const RX_FLUFF = /\b(subscribe|subscription|sign[ -]?up|newsletter|unsubscribe|view (this|it)? ?in (your )?browser|read more|continue reading|free trial|cookies?|log ?in|already a member|support (our|independent)|donate|follow us|share this|click here|originally (published|appeared)|this (article|essay|story|piece) (was|first|is adapted)|©|all rights reserved)\b/i;
+function rxClean(text, title) {
+  let t = String(text || "").replace(/https?:\/\/\S+/g, "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]+/gu, "").replace(/\s+/g, " ").trim();
+  const sents = (t.match(/[^.!?…]+[.!?…]+["'’”)]*|[^.!?…]+$/g) || []).map((x) => x.trim()).filter((x) => x.length > 2 && !RX_FLUFF.test(x));
+  let out = "";
+  for (const x of sents) { if (out && (out + " " + x).length > 220) break; out = out ? out + " " + x : x; if (out.length > 140) break; }
+  if (out.length > 240) out = out.slice(0, 230).replace(/\s+\S*$/, "") + "…";
+  const n = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  if (!out || n(out) === n(title) || n(title).indexOf(n(out)) === 0) return "";
+  return out;
+}
+const RX_NAMES = { "theatlantic.com": "The Atlantic", "aeon.co": "Aeon", "psyche.co": "Psyche", "noemamag.com": "Noema", "newyorker.com": "The New Yorker", "lrb.co.uk": "LRB", "theguardian.com": "The Guardian", "nytimes.com": "New York Times",
+  "substack.com": "Substack", "nautil.us": "Nautilus", "theparisreview.org": "The Paris Review", "harpers.org": "Harper's", "granta.com": "Granta", "lithub.com": "Lit Hub", "vox.com": "Vox", "wired.com": "Wired", "newstatesman.com": "New Statesman", "thebaffler.com": "The Baffler", "n1plusone.org": "n+1", "nplusonemag.com": "n+1", "bbc.co.uk": "BBC", "bbc.com": "BBC", "ft.com": "FT", "economist.com": "The Economist", "theconversation.com": "The Conversation" };
+function rxSource(it) {
+  const raw = String(it.site || it.from || "").trim();
+  let dom = "";
+  try { dom = new URL(it.url).hostname.replace(/^www\./, ""); } catch (e) {}
+  const d2 = dom.split(".").slice(-2).join("."), d3 = dom.split(".").slice(-3).join(".");
+  if (RX_NAMES[d3]) return RX_NAMES[d3];
+  if (RX_NAMES[d2] && d2 !== "substack.com") return RX_NAMES[d2];
+  if (/substack\.com$/.test(dom)) return raw && !/\./.test(raw) ? raw : dom.split(".")[0].replace(/^\w/, (c) => c.toUpperCase());
+  const r = raw.replace(/^www\./i, "");
+  if (RX_NAMES[r.toLowerCase()]) return RX_NAMES[r.toLowerCase()];
+  if (r && !/\.[a-z]{2,}$/i.test(r)) return r.replace(/^the /i, "The ");
+  const base = (r || d2 || "Other").split(".")[0];
+  return base ? base.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "Other";
+}
+let rxSrc = store.get("rxsrc", "");
 const rxItem = (id) => RX ? (RX.new || []).concat(RX.saved || []).find((x) => x.id === id) : null;
 const rxMins = (w) => w ? Math.max(1, Math.round(w / 230)) + " min" : "";
 function rxRow(it) {
-  const meta = [it.site || it.from, rxMins(it.words), it.date ? niceDay(isoOf(new Date(it.date))) : ""].filter(Boolean).join(" · ");
+  const sum = rxClean(it.summary, it.title);
+  const meta = [rxSrc ? "" : rxSource(it), rxMins(it.words), it.date ? niceDay(isoOf(new Date(it.date))) : ""].filter(Boolean).join(" · ");
   return '<div class="li rx" data-a="rxopen" data-arg="' + esc(it.id) + '"><span class="ico">' + (it.kindle ? "📤" : rxTexts[it.id] ? "📖" : "📄") + '</span><span class="lab"><b>' + esc(it.title) + '</b><div class="dim">' + esc(meta) + "</div>" +
-    (it.summary ? '<div class="rx-sum">' + esc(it.summary) + "</div>" : "") + "</span></div>";
+    (sum ? '<div class="rx-sum">' + esc(sum) + "</div>" : "") + "</span></div>";
 }
 function winReads() {
   if (!STANDALONE || !serverUrl()) return '<div class="card sunk">Reads live on your home server. Add its address in ⚙️ Settings → Home server first.</div>';
@@ -6607,7 +6641,12 @@ function winReads() {
   if (!RX) return h + '<div class="card sunk" style="margin-top:var(--s2)">' + esc(rxErr || "Loading…") + "</div>";
   if (rxErr) h += '<div class="dim" style="margin-top:var(--s2)">⚠ ' + esc(rxErr) + " Showing what this phone saw last.</div>";
   if (!RX.setup) h += '<div class="card sunk" style="margin-top:var(--s2)">The server Mac needs your newsletter Gmail first (the reads prompt).</div>';
-  const list = rxTab === "saved" ? RX.saved || [] : RX.new || [];
+  const all = rxTab === "saved" ? RX.saved || [] : RX.new || [];
+  const srcs = {}; all.forEach((it) => { const k = rxSource(it); srcs[k] = (srcs[k] || 0) + 1; });
+  if (rxSrc && !srcs[rxSrc]) rxSrc = "";
+  const names = Object.keys(srcs).sort((a, b) => srcs[b] - srcs[a] || a.localeCompare(b));
+  if (names.length > 1) h += '<div class="mtabs mwrap rx-src" style="margin-top:var(--s2)">' + [["", "All · " + all.length]].concat(names.map((k) => [k, k + " · " + srcs[k]])).map((x) => '<span class="' + (rxSrc === x[0] ? "on" : "") + '" data-a="rxsrc" data-arg="' + esc(x[0]) + '">' + esc(x[1]) + "</span>").join("") + "</div>";
+  const list = rxSrc ? all.filter((it) => rxSource(it) === rxSrc) : all;
   h += list.length ? '<div class="lv sunk" style="margin-top:var(--s2)">' + list.map(rxRow).join("") + "</div>"
     : '<div class="dim" style="margin-top:var(--s2)">' + (rxTab === "saved" ? "Nothing saved. Tap ★ Save or 📤 Kindle on an essay and it waits here." : "No new essays. They come in from your newsletters every hour.") + "</div>";
   if (rxTab === "saved" && RX.opds) h += '<div class="card sunk" style="margin-top:var(--s2)"><b>📤 On the Kindle</b><div class="dim">Essays you send go on a shelf for KOReader. Add it once on the Kindle, at home: Search, OPDS catalog, ＋, then this address:</div><div class="rx-url">http://192.168.0.67:8087' + esc(RX.opds) + '</div><button class="btn raised" data-a="rxcopy">Copy the address</button></div>';
@@ -6633,7 +6672,7 @@ function winRead(id) {
   if (!t) return bar + '<div class="card sunk" style="margin-top:var(--s2)">' + (g && g.err ? "⚠ " + esc(g.err) + (it.url ? '<br><a class="link" href="' + esc(it.url) + '" target="_blank" rel="noopener">Open it on the web ↗</a>' : "") + '<br><button class="btn raised" data-a="rxretry" data-arg="' + esc(id) + '">Try again</button>' : "Getting the essay…") + "</div>";
   const meta = [t.site, t.author, rxMins(t.words)].filter(Boolean).join(" · ");
   return bar + '<article class="rx-read rx-s' + rxSize + '"><h1>' + esc(t.title || it.title) + '</h1><div class="dim">' + esc(meta) + "</div>" +
-    (t.paras || []).map((p) => p.indexOf("# ") === 0 ? "<h2>" + esc(p.slice(2)) + "</h2>" : "<p>" + esc(p) + "</p>").join("") +
+    (t.paras || []).filter((p, i, a) => !((i < 2 || i >= a.length - 3) && p.length < 400 && RX_FLUFF.test(p))).map((p) => p.indexOf("# ") === 0 ? "<h2>" + esc(p.slice(2)) + "</h2>" : "<p>" + esc(p) + "</p>").join("") +
     '<div class="dim rx-end">' + (t.from && t.from !== "page" ? "Read from " + esc(t.from) + ". " : "") + '<a class="link" href="' + esc(t.url) + '" target="_blank" rel="noopener">The original ↗</a></div></article>' + bar;
 }
 window.addEventListener("scroll", () => {                   // remember where he got to in each essay
@@ -6642,6 +6681,7 @@ window.addEventListener("scroll", () => {                   // remember where he
 }, { passive: true });
 function rxAct(a, arg) {
   if (a === "rxtab") { rxTab = arg; store.set("rxtab", arg); render.noKeep = true; return render(); }
+  if (a === "rxsrc") { rxSrc = arg || ""; store.set("rxsrc", rxSrc); render.noKeep = true; return render(); }
   if (a === "rxrefresh") { rxLoad("/reads/refresh", {}).then((ok) => { if (ok) setTimeout(() => rxLoad(), 45000); }); return; }
   if (a === "rxopen") { open_("read", arg); return rxRestore(arg); }
   if (a === "rxretry") { delete rxGet[arg]; return rxOpen(arg); }
@@ -7455,6 +7495,7 @@ function mfPlayHtml() {                                       // MF home: art + 
     '<div class="mfp-c"><span data-a="podcmd" data-arg="prev" aria-label="Back">⏮</span><span data-a="podcmd" data-arg="toggle" aria-label="' + (podSt.playing ? "Pause" : "Play") + '">' + (podSt.playing ? "❚❚" : "▶") + '</span><span data-a="podcmd" data-arg="next" aria-label="Skip">⏭</span><span data-a="podheart" class="' + (hearted ? "on" : "") + '" aria-label="Heart">' + (hearted ? "♥" : "♡") + "</span></div></div></div>";
 }
 document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-gmnow]")) { e.preventDefault(); window.fmShellNowPlaying(); } });
+// (the bottom bar's cover and title open Now Playing through the #gmini click handler below)
 function gmini() {                                           // what's playing, on every screen except Music (it has its own), so he can pause from anywhere
   const el = $("gmini"); if (!el) return;
   const t = podSt && podSt.track, topK = stack.length ? stack[stack.length - 1].kind : "", homeMf = !stack.length && document.body.classList.contains("mf"), on = !!t && topK !== "ipod" && !homeMf;
@@ -7463,14 +7504,24 @@ function gmini() {                                           // what's playing, 
   if (!on) { el.innerHTML = ""; el.dataset.k = ""; return; }
   gmLift();
   const cover = gmCover(t);
-  const key = [t.path, podSt.playing, cover].join("|"); if (el.dataset.k === key) return; el.dataset.k = key;
-  el.className = "raised";
-  el.innerHTML = podImg(cover, "xs") + "<div><b>" + esc(t.title || "") + '</b><span class="dim">' + esc(t.artist || "") + '</span></div><button class="btn raised" data-gm="pp" aria-label="' + (podSt.playing ? "Pause" : "Play") + '">' + (podSt.playing ? "❚❚" : "▶") + "</button>";
+  const key = [t.path, podSt.playing, cover].join("|");
+  const tick = () => {                                       // only the clock moves: no redraw
+    const f = $("gmfill"), tm = $("gmtime"); if (!f || !tm) return;
+    f.style.width = (podSt.dur ? Math.min(100, (podSt.pos / podSt.dur) * 100) : 0) + "%";
+    tm.textContent = podTime(podSt.pos) + (podSt.dur ? " / " + podTime(podSt.dur) : "");
+  };
+  if (el.dataset.k === key) return tick(); el.dataset.k = key;
+  el.className = "";
+  el.innerHTML = '<span class="gm-art" data-gmnowbar="1">' + podImg(cover, "xs") + '</span><div class="gm-mid" data-gmnowbar="1"><b>' + esc(t.title || "") + '</b><span class="dim">' + esc(t.artist || "") + '</span>' +
+    '<div class="gm-prog"><i><u id="gmfill"></u></i><span id="gmtime"></span></div></div>' +
+    '<div class="gm-c"><button class="btn" data-gm="prev" aria-label="Back">⏮</button><button class="btn" data-gm="toggle" aria-label="' + (podSt.playing ? "Pause" : "Play") + '">' + (podSt.playing ? "❚❚" : "▶") + '</button><button class="btn" data-gm="next" aria-label="Skip">⏭</button></div>';
+  tick();
 }
 document.addEventListener("click", (e) => {
   const g = e.target.closest && e.target.closest("#gmini"); if (!g) return;
   e.stopPropagation(); e.preventDefault();
-  if (e.target.closest("[data-gm]")) { try { MP.cmd("toggle"); } catch (x) {} return; }
+  const b = e.target.closest("[data-gm]");
+  if (b) { try { MP.cmd(b.dataset.gm); } catch (x) {} return; }
   window.fmShellNowPlaying();
 }, true);
 window.fmShellMusic = (json) => {                         // the player changed (or a second went by while playing)
@@ -9324,7 +9375,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("b4e78b244e") ? "app b4e78b244e" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("7eb7677c2a") ? "app 7eb7677c2a" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
