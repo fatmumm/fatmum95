@@ -124,6 +124,9 @@ body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 92px)}body.hasgm .mp-body{
 .rf-cell{position:relative;aspect-ratio:1;background:var(--panel2);overflow:hidden;cursor:pointer}
 .rf-cell img{width:100%;height:100%;object-fit:cover;display:block}
 .rf-cell i{position:absolute;right:5px;bottom:3px;color:#fff;font-style:normal;text-shadow:0 0 3px #000}
+.dr-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.dr-tbl{min-width:640px}.dr-tbl td,.dr-tbl th{white-space:nowrap}
+.dr-bars{display:flex;align-items:flex-end;gap:2px;height:70px;padding:var(--s1);margin-top:var(--s2);border:1px solid var(--line)}.dr-bars i{flex:1;background:var(--acc);min-height:2px}
+.dr-next p{margin:0 0 var(--s2)}.dr-next p:last-child{margin:0}
 .sn-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
 .sn-tile{text-align:center;padding:var(--s2) var(--s1);margin:0}.sn-tile b{display:block;font-size:30px;line-height:1.1;color:var(--acc)}.sn-tile span{font-size:var(--t1)}
 .sn-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin:var(--s2) 0}.sn-acts.three{grid-template-columns:repeat(3,minmax(0,1fr))}.sn-acts.one{grid-template-columns:1fr}
@@ -476,7 +479,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
-const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload"];   // these live only in the office script
+const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (STANDALONE) {
@@ -1140,14 +1143,14 @@ function icoSave(o) {
 }
 function icoSet(group, key, v) { const o = icoPicks(); if (v) o[group][key] = v; else delete o[group][key]; icoSave(o); }
 const PX_APP = { admin: "folder", today: "sun", inbox: "mailbox", bookings: "people", cal: "calendar", todo: "check", habits: "flame", plans: "rocket", links: "link", notes: "notepad",
-  ideas: "bulb", refs: "paint", fref: "search", music: "headphones", ipod: "walkman", tube: "tv", reads: "books", hooks: "hook", leads: "chart", blead: "inbox", snail: "envelope",
+  ideas: "bulb", refs: "paint", fref: "search", music: "headphones", ipod: "walkman", tube: "tv", reads: "books", hooks: "hook", leads: "chart", blead: "inbox", snail: "envelope", drops: "bag",
   news: "newspaper", rings: "ring", insta: "camera", practices: "help", flash: "rose", week: "map", avail: "key", stats: "chart2", takings: "moneybag", story: "megaphone",
   auto: "robot", vouchers: "ticket", settings: "gears", posting: "dish", time: "clock" };
 function appIco(kind) { const a = APPS.find((x) => x[0] === kind) || [kind, "📁"]; return icoPicks().app[kind] || (PX_APP[kind] ? "px:" + PX_APP[kind] : a[1]); }
 const appIcon = (kind, size, inline) => icoHtml(appIco(kind), size, inline);
 const PAUSED_APPS = ["rings"];   // hidden for now (10 Dec, his call). Code and saved data are kept, take it out of this list to bring it back
 const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["music", "🎵", "Music"],
-  ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
+  ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["drops", "👕", "Drops"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]].filter((a) => !PAUSED_APPS.includes(a[0]));
 APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"], ["reads", "📚", "Reads"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
 
@@ -3278,6 +3281,263 @@ function blEditor() {
     '<div class="row"><button class="btn raised main" data-a="blsave">Save</button><button class="btn raised" data-a="blcancel">Cancel</button><button class="btn raised" data-a="blreset">↺ Original wording</button></div>';
 }
 document.addEventListener("change", (e) => { if (blEdit && e.target.id === "bl_thirdOn") blEdit.thirdOn = e.target.checked; });   // background redraws keep typed text but not ticks, so the tick lives in blEdit
+// ── 👕 Drops (11 Dec): every limited drop measured the same way, so the next one is planned from numbers. ──
+// Setup lives in the office (Drops.json). Shopify numbers come from dropStats and are kept on this phone.
+// A drop freezes its numbers once it sells out or 30 days after launch, so old drops stay comparable.
+let DROPS = store.get("drops", null), DROPST = store.get("dropst", {}), drErr = "", drBusy = false, drStBusy = {}, drStErr = {}, DRPROD = null;
+const DR_FIRST = { id: "dr-bettertogether", name: "Better Together", handle: "better-together-t-shirt", since: "2026-12-10T14:34:32Z", tag: "tshirt-drop-bettertogether", cost: 152.8, made: "" };
+const DR_FEE = (total) => total * 0.02 + 0.25;   // Shopify card fee per order, same rate as the break-even sums
+const drTop = (k) => { const t = stack[stack.length - 1]; return t && (t.kind === k || (k === "*" && /^drop/.test(t.kind))); };
+async function drLoad() {
+  if (drBusy) return;
+  drBusy = true; drErr = "";
+  try {
+    const r = await call("dropsList", KEY);
+    if (!r || !r.drops) throw new Error((r && r.error) || "no answer");
+    DROPS = r.drops;
+    if (!Object.keys(DROPS).length) { const s = await call("dropSave", KEY, DR_FIRST); if (s && s.drops) DROPS = s.drops; }
+    store.set("drops", DROPS);
+  } catch (e) { drErr = e.message || String(e); }
+  finally { drBusy = false; if (drTop("*")) render(); }
+}
+async function drStLoad(id, fresh) {
+  const d = DROPS && DROPS[id];
+  if (!d || drStBusy[id]) return;
+  if (d.snap && !fresh) { DROPST[id] = d.snap; return; }
+  drStBusy[id] = true; drStErr[id] = "";
+  try {
+    const r = await call("dropStats", KEY, d.handle, d.since, d.tag || "");
+    if (!r || !r.ok) throw new Error((r && r.error) || "no answer");
+    DROPST[id] = r; store.set("dropst", DROPST);
+    const c = drCalc(d, r);
+    if (!d.snap && (c.left === 0 || Date.now() > Date.parse(d.since) + 30 * 864e5)) {   // sold out or a month old: keep these numbers for good
+      d.snap = r; d.frozenAt = new Date().toISOString(); await drSave(d, true);
+    }
+  } catch (e) { drStErr[id] = e.message || String(e); }
+  finally { drStBusy[id] = false; if (drTop("*")) render(); }
+}
+async function drSave(d, quiet) {
+  try {
+    const r = await call("dropSave", KEY, d);
+    if (!r || !r.drops) throw new Error((r && r.error) || "no answer");
+    DROPS = r.drops; store.set("drops", DROPS);
+    if (!quiet) toast("Saved");
+    return true;
+  } catch (e) { toast("⚠ Didn't save: " + (e.message || e)); return false; }
+}
+function drMadeOverride(txt) {                    // "M6 L6 XL4" → { M: 6, L: 6, XL: 4 }
+  const o = {}; String(txt || "").replace(/(\d?[A-Za-z]+)\s*[:=]?\s*(\d+)/g, (m, k, n) => { o[k.toUpperCase()] = Number(n); });   // M6, XL 4, 2XL:3
+  return o;
+}
+function drCalc(d, r) {
+  const from = Date.parse(r.from || d.since), until = Date.parse(r.until) || Date.now(), H = 36e5;
+  const orders = (r.orders || []).slice().sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const ov = drMadeOverride(d.made), sizes = (r.product && r.product.variants || []).map((v) => v.size);
+  orders.forEach((o) => o.items.forEach((i) => { if (!sizes.includes(i.size)) sizes.push(i.size); }));
+  const S = {};
+  sizes.forEach((z) => { const v = (r.product.variants || []).find((x) => x.size === z); S[z] = { size: z, sold: 0, left: v ? Math.max(0, v.left) : 0, outAt: 0 }; });
+  const units = [];                               // one entry per order: time + how many shirts
+  let rev = 0, tips = 0, tipN = 0, ship = 0, fees = 0, multi = 0, known = 0, signB = 0, uk = 0, spend = 0;
+  const cc = {}, src = {}, custs = {};
+  orders.forEach((o) => {
+    const t = Date.parse(o.at), q = o.items.reduce((a, i) => a + i.q, 0), r1 = o.items.reduce((a, i) => a + i.q * i.price, 0);
+    o.items.forEach((i) => { S[i.size].sold += i.q; });
+    units.push({ t: t, q: q, net: r1 + o.tip - DR_FEE(r1 + o.tip + o.ship) });
+    sizes.forEach((z) => { const s = S[z], made = ov[z.toUpperCase()] != null ? ov[z.toUpperCase()] : null; if (!s.outAt && made != null && s.sold >= made) s.outAt = t; });
+    rev += r1; ship += o.ship; fees += DR_FEE(r1 + o.tip + o.ship); spend += o.total;
+    if (o.tip > 0) { tips += o.tip; tipN++; }
+    if (q > 1) multi++;
+    if (o.known) known++;
+    if (o.signup) signB++;
+    if (o.cc === "GB") uk++; else cc[o.cc || "?"] = (cc[o.cc || "?"] || 0) + 1;
+    if (o.cust) custs[o.cust] = 1;
+    const v = o.last || o.first || {}, key = v.src === "shopify_email" ? "📧 " + String(v.camp || "Email").replace(/\s*_\d+$/, "") : v.via ? (/^(instagram|facebook)$/i.test(v.via) ? "📸 " : /^google|bing|duckduckgo/i.test(v.via) ? "🔍 " : /^email$/i.test(v.via) ? "📧 " : "🔗 ") + v.via : "🔗 Direct";
+    const s = src[key] = src[key] || { orders: 0, units: 0 }; s.orders++; s.units += q;
+  });
+  sizes.forEach((z) => {                          // made = override, else sold + what Shopify still has
+    const s = S[z], o = ov[z.toUpperCase()];
+    s.made = o != null ? o : s.sold + s.left;
+    if (o != null) s.left = Math.max(0, o - s.sold);
+    if (!s.outAt && s.made && s.sold >= s.made) { let c = 0; for (const o2 of orders) { c += o2.items.filter((i) => i.size === z).reduce((a, i) => a + i.q, 0); if (c >= s.made) { s.outAt = Date.parse(o2.at); break; } } }
+  });
+  const made = sizes.reduce((a, z) => a + S[z].made, 0), sold = sizes.reduce((a, z) => a + S[z].sold, 0);
+  const hTo = (n) => { let c = 0; for (const u of units) { c += u.q; if (c >= n) return (u.t - from) / H; } return null; };
+  const soldIn = (h) => units.filter((u) => u.t <= from + h * H).reduce((a, u) => a + u.q, 0);
+  let be = null, cum = 0, cu = 0;
+  const cost = Number(d.cost) || 0;
+  for (const u of units) { cum += u.net; cu += u.q; if (cost && cum >= cost) { be = { units: cu, h: (u.t - from) / H }; break; } }
+  const hours = [];
+  for (let i = 0; i < 48; i++) hours.push(units.filter((u) => u.t >= from + i * H && u.t < from + (i + 1) * H).reduce((a, u) => a + u.q, 0));
+  // the list
+  const L = r.list || {}, inWin = (a, lo, hi) => (a || []).filter((x) => { const t = Date.parse(x); return t >= lo && t <= hi; }).length;
+  const list = { subsBefore: inWin(L.subs, from - 3 * 864e5, from), subsAfter: inWin(L.subs, from, until), unsubsBefore: inWin(L.unsubs, from - 3 * 864e5, from), unsubsAfter: inWin(L.unsubs, from, until), now: L.subscribedNow };
+  list.unsubs48 = inWin(L.unsubs, from - 2 * 864e5, from + 2 * 864e5);
+  if (L.subscribedNow != null && until >= Date.now() - 3 * H) list.atLaunch = L.subscribedNow - list.subsAfter + list.unsubsAfter;
+  // the launch campaign's sign-ups
+  const sg = r.signups || null, signup = sg ? { n: sg.length, still: sg.filter((x) => x.sub).length, bought: sg.filter((x) => custs[x.cust]).length } : null;
+  // the selling emails, with the shirts each one sold (matched on the UTM campaign = subject)
+  const camps = (r.camps || []).slice().sort((a, b) => a.at - b.at).map((c) => {
+    const k = "📧 " + c.subject, s = src[k] || { orders: 0, units: 0 };
+    return Object.assign({}, c, { units: s.units, buyRate: c.sent ? s.units / c.sent : 0, openRate: c.sent ? c.opened / c.sent : 0 });
+  });
+  const sent = camps.filter((c) => c.at >= from - H).reduce((a, c) => a + c.sent, 0), emailUnits = Object.keys(src).filter((k) => k.indexOf("📧") === 0).reduce((a, k) => a + src[k].units, 0);
+  return { from: from, until: until, sizes: sizes.map((z) => S[z]), made: made, sold: sold, left: Math.max(0, made - sold), orders: orders.length,
+    h25: hTo(Math.ceil(made * 0.25)), h50: hTo(Math.ceil(made * 0.5)), h75: hTo(Math.ceil(made * 0.75)), hOut: made && sold >= made ? hTo(made) : null,
+    in1: soldIn(1), in24: soldIn(24), in48: soldIn(48), in7d: soldIn(168), hours: hours,
+    rev: rev, tips: tips, tipN: tipN, ship: ship, fees: fees, cost: cost, profit: rev + tips - fees - cost, be: be, spend: spend,
+    multi: multi, known: known, fresh: orders.length - known, uk: uk, cc: cc, src: src, people: Object.keys(custs).length, signBought: signB,
+    list: list, signup: signup, camps: camps, sent: sent, emailUnits: emailUnits, emailRate: sent ? emailUnits / sent : null, warn: r.warn || [], frozen: !!d.snap };
+}
+const drH = (h) => h == null ? "–" : h < 1 ? Math.max(1, Math.round(h * 60)) + " min" : h < 48 ? (h < 10 ? h.toFixed(1).replace(/\.0$/, "") : Math.round(h)) + " h" : (h / 24).toFixed(1).replace(/\.0$/, "") + " days";
+const drGBP = (n) => (n < 0 ? "−£" : "£") + Math.abs(n).toFixed(Math.abs(n) >= 100 ? 0 : 2).replace(/\.00$/, "");
+const drPct = (x) => x == null ? "–" : (x * 100 >= 10 ? Math.round(x * 100) : (x * 100).toFixed(1).replace(/\.0$/, "")) + "%";
+const drWhen = (t) => new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+function drNext(c) {                              // plain advice for the next drop, from this one's numbers
+  const say = [], H = 36e5, el = Math.max(1, (Math.min(Date.now(), c.until) - c.from) / H);
+  const fast = c.hOut != null ? c.hOut <= 48 : c.sizes.some((s) => s.outAt && s.outAt - c.from <= 48 * H) || (c.made && c.in24 / c.made >= 0.6);
+  const n = !c.made ? 0 : fast ? Math.round(c.made * 1.75) : c.made && c.in7d / c.made >= 0.8 ? Math.round(c.made * 1.25) : c.made;
+  if (c.made) {
+    if (fast) say.push("Stock was the limit, not buyers. A size ran out inside 48 hours. Next time make about <b>" + n + "</b>.");
+    else if (c.sold / c.made < 0.5 && el > 168) say.push("Under half sold after a week. Keep the next run about the same size and push it harder before launch.");
+    else say.push("About the right size. Next time make about <b>" + n + "</b>.");
+    // split by how fast each size sold while it was in stock
+    const w = c.sizes.map((s) => ({ size: s.size, rate: s.sold * (s.outAt ? Math.min(1.5, el / Math.max(1, (s.outAt - c.from) / H)) : 1) }));   // a size that sold out early counts up to 1.5x, so one fast size can't take over
+    const tot = w.reduce((a, x) => a + x.rate, 0);
+    if (tot > 0 && n) {
+      let split = w.map((x) => ({ size: x.size, n: Math.max(2, Math.round(n * x.rate / tot)) }));
+      say.push("Split it by how fast each size went: " + split.map((x) => "<b>" + esc(x.size) + " " + x.n + "</b>").join(", ") + ".");
+    }
+  }
+  const best = c.camps.filter((x) => x.units).sort((a, b) => b.units - a.units)[0];
+  if (best) say.push("Best email: <b>" + esc(best.subject) + "</b> (" + best.units + " sold). Write the next one in the same voice.");
+  if (c.signup && c.signup.n) say.push(c.signup.bought + " of " + c.signup.n + " early-access sign-ups bought" + (c.signup.n >= 5 ? " (" + drPct(c.signup.bought / c.signup.n) + ")" : "") + ". " + (c.signup.bought / c.signup.n >= 0.3 ? "The early-access box works, run it again." : "Give sign-ups a head start next time, like an hour before everyone else."));
+  if (c.tipN) say.push(c.tipN + " people tipped. They're buying to back you, so tell the story behind the drop.");
+  return say;
+}
+function drRow(left, right, sub) { return '<div class="li"><span class="lab">' + left + (sub ? '<div class="dim">' + sub + "</div>" : "") + '</span><span class="st">' + (right == null ? "" : right) + "</span></div>"; }
+function drSec(title, rows, note) { return '<div class="h">' + title + '</div><div class="lv sunk">' + rows.join("") + "</div>" + (note ? '<div class="sn-note">' + note + "</div>" : ""); }
+function winDrops() {
+  if (!DROPS && !drBusy && !drErr) setTimeout(drLoad, 0);
+  if (!DROPS) return '<div class="card sunk">' + (drErr ? "⚠ " + esc(drErr) + '<br><br><button class="btn raised" data-a="drrefresh">Try again</button>' : "Loading your drops…") + "</div>";
+  const list = Object.values(DROPS).sort((a, b) => Date.parse(b.since) - Date.parse(a.since));
+  list.forEach((d) => { if (!DROPST[d.id] && !drStBusy[d.id] && !drStErr[d.id]) setTimeout(() => drStLoad(d.id), 0); });
+  let h = "";
+  const done = list.filter((d) => DROPST[d.id]).map((d) => [d, drCalc(d, DROPST[d.id])]);
+  if (done.length) {
+    h += '<div class="h">Compare</div><div class="dr-scroll"><table class="soc-tbl dr-tbl"><tr><th>Drop</th><th>Made</th><th>Sold</th><th>Half gone</th><th>Sold out</th><th>Profit</th><th>Email buy rate</th><th>Sign-ups</th><th>Unsubs</th><th>Tips</th></tr>' +
+      done.map(([d, c]) => "<tr><td><b>" + esc(d.name) + "</b><div class=\"dim\">" + esc(new Date(c.from).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" })) + "</div></td><td>" + c.made + "</td><td>" + c.sold + " (" + drPct(c.made ? c.sold / c.made : null) + ")</td><td>" + drH(c.h50) + "</td><td>" + drH(c.hOut) +
+        "</td><td>" + drGBP(c.profit) + "</td><td>" + drPct(c.emailRate) + "</td><td>" + (c.signup ? c.signup.n : "–") + "</td><td>" + c.list.unsubs48 + "</td><td>" + c.tipN + "</td></tr>").join("") + "</table></div>" +
+      '<div class="sn-note">Half gone and sold out count from launch. Unsubs = 2 days either side of launch. Email buy rate = shirts sold from emails ÷ emails sent once it was on sale.</div>';
+  }
+  h += drSec("Drops", list.map((d) => {
+    const c = DROPST[d.id] ? drCalc(d, DROPST[d.id]) : null;
+    return '<div class="li" data-a="dropen" data-arg="' + esc(d.id) + '" role="button" tabindex="0"><span class="lab"><b>' + esc(d.name) + "</b>" + (d.snap ? " 🧊" : "") + '<div class="dim">' + (c ? c.sold + " of " + c.made + " sold · " + drGBP(c.profit) + " profit" : drStErr[d.id] ? "⚠ " + esc(drStErr[d.id]) : "Loading…") + '</div></span><span class="st">›</span></div>';
+  }));
+  h += '<div class="sn-acts"><button class="btn raised" data-a="drnew">＋ New drop</button><button class="btn raised" data-a="drrefresh">↻ Refresh all</button></div>';
+  return h;
+}
+function winDrop(id) {
+  const d = DROPS && DROPS[id];
+  if (!d) return '<div class="card sunk">That drop isn\'t here any more.</div>';
+  const r = DROPST[id];
+  if (!r && !drStBusy[id] && !drStErr[id]) setTimeout(() => drStLoad(id), 0);
+  if (!r) return '<div class="card sunk">' + (drStErr[id] ? "⚠ " + esc(drStErr[id]) + '<br><br><button class="btn raised" data-a="drload" data-arg="' + esc(id) + '">Try again</button>' : "Getting the numbers from Shopify…") + "</div>";
+  const c = drCalc(d, r), H = 36e5;
+  let h = '<div class="sn-tiles"><div class="card sunk sn-tile"><b>' + c.sold + "/" + c.made + '</b><span>sold</span></div><div class="card sunk sn-tile"><b>' + drGBP(c.profit) + '</b><span>profit</span></div><div class="card sunk sn-tile"><b>' + (c.hOut != null ? drH(c.hOut) : c.left) + "</b><span>" + (c.hOut != null ? "to sell out" : "left") + "</span></div></div>";
+  h += '<div class="sn-note" style="text-align:center">Launched ' + esc(drWhen(c.from)) + (d.snap ? " · 🧊 numbers frozen " + esc(drWhen(Date.parse(d.frozenAt || r.at))) : " · updated " + esc(drWhen(r.at))) + "</div>";
+  if (c.warn.length) h += drSec("Check", c.warn.map((w) => drRow("⚠ " + esc(w))));
+  // speed
+  const pctRow = (p, v) => drRow(p + " gone", drH(v));
+  h += drSec("How fast", [drRow("First hour", c.in1 + " sold"), drRow("First 24 hours", c.in24 + " sold"), drRow("First 48 hours", c.in48 + " sold"), drRow("First week", c.in7d + " sold"), pctRow("25%", c.h25), pctRow("Half", c.h50), pctRow("75%", c.h75), drRow("Sold out", c.hOut != null ? drH(c.hOut) : c.left + " still left")]);
+  const mx = Math.max(1, ...c.hours);
+  h += '<div class="dr-bars" aria-label="Shirts sold each hour, first 48 hours">' + c.hours.map((n, i) => '<i title="Hour ' + (i + 1) + ": " + n + '" style="height:' + (n ? Math.max(8, Math.round(n / mx * 100)) : 2) + '%"></i>').join("") + '</div><div class="sn-note">Shirts sold each hour for the first 48 hours. Each bar is one hour.</div>';
+  h += drSec("Sizes", c.sizes.map((s) => drRow("<b>" + esc(s.size) + "</b>", s.sold + " of " + s.made, s.outAt ? "Sold out " + esc(drWhen(s.outAt)) + " (" + drH((s.outAt - c.from) / H) + " in)" : s.left + " left")));
+  // money
+  h += drSec("Money", [drRow("Shirts", drGBP(c.rev)), drRow("Tips", drGBP(c.tips), c.tipN + (c.tipN === 1 ? " person" : " people") + " tipped"), drRow("Card fees (about)", "−" + drGBP(c.fees)), drRow("What it cost to make", c.cost ? "−" + drGBP(c.cost) : '<button class="btn raised" data-a="dredit" data-arg="' + esc(id) + '">Add cost</button>'),
+    drRow("<b>Profit</b>", "<b>" + drGBP(c.profit) + "</b>"), drRow("Broke even", c.be ? "shirt " + c.be.units : c.cost ? "not yet" : "–", c.be ? drH(c.be.h) + " after launch" : ""), drRow("Postage paid by buyers", drGBP(c.ship), "Goes on stamps, so it's left out of profit")],
+    "Profit = shirts + tips − card fees (2% + 25p an order) − what it cost to make.");
+  // buyers
+  const srcRows = Object.keys(c.src).sort((a, b) => c.src[b].units - c.src[a].units).map((k) => drRow(esc(k), c.src[k].units + (c.src[k].units === 1 ? " shirt" : " shirts"), c.src[k].orders + (c.src[k].orders === 1 ? " order" : " orders")));
+  h += drSec("Where buyers came from", srcRows.length ? srcRows : [drRow("No orders yet")], "From the last visit before buying. Email subjects come from Shopify's links.");
+  const ccTxt = Object.keys(c.cc).map((k) => k + " " + c.cc[k]).join(", ");
+  h += drSec("Who bought", [drRow("Orders", c.orders, c.people + " people"), drRow("Already knew you", c.known, "On your list or bought before the drop"), drRow("Brand new", c.fresh), drRow("Bought more than one", c.multi),
+    drRow("UK / abroad", c.uk + " / " + (c.orders - c.uk), ccTxt), drRow("Average order", c.orders ? drGBP(c.spend / c.orders) : "–")]);
+  // the list
+  const L = c.list, lr = [];
+  if (c.signup) lr.push(drRow("Early-access sign-ups", c.signup.n, "Tagged " + esc(d.tag) + " · " + c.signup.bought + " bought · " + c.signup.still + " still subscribed"));
+  lr.push(drRow("New subscribers", L.subsBefore + L.subsAfter, L.subsBefore + " in the 3 days before, " + L.subsAfter + " after launch"));
+  lr.push(drRow("Unsubscribed", L.unsubsBefore + L.unsubsAfter, L.unsubsBefore + " in the 3 days before, " + L.unsubsAfter + " after launch"));
+  if (L.now != null) lr.push(drRow("Subscribed now", L.now, L.atLaunch != null ? "About " + L.atLaunch + " at launch" : ""));
+  const sentAll = c.camps.reduce((a, x) => a + x.sent, 0);
+  h += drSec("Your list", lr, sentAll ? "Unsubscribes were " + drPct((L.unsubsBefore + L.unsubsAfter) / sentAll) + " of all emails sent. Under 0.5% is normal." : "");
+  // emails
+  if (c.camps.length) h += drSec("The selling emails", c.camps.map((x) => drRow(esc(x.subject), x.units + (x.units === 1 ? " shirt" : " shirts"),
+    esc(drWhen(x.at)) + " · " + x.sent + " sent · " + drPct(x.openRate) + " opened · " + x.uclicks + " clicked · " + x.unsub + " unsubscribed")), "Opened % is Shopify's count, and Apple Mail can make it look higher than it is.");
+  else h += drSec("The selling emails", [drRow("No Shopify emails found around launch")]);
+  const nx = drNext(c);
+  if (nx.length) h += '<div class="h">For next time</div><div class="card sunk dr-next">' + nx.map((x) => "<p>" + x + "</p>").join("") + "</div>";
+  h += '<div class="sn-acts three"><button class="btn raised" data-a="drload" data-arg="' + esc(id) + '"' + (drStBusy[id] ? " disabled" : "") + ">" + (drStBusy[id] ? "Loading…" : "↻ Refresh") + '</button><button class="btn raised" data-a="dredit" data-arg="' + esc(id) + '">✏️ Edit</button>' +
+    (d.snap ? '<button class="btn raised" data-a="drunfreeze" data-arg="' + esc(id) + '">Unfreeze</button>' : '<button class="btn raised" data-a="drfreeze" data-arg="' + esc(id) + '">🧊 Freeze</button>') + "</div>";
+  return h;
+}
+const drLocal = (iso) => { const t = new Date(iso); if (isNaN(t)) return ""; const p = (n) => String(n).padStart(2, "0"); return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + "T" + p(t.getHours()) + ":" + p(t.getMinutes()); };
+function winDropEdit(id) {
+  const d = id === "new" ? { id: "", name: "", handle: "", since: new Date().toISOString(), tag: "", cost: "", made: "" } : DROPS && DROPS[id];
+  if (!d) return '<div class="card sunk">That drop isn\'t here any more.</div>';
+  if (!DRPROD) { DRPROD = []; call("nlProducts", KEY).then((r) => { DRPROD = (r && r.products) || []; if (drTop("dropedit")) render(); }).catch(() => {}); }
+  const prods = DRPROD.slice();
+  if (d.handle && !prods.some((p) => p.handle === d.handle)) prods.unshift({ title: d.handle, handle: d.handle });
+  return '<div class="card sunk">' +
+    '<label class="field">Name</label><input class="inp" id="dre_name" value="' + esc(d.name) + '" placeholder="Better Together">' +
+    '<label class="field">Product</label><select class="inp" id="dre_prod">' + (prods.length ? "" : '<option value="">Loading products…</option>') + prods.map((p) => '<option value="' + esc(p.handle) + '"' + (p.handle === d.handle ? " selected" : "") + ">" + esc(p.title) + (p.draft ? " (draft)" : "") + "</option>").join("") + "</select>" +
+    '<label class="field">Launch time</label><input class="inp" id="dre_since" type="datetime-local" value="' + esc(drLocal(d.since)) + '">' +
+    '<label class="field">Sign-up tag (from the early-access box)</label><input class="inp" id="dre_tag" value="' + esc(d.tag || "") + '" placeholder="tshirt-drop-…">' +
+    '<label class="field">What it cost to make, in £ (blanks, printing, bags, labels)</label><input class="inp" id="dre_cost" inputmode="decimal" value="' + esc(d.cost === "" || d.cost == null ? "" : d.cost) + '">' +
+    '<label class="field">How many made, if Shopify stock is off (like M6 L6 XL4)</label><input class="inp" id="dre_made" value="' + esc(d.made || "") + '" placeholder="Leave empty to use Shopify">' +
+    "</div>" + '<div class="sn-acts' + (id === "new" ? " one" : "") + '"><button class="btn raised" data-a="dresave" data-arg="' + esc(id) + '"><b>Save</b></button>' + (id === "new" ? "" : '<button class="btn raised" data-a="dredel" data-arg="' + esc(id) + '">Delete drop</button>') + "</div>";
+}
+async function drAct(a, arg) {
+  if (a === "dropen") return open_("drop", arg);
+  if (a === "drnew") return open_("dropedit", "new");
+  if (a === "dredit") return open_("dropedit", arg);
+  if (a === "drload") { drStErr[arg] = ""; render(); return drStLoad(arg, true); }
+  if (a === "drrefresh") {
+    DROPS = null; drErr = ""; render(); await drLoad();
+    Object.keys(DROPS || {}).forEach((id) => { if (!DROPS[id].snap) { drStErr[id] = ""; drStLoad(id, true); } });
+    return;
+  }
+  if (a === "drfreeze" || a === "drunfreeze") {
+    const d = Object.assign({}, DROPS[arg]);
+    if (a === "drfreeze") { if (!DROPST[arg]) return; d.snap = DROPST[arg]; d.frozenAt = new Date().toISOString(); }
+    else { delete d.snap; delete d.frozenAt; }
+    if (await drSave(d, true)) { if (a === "drunfreeze") drStLoad(arg, true); render(); }
+    return;
+  }
+  if (a === "dresave") {
+    const v = (k) => (document.getElementById(k) || {}).value || "";
+    const name = v("dre_name").trim(), handle = v("dre_prod"), since = new Date(v("dre_since")), cost = v("dre_cost").replace(/[£,\s]/g, "");
+    if (!name) return toast("⚠ Give the drop a name");
+    if (!handle) return toast("⚠ Pick the product");
+    if (isNaN(since)) return toast("⚠ Pick the launch time");
+    if (cost && isNaN(Number(cost))) return toast("⚠ Cost should be a number, like 152.80");
+    const old = arg === "new" ? null : DROPS[arg];
+    const id = old ? old.id : "dr-" + (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "drop") + "-" + Date.now().toString(36).slice(-4);
+    const d = Object.assign({}, old || {}, { id: id, name: name.slice(0, 60), handle: handle, since: since.toISOString(), tag: v("dre_tag").trim().slice(0, 80), cost: cost ? Number(cost) : "", made: v("dre_made").trim().slice(0, 60) });
+    const changed = !old || old.handle !== d.handle || old.since !== d.since || old.tag !== d.tag;
+    if (changed && d.snap) { delete d.snap; delete d.frozenAt; }   // a different product or launch time means the frozen numbers are wrong
+    if (!(await drSave(d, true))) return;
+    if (changed) { delete DROPST[id]; store.set("dropst", DROPST); }
+    stack.pop(); if (!old) open_("drop", id); else render();
+    return;
+  }
+  if (a === "dredel") {
+    const d = DROPS[arg];
+    if (!d) return;
+    dialog("Delete the drop <b>" + esc(d.name) + "</b> from this list? Its numbers here go too. Nothing changes on Shopify.", [["Delete", async () => {
+      if (await drSave({ id: d.id, del: true }, true)) { delete DROPST[d.id]; store.set("dropst", DROPST); stack = stack.filter((w) => !((w.kind === "drop" || w.kind === "dropedit") && w.arg === d.id)); render(); }
+    }], ["Keep it"]], "⚠️");
+  }
+}
 // ── 💌 Snail mail: how many to print, from who has paid since the last labels. Addresses stay in memory only, never in store. ──
 // Rebuilt 5 Nov 2026 to get past a stuck Pages deploy.
 let SN = null, snBusy = false, snErr = "";
@@ -8499,6 +8759,8 @@ function winTitle(w) {
   if (w.kind === "frefv") return "Flash refs";
   if (w.kind === "frartist" || w.kind === "frbook") return w.arg;
   if (w.kind === "frsim") return "Similar";
+  if (w.kind === "drop") return (DROPS && DROPS[w.arg] && DROPS[w.arg].name) || "Drop";
+  if (w.kind === "dropedit") return w.arg === "new" ? "New drop" : "Edit drop";
   if (w.kind === "review") return "Friday review";
   if (w.kind === "statsold") return "Tracker by month";
   if (w.kind === "frcrop") return "Re-crop";
@@ -8641,7 +8903,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
+    snail: winSnail, drops: winDrops, drop: winDrop, dropedit: winDropEdit, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -9249,7 +9511,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("9e89758b17") ? "app 9e89758b17" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("6a02f181f8") ? "app 6a02f181f8" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -10254,6 +10516,7 @@ document.addEventListener("click", async (e) => {
   else if (["frtab", "frartist", "frbook", "frsheet", "frfav", "frrot", "frflip", "frbookrot", "frav", "fredit", "frdeltag", "fraddtag", "frhide", "frunhide", "frfs", "frsim", "frcrop", "frcorig", "frcsave", "frclear", "fraddopen", "fraddkind", "frcutnew", "frboard", "frbtoggle", "frbmake", "frbopen", "frbdel", "frfixopen", "frfixset", "frbackup", "frrandom", "frshuf", "frshufoff"].includes(a)) frAct(a, arg);
   else if (["snrefresh", "snpdf", "snprinted", "sntopup", "snrm", "snunrm", "snunadd", "snundo", "snsince", "snadd", "snartmode", "snartoff"].includes(a)) snAct(a, arg);
   else if (a === "snmkedit" || a === "snmkspare") snMakeAct(a, arg);
+  else if (["dropen", "drnew", "dredit", "drload", "drrefresh", "drfreeze", "drunfreeze", "dresave", "dredel"].includes(a)) drAct(a, arg);
   else if (a === "snpack") snPackAct(arg);
   else if (a === "sncsvoff") { store.set("sncsv", null); store.set("sncsvoffat", Date.now()); render(); snSave({ do: "csv", csv: { off: true } }); }
   else if (["blrefresh", "bledit", "blcancel", "blreset", "blsave", "blopen", "blmark", "blspend", "bltags", "blback", "bltag1", "blkeys", "blconnect", "blpaste", "bltab", "blper"].includes(a)) blAct(a, arg);
