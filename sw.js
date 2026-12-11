@@ -1,5 +1,5 @@
 // Fat Mum 95: keeps the app itself on the phone so it opens with no signal.
-const V = "fm95-bc34a57ea0";
+const V = "fm95-f9bfb91323";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png", "newsletter.html"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 // only old copies of the app itself go: saved music, videos and the settings backup stay (8 Dec: this used to wipe them every update)
