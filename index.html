@@ -265,6 +265,17 @@ body.mf .mp-tabs span{border-radius:0;text-transform:uppercase}body.mf .mp-btn,b
 .mfside{flex:0 0 32%;max-width:300px;align-self:flex-start;display:flex;flex-direction:column;gap:var(--s4)}.mfside .mfart{flex:none;width:auto;height:min(42vh,400px);max-width:100%;margin:0;align-self:center}
 .mftodo .h{margin-top:0}.mftodo .row{flex-wrap:wrap}.mftodo .row select{min-width:120px}.mftodo .tdadd{margin-bottom:var(--s2)}.mftodo .lv{max-height:none}.mftd-all{margin-top:var(--s2)}
 body.mf .mftodo .tdadd{background:none;border:2px solid var(--mline,var(--line))}
+.tdc{display:grid;gap:6px;padding:0!important;background:none!important;border:0!important}.tdc-r{display:flex;gap:6px;align-items:stretch}.tdc-r>.inp:not(.tdc-sel){flex:1;min-width:0}
+.tdc-plus{flex:none;width:38px;min-width:38px;height:auto;min-height:36px;padding:0;margin:0;font-size:20px;line-height:1;font-weight:400;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--win);color:var(--tx);box-shadow:none;cursor:pointer}
+.tdc-plus:active{background:var(--sel);color:var(--seltx)}
+.tdc-sel{flex:1 1 0;min-width:0!important;width:auto;-webkit-appearance:none;appearance:none;border-radius:0;padding:5px 22px 5px 8px!important;font-size:13px!important;line-height:1.3;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;background-size:4px 4px,4px 4px!important;background-position:calc(100% - 12px) 55%,calc(100% - 8px) 55%!important;background-repeat:no-repeat!important}
+.tdc .inp{border-radius:0}
+body.mf .mftodo .tdc{border:0}body.mf .mftodo .tdc .inp{border:1px solid var(--mline,var(--line))!important;font-size:13px}body.mf .mftodo .tdc-plus{border:1px solid var(--mline,var(--line));background:none;color:var(--mtx,var(--tx))}
+.mftodo .mftd-all{display:block;text-align:left;padding:6px 0 0;text-decoration:none;color:var(--dim);font-size:13px}.mftodo .mftd-all:hover{text-decoration:underline}.mftodo .task .link{display:inline;padding:0;text-align:left;font-size:inherit}
+@media (max-width:620px){body.mf .mfside{padding:0 var(--s3);box-sizing:border-box}}
+.glance .h{margin-top:0}.glance{font-size:14px}.gl-r{display:flex;align-items:baseline;gap:8px;padding:3px 0;border-bottom:1px solid var(--mline,var(--line))}.gl-r[data-a]{cursor:pointer}
+.gl-l{flex:1;min-width:0;color:var(--mdim,var(--dim))}.gl-n{font-weight:400;font-variant-numeric:tabular-nums;color:var(--mtx,var(--tx))}.gl-d{flex:none;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.gl-d.up{color:var(--ok)}.gl-d.down{color:var(--bad)}.gl-w{white-space:nowrap}.gl-f{font-size:11px;margin-top:4px}
 body.mf .mftodo .inp{background:none;color:var(--mtx,var(--tx));border:2px solid var(--mline,var(--line));font:inherit;font-size:14px}
 body.mf .mftodo .inp:focus{outline:0;border-color:var(--mtx,var(--tx))}body.mf .mftodo .inp::placeholder{color:var(--mdim,var(--dim))}
 body.mf .mftodo select.inp option{background:var(--mbg,var(--win));color:var(--mtx,var(--tx))}
@@ -479,7 +490,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
-const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats"];   // these live only in the office script
+const OFFICE_ONLY = ["mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "glanceGet"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (STANDALONE) {
@@ -8852,10 +8863,30 @@ function mfRight() {
     const by = (a, b) => imp(b) - imp(a) || (a.time || "99").localeCompare(b.time || "99");
     const soon = open.filter((x) => x.due && x.due <= addDays(iso, 14)).sort((a, b) => (hotTask(b) - hotTask(a)) || (a.due < iso ? "0" : a.due).localeCompare(b.due < iso ? "0" : b.due) || by(a, b));
     const show = soon.slice(0, 3);
-    list = show.length ? '<div class="lv">' + show.map((x) => taskRow(x, v)).join("") + "</div>" : '<div class="dim">All clear. Nice one.</div>';
-    list += '<button class="btn raised wide mftd-all" data-a="open" data-arg="todo">All to-dos (' + open.length + ") ›</button>";
+    list = show.length ? '<div class="lv">' + show.map((x) => taskRow(x, v, true)).join("") + "</div>" : '<div class="dim">All clear. Nice one.</div>';
+    list += '<div class="mftd-all link" data-a="open" data-arg="todo">All to-dos (' + open.length + ") ›</div>";
   }
-  return '<div class="mfside"><div class="mfart"></div><div class="mftodo"><div class="h">To-do</div>' + todoAddForm("qa") + list + "</div></div>";
+  return '<div class="mfside"><div class="mfart"></div>' + glanceHtml() + '<div class="mftodo"><div class="h">To-do</div>' + todoAddForm("qa") + list + "</div></div>";
+}
+// ── at a glance (11 Dec): email subs and zip sign-ups with their 7-day change (office glanceGet, cached), and today's wind ──
+let glBusy = false;
+function glanceLoad() {
+  const g = store.get("glance", null);
+  if (glBusy || (g && Date.now() - g.got < 18e5) || !navigator.onLine || typeof KEY === "undefined" || !KEY) return;
+  glBusy = true;
+  call("glanceGet", KEY).then((r) => { if (r && r.ok) { r.got = Date.now(); store.set("glance", r); if (!stack.length) render(); } }).catch(() => {}).finally(() => { glBusy = false; });
+}
+function glanceHtml() {
+  setTimeout(glanceLoad, 0);
+  const g = store.get("glance", null), w = store.get("wx", null), n = (x) => x == null ? "–" : Number(x).toLocaleString("en-GB");
+  const ch = (d) => d == null ? '<span class="gl-d dim"></span>' : '<span class="gl-d ' + (d > 0 ? "up" : d < 0 ? "down" : "dim") + '">' + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + "</span>";
+  const sd = g && g.subsIn != null ? g.subsIn - g.subsOut : null;
+  const wind = w && w.avg != null ? Math.round(w.avg) + " mph" + (w.gust != null ? " · gusts " + Math.round(w.gust) : "") : "–";
+  return '<div class="glance"><div class="h">At a glance</div>' +
+    '<div class="gl-r" data-a="open" data-arg="leads"><span class="gl-l">Email subs</span><b class="gl-n">' + n(g && g.subs) + "</b>" + ch(sd) + "</div>" +
+    '<div class="gl-r" data-a="open" data-arg="leads"><span class="gl-l">Zip sign-ups</span><b class="gl-n">' + n(g && g.zips) + "</b>" + ch(g ? g.zips7 : null) + "</div>" +
+    '<div class="gl-r"><span class="gl-l">Wind</span><b class="gl-n gl-w">' + esc(wind) + "</b></div>" +
+    '<div class="gl-f dim">change over the last 7 days</div></div>';
 }
 function render() {
   const topK = stack.length ? stack[stack.length - 1].kind : "", podOn = topK === "ipod" || topK === "tube" || topK === "news";   // the player and videos fill the whole screen
@@ -9388,22 +9419,22 @@ function setting(name, value, label) {             // switches, wording, story l
   render();
 }
 const PRI = { 5: "#a00000", 4: "#d97a1f", 3: "#1d3fbf", 2: "#888", 1: "#888" };
-function taskRow(x, v) {
+function taskRow(x, v, plain) {                // plain: the MF home's list, no emojis (11 Dec)
   const key = x.id != null ? x.id : x.cid, iso = todayISO(), proj = v && v.projects.find((p) => p.id === x.project);
-  const bits = [];
-  if (x.due) bits.push('<span class="' + (x.due < iso && !x.done ? "bad" : "") + '">📅 ' + esc(niceDay(x.due)) + "</span>");
-  if (x.time) bits.push("⏰ " + esc(x.time));
+  const bits = [], E = (e) => plain ? "" : e + " ";
+  if (x.due) bits.push('<span class="' + (x.due < iso && !x.done ? "bad" : "") + '">' + E("📅") + esc(niceDay(x.due)) + "</span>");
+  if (x.time) bits.push(E("⏰") + esc(x.time));
   if (proj) bits.push('<span style="color:' + esc(proj.colour) + '"># ' + esc(proj.name) + "</span>");
-  if (x.pending) bits.push("⏳ waiting for the Mac");
+  if (x.pending) bits.push(E("⏳") + "waiting for the Mac");
   if (String(x.title || "").indexOf("📸") === 0) {   // Muse's to-dos: the posts it means, and the good practices page
     const rf = ((O() || {}).muse_refs || {})[x.cid], nl = rf && Array.isArray(rf.links) ? rf.links.length : 0;
-    if (nl) bits.push('<span class="link" data-a="mrefs" data-arg="' + esc(x.cid) + '">🔗 ' + nl + " ref" + (nl === 1 ? "" : "s") + "</span>");
+    if (nl) bits.push('<span class="link" data-a="mrefs" data-arg="' + esc(x.cid) + '">' + E("🔗") + nl + " ref" + (nl === 1 ? "" : "s") + "</span>");
     bits.push('<span class="link" data-a="open" data-arg="practices">Good practices ›</span>');
   }
   return '<div class="task' + (x.done ? " done" : "") + (openTask === String(key) ? " open" : "") + '"><button class="circ' + (x.done ? " done" : "") + '" style="color:' + PRI[imp(x)] + '" data-a="tick" data-arg="' + esc(key) + '" aria-label="tick"></button>' +
-    '<div style="flex:1;min-width:0" data-a="topen" data-arg="' + esc(key) + '"><div class="tt">' + esc(x.title) + "</div>" + (bits.length ? '<div class="dim">' + bits.join(" · ") + "</div>" : "") +
+    '<div style="flex:1;min-width:0" data-a="topen" data-arg="' + esc(key) + '"><div class="tt">' + esc(plain ? String(x.title || "").replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "") : x.title) + "</div>" + (bits.length ? '<div class="dim">' + bits.join(" · ") + "</div>" : "") +
     '<div class="more">' + [1, 2, 3, 4, 5].map((n) => '<button class="btn raised small' + (imp(x) === n ? " on" : "") + '" data-a="timp" data-arg="' + esc(key) + "|" + n + '">!' + n + "</button>").join("") +
-    '<button class="btn raised small" data-a="tdue" data-arg="' + esc(key) + "|" + iso + '">Today</button><button class="btn raised small" data-a="tdue" data-arg="' + esc(key) + "|" + addDays(iso, 1) + '">→ Tomorrow</button><button class="btn raised small" data-a="tdue" data-arg="' + esc(key) + '|">No date</button><button class="btn raised small" data-a="tdel" data-arg="' + esc(key) + '">🗑 Delete</button></div></div></div>';
+    '<button class="btn raised small" data-a="tdue" data-arg="' + esc(key) + "|" + iso + '">Today</button><button class="btn raised small" data-a="tdue" data-arg="' + esc(key) + "|" + addDays(iso, 1) + '">→ Tomorrow</button><button class="btn raised small" data-a="tdue" data-arg="' + esc(key) + '|">No date</button><button class="btn raised small" data-a="tdel" data-arg="' + esc(key) + '">' + E("🗑") + 'Delete</button></div></div></div>';
 }
 // ── ✅ Today's 3: the to-do list picks at most 3 for today (1 on a tattoo day). Nothing is deleted, the rest waits below ──
 function isTattooDay(iso) { const a = O() && O().avail, d = a && a.ok && a.days.find((x) => x.iso === iso); return !!(d && ((d.am && !d.am.free) || (d.pm && !d.pm.free))); }
@@ -9511,7 +9542,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("6a02f181f8") ? "app 6a02f181f8" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("661fe13cb0") ? "app 661fe13cb0" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -9586,12 +9617,12 @@ function todoAddForm(p) {          // the add box: what, which day, how importan
   const dayOpts = [["", "No date"], [iso, "Today"], [addDays(iso, 1), "Tomorrow"]]
     .concat([2, 3, 4, 5, 6].map((n) => [addDays(iso, n), new Date(addDays(iso, n) + "T12:00").toLocaleDateString("en-GB", { weekday: "long" })]))
     .concat([[addDays(iso, 7), "Next week"], ["pick", "Pick a date…"]]);
-  const impOpts = [[5, "!5 Urgent"], [4, "!4 Important"], [3, "!3 Normal"], [2, "!2 Low"], [1, "!1 Someday"]];
-  return '<form id="' + p + 'f" class="sunk tdadd" style="padding:var(--s2)"><input class="inp" id="' + p + 't" placeholder="What needs doing?" autocomplete="off" enterkeyhint="done">' +
-    '<div class="row"><select class="inp" id="' + p + 'd" data-pick="' + p + 'p" style="flex:1">' + dayOpts.map(([v, l]) => '<option value="' + v + '"' + (v === iso ? " selected" : "") + ">" + esc(l) + "</option>").join("") + "</select>" +
-    '<select class="inp" id="' + p + 'i" style="flex:1">' + impOpts.map(([v, l]) => '<option value="' + v + '"' + (v === 3 ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
-    '<input class="inp" id="' + p + 'p" type="date" style="display:none;margin-top:var(--s2)" value="' + iso + '">' +
-    '<button class="btn raised wide" style="font-weight:600">Add</button></form>';
+  const impOpts = [[5, "Urgent"], [4, "Important"], [3, "Normal"], [2, "Low"], [1, "Someday"]];   // 11 Dec: compact, no "!n", a small + instead of a big Add
+  return '<form id="' + p + 'f" class="tdadd tdc"><div class="tdc-r"><input class="inp" id="' + p + 't" placeholder="What needs doing?" autocomplete="off" enterkeyhint="done">' +
+    '<button class="btn tdc-plus" aria-label="Add to-do">+</button></div>' +
+    '<div class="tdc-r"><select class="inp tdc-sel" id="' + p + 'd" data-pick="' + p + 'p" aria-label="Day">' + dayOpts.map(([v, l]) => '<option value="' + v + '"' + (v === iso ? " selected" : "") + ">" + esc(l) + "</option>").join("") + "</select>" +
+    '<select class="inp tdc-sel" id="' + p + 'i" aria-label="How important">' + impOpts.map(([v, l]) => '<option value="' + v + '"' + (v === 3 ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
+    '<input class="inp" id="' + p + 'p" type="date" style="display:none" value="' + iso + '"></form>';
 }
 function addTodo(today, p) {
   p = p || "add";
