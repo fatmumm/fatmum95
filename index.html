@@ -102,6 +102,7 @@ body.hasgm #gmini{background:var(--win);color:var(--tx);border:2px solid var(--t
 .rx-pick{display:block;width:100%;margin-top:var(--s2);min-height:42px;font:inherit}
 #gmini .gm-prog{display:flex;align-items:center;gap:6px;margin-top:4px}#gmini .gm-prog i{flex:1;height:4px;background:var(--line,rgba(127,127,127,.35));position:relative;overflow:hidden}#gmini .gm-prog u{position:absolute;left:0;top:0;bottom:0;width:0;background:currentColor}#gmini #gmtime{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.8}
 #gmini .gm-c{display:flex;gap:4px;flex:none}#gmini .gm-c .btn{min-width:40px;width:40px;height:40px;padding:0;flex:none;background:none;color:inherit;border:0;box-shadow:none;font-size:16px}
+body.hastile #gmini{display:block;position:fixed;right:12px;bottom:calc(max(var(--tbh,0px), env(safe-area-inset-bottom)) + 12px);z-index:15;width:76px;height:76px;cursor:pointer;border:2px solid var(--tx);background:var(--win);box-shadow:0 4px 14px rgba(0,0,0,.4)}body.mf.hastile #gmini{background:var(--mbg,var(--win));border-color:var(--mtx,var(--tx))}#gmini.gmtile .gt-art,#gmini.gmtile img,#gmini.gmtile .mp-noart{display:block;width:100%;height:100%;object-fit:cover}#gmini.gmtile .gt-ico{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:34px}#gmini.gmtile .gt-pp{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;min-width:0;padding:0;font-size:13px;display:flex;align-items:center;justify-content:center}
 body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 92px)}body.hasgm .mp-body{padding-bottom:calc(var(--tbh,0px) + 100px)}
 .emdesk .emb{margin-bottom:var(--s3)}.emb-h{display:flex;gap:var(--s3);align-items:baseline;flex-wrap:wrap}.emb-h .dim{flex:1;font-size:var(--t1)}.emb-l{margin:var(--s2) 0 var(--s1);padding-left:22px;line-height:1.5}.emb-l li[data-a]{cursor:pointer}.emb-l li[data-a]:hover{background:var(--sel);color:var(--seltx)}
 .emc{border:2px solid var(--sh);background:var(--win);padding:var(--s2) var(--s3);margin-bottom:var(--s2)}.emc-h{display:flex;justify-content:space-between;gap:var(--s3);align-items:baseline}.emc-h .dim{font-size:var(--t1);text-align:right}
@@ -6973,6 +6974,8 @@ const MPN = !!(window.FMShell && FMShell.musicSet);
 const POD = true;
 let podNav = [{ t: "albums" }], podAlb = store.get("podalb", null), podHearts = store.get("podhearts", []), podPl = store.get("podpl", []), podSt = null, podBusy = "", podAlbums = {}, podSaved = null, podCovers = {};
 let podNowOpen = false, podNowAl = null, podNowScroll = 0, podQ = "", podSheet = null, webBusy = null, webCovers = {};
+let podMin = false;                                          // Music shrunk to the corner tile (▁ in Music)
+["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => { if (typeof podRender === "function") podRender(); }));
 const podServer = (u) => (u && u.indexOf("/") === 0 ? serverUrl() + u : u || "");
 const podTitle = (name) => String(name || "").replace(/\.[a-z0-9]{2,4}$/i, "").replace(/^\d+(-\d+)?\s*[-.]\s*/, "");
 const podTime = (ms) => { const s = Math.max(0, Math.floor((ms || 0) / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
@@ -7775,7 +7778,8 @@ function winPod() {
   if (!podSt) { try { podSt = MP.state(); } catch (e) { podSt = {}; } }
   const s = podNav[podNav.length - 1], tab = podNav[0].t, t = (podSt || {}).track;
   const tabs = [["albums", "Albums"], ["artists", "Artists"], ["playlists", "Playlists"], ["hearts", "Favourites"], ["saved", "Saved"], ["wrap", "Wrap"], ["ht", "Hearing Things"], ["get", "＋ Get"]];
-  const top = '<div class="mp-top"><span class="mp-x" data-a="podclose">✕</span><div class="mp-tabs">' + tabs.map((x) => '<span class="' + (tab === x[0] ? "on" : "") + '" data-a="podtab" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + '</div><span class="mp-x" data-a="podtab" data-arg="search">⌕</span></div>';
+  const fsOk = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled), fsOn = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const top = '<div class="mp-top"><span class="mp-x" data-a="podclose" aria-label="Close">✕</span><span class="mp-x" data-a="podmin" aria-label="Make small">▁</span>' + (fsOk ? '<span class="mp-x" data-a="podfs" aria-label="Full screen">' + (fsOn ? "🗗" : "⛶") + "</span>" : "") + '<div class="mp-tabs">' + tabs.map((x) => '<span class="' + (tab === x[0] ? "on" : "") + '" data-a="podtab" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + '</div><span class="mp-x" data-a="podtab" data-arg="search">⌕</span></div>';
   const back = podNav.length > 1 ? '<div class="mp-back" data-a="podback">‹ Back</div>' : "";
   const mini = t ? '<div class="mp-mini" data-a="podnowopen">' + podImg(t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : t.cover || (!MPN ? webCover(podDir(t.path)) : ""), "xs") + "<div><b>" + esc(t.title) + "</b><span>" + esc(t.artist) + '</span></div><span class="mp-pp" data-a="podcmd" data-arg="toggle">' + ((podSt || {}).playing ? "❚❚" : "▶") + "</span></div>" : "";
   return '<div class="mp' + (t ? " hasmini" : "") + '">' + top + '<div class="mp-body" id="podscr">' + back + podScreen() + "</div>" + mini + (podNowOpen ? podNow() : "") + (podSheet ? podSheetHtml() : "") + "</div>";
@@ -7797,10 +7801,21 @@ document.addEventListener("click", (e) => { if (e.target.closest && e.target.clo
 // (the bottom bar's cover and title open Now Playing through the #gmini click handler below)
 function gmini() {                                           // what's playing, on every screen except Music (it has its own), so he can pause from anywhere
   const el = $("gmini"); if (!el) return;
-  const t = podSt && podSt.track, topK = stack.length ? stack[stack.length - 1].kind : "", homeMf = !stack.length && document.body.classList.contains("mf"), on = !!t && topK !== "ipod" && !homeMf;
+  const t = podSt && podSt.track, topK = stack.length ? stack[stack.length - 1].kind : "", homeMf = !stack.length && document.body.classList.contains("mf");
+  if (topK === "ipod") podMin = false;
+  const tile = podMin && topK !== "ipod", on = !tile && !!t && topK !== "ipod" && !homeMf;
   const mp = $("mfplay"); if (mp) { const h = mfPlayHtml(); if (mp.dataset.h !== h) { mp.dataset.h = h; mp.innerHTML = h; } }   // the big player under the MF home list
   document.body.classList.toggle("hasgm", on);
-  if (!on) { el.innerHTML = ""; el.dataset.k = ""; return; }
+  document.body.classList.toggle("hastile", tile);
+  if (tile) {                                                // Music made small: a tile in the corner, tap it and Music comes back
+    gmLift();
+    const k = "tile|" + (t ? [t.path, podSt.playing, gmCover(t)].join("|") : "");
+    if (el.dataset.k === k) return; el.dataset.k = k; el.className = "gmtile";
+    el.innerHTML = '<span class="gt-art" aria-label="Open Music">' + (t ? podImg(gmCover(t), "xs") : '<span class="gt-ico">🎧</span>') + "</span>" +
+      (t ? '<button class="btn gt-pp" data-gm="toggle" aria-label="' + (podSt.playing ? "Pause" : "Play") + '">' + (podSt.playing ? "❚❚" : "▶") + "</button>" : "");
+    return;
+  }
+  if (!on) { el.innerHTML = ""; el.dataset.k = ""; el.className = ""; return; }
   gmLift();
   const cover = gmCover(t);
   const key = [t.path, podSt.playing, cover].join("|");
@@ -7821,6 +7836,7 @@ document.addEventListener("click", (e) => {
   e.stopPropagation(); e.preventDefault();
   const b = e.target.closest("[data-gm]");
   if (b) { try { MP.cmd(b.dataset.gm); } catch (x) {} return; }
+  if (g.classList.contains("gmtile")) { podMin = false; return open_("ipod"); }
   window.fmShellNowPlaying();
 }, true);
 window.fmShellMusic = (json) => {                         // the player changed (or a second went by while playing)
@@ -7862,7 +7878,11 @@ function podSongAt(ref) {                                  // "al:3" / "pl:2" / 
 async function podAct(a, arg) {
   const s = podNav[podNav.length - 1];
   if (a !== "podcmd") podFeel();
-  if (a === "podclose") { podNowOpen = false; podSheet = null; return back(); }
+  if (a === "podclose") { podNowOpen = false; podSheet = null; podMin = false; return back(); }
+  if (a === "podmin") { podNowOpen = false; podSheet = null; podMin = true; return back(); }   // 12 Dec: small in the corner, tap it to come back
+  if (a === "podfs") { const d = document, on = d.fullscreenElement || d.webkitFullscreenElement, el = d.documentElement;
+    try { const r = on ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+    return; }
   if (a === "podback") { if (!podBack()) back(); return; }
   if (a === "podopen") return open_("ipod");
   if (a === "podtab") { podNav = [{ t: arg }]; if (arg === "get") { mzSync.last = Date.now(); mzSync(); } podSheet = null; if (arg === "playlists") podLoadPl(); if (arg === "wrap") playsSync(); podRender(); const b = $("podscr"); if (b) b.scrollTop = 0; if (arg === "search") setTimeout(() => $("mpq") && $("mpq").focus(), 50); return; }
@@ -9766,7 +9786,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("b149282d51") ? "app b149282d51" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("bd3a8cd94f") ? "app bd3a8cd94f" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
