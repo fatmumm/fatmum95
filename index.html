@@ -54,6 +54,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 12px 24px;scrollbar-width:none}.mp-body::-webkit-scrollbar{display:none}
 .mp-back{color:var(--mdim);font-size:15px;padding:6px 0 10px;cursor:pointer}
 .mp-msg{color:var(--mdim);padding:18px 4px;font-size:14px;text-align:center}.mp-msg.dim,.mp .dim{color:var(--mdim)}
+.dp .sn-tile{background:var(--win)}.dp-it .dp-ck{flex:none;font-size:22px;line-height:1;padding:2px 10px 2px 0;cursor:pointer}.dp-it.got .lab{text-decoration:line-through;opacity:.55}.dp-notes{margin-top:var(--s2);white-space:pre-wrap;font-size:var(--t2)}.dp-two{display:grid;grid-template-columns:90px 1fr;gap:var(--s2)}.dp-ed .btn{margin-top:var(--s2)}
 .rx-mag{margin:var(--s2) calc(-1 * var(--s2)) 0;background:#fbfaf7;color:#1d1d1b;padding:0 0 18px;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .rx-hero{position:relative;display:flex;align-items:center;justify-content:center;min-height:300px;background:#222;overflow:hidden;cursor:pointer;text-align:center}.rx-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}.rx-hero.rx-none{background:#2f4a55}
 .rx-hx{position:relative;max-width:640px;padding:36px 22px;color:#fff}.rx-hx h2{font:500 clamp(28px,5vw,48px)/1.08 "Iowan Old Style","Palatino Linotype",Georgia,serif;margin:0 0 14px;letter-spacing:-.01em;text-transform:none}.rx-hx p{font-size:16px;line-height:1.4;margin:0 auto 12px;max-width:440px}.rx-hx .rx-lab{justify-content:center;color:#fff}
@@ -2129,7 +2130,7 @@ async function nsrv(path, body, ms) {
 // Loading the app never sends anything: only his own changes do, so a wiped or new device can't overwrite good data.
 const KV_KEYS = ["prefs", "tlog", "twhat", "tfri", "tshorts", "tbest", "plans", "plantpl", "links", "ideas", "ideasgone", "t3log", "t3pick", "t3seen", "t3today", "t3plus",
   "ctodo", "eisurg", "rings", "snmake", "sheetmo", "coffee", "tatdone", "flpick", "frfav", "frxf", "fredit", "frboards", "refopt", "hookdraft",
-  "rhide", "beanhide", "beanseen", "admhide", "seenClients", "tvpos", "nfolders", "tvaddons", "tvrecent", "rxfavs", "rxhide"];   // not "use": usage counts are per device, the server adds them up
+  "rhide", "beanhide", "beanseen", "admhide", "seenClients", "tvpos", "nfolders", "tvaddons", "tvrecent", "rxfavs", "rxhide", "dropplan"];   // not "use": usage counts are per device, the server adds them up
 KV_SET = {}; KV_KEYS.forEach((k) => { KV_SET[k] = 1; });
 const KV_SV = {};                                   // bump a key's number when its shape changes: older apps then only read it
 const KV_SKIP = { prefs: { server: 1 } };            // this device only, inside a synced key
@@ -3444,12 +3445,57 @@ function drNext(c) {                              // plain advice for the next d
 }
 function drRow(left, right, sub) { return '<div class="li"><span class="lab">' + left + (sub ? '<div class="dim">' + sub + "</div>" : "") + '</span><span class="st">' + (right == null ? "" : right) + "</span></div>"; }
 function drSec(title, rows, note) { return '<div class="h">' + title + '</div><div class="lv sunk">' + rows.join("") + "</div>" + (note ? '<div class="sn-note">' + note + "</div>" : ""); }
+// ── 📋 the next drop's plan (12 Dec): what to buy, how many, price, break-even. Synced key "dropplan", never in Shopify ──
+let DRNEW_PRE = null;
+const DR_PLAN0 = () => ({ name: "Everyday tee", shirt: "AS Colour Block Tubular 5058", price: 25, sell: 30, spares: 2, sizes: "M 10 · L 12 · XL 10",
+  notes: "Pay off the Amex (£338) first. Buy the press before Fri 18 Dec, Screen Print World's last next-day order. Email-first launch, same as Better Together.",
+  items: [{ id: "press", name: "Riley Hopkins 150 press, 1 colour 1 station", cost: 330, url: "https://screenprintworld.co.uk/products/hopkins-junior-manual-screen-printing-press-1-colour-1-station" },
+    { id: "screen", name: "Screen, reused re-meshed aluminium frame (Print Club London)", cost: 60, url: "https://printclublondon.com/shop/reused-re-meshed-aluminium-frames/" },
+    { id: "blanks", name: "32 AS Colour Block Tubular 5058 blanks (2 are misprint spares)", cost: 135.94, url: "" },
+    { id: "reclaim", name: "Screen reclaim liquid", cost: null, url: "" },
+    { id: "extras", name: "Ink, labels and wrap (£1.39 a shirt)", cost: 44.48, url: "" }] });
+function drPlan() { let p = store.get("dropplan", null); if (!p || !p.items) { p = DR_PLAN0(); store.set("dropplan", p); } return p; }
+function drPlanCalc(p) {
+  const n = (x) => Number(x) || 0, price = n(p.price), kept = price ? price - DR_FEE(price) : 0;
+  const total = p.items.reduce((a, i) => a + n(i.cost), 0), left = p.items.filter((i) => !i.bought).reduce((a, i) => a + n(i.cost), 0);
+  return { kept: kept, total: total, left: left, be: kept ? Math.ceil(total / kept) : null, out: n(p.sell) * kept - total, made: n(p.sell) + n(p.spares), noPrice: p.items.filter((i) => i.cost == null || i.cost === "").length };
+}
+function drPlanHtml() {
+  const p = drPlan(), c = drPlanCalc(p);
+  const rows = p.items.map((i) => '<div class="li dp-it' + (i.bought ? " got" : "") + '" data-id="' + esc(i.id) + '"><span class="dp-ck" data-a="drplanbuy" data-arg="' + esc(i.id) + '" role="checkbox" aria-checked="' + (i.bought ? "true" : "false") + '">' + (i.bought ? "☑" : "☐") + '</span><span class="lab">' + esc(i.name) +
+    (i.url ? ' <a class="link" href="' + esc(i.url) + '" target="_blank" rel="noopener">↗</a>' : "") + '</span><span class="st">' + (i.cost == null || i.cost === "" ? '<span class="dim">£?</span>' : drGBP(Number(i.cost))) + "</span></div>").join("");
+  return '<div class="h">📋 Next drop</div><div class="card sunk dp"><b>' + esc(p.name) + "</b>" + '<div class="dim">' + esc(p.shirt) + " · £" + esc(String(p.price)) + " each</div>" +
+    '<div class="dim">' + c.made + " blanks: " + esc(String(p.sell)) + " to sell + " + esc(String(p.spares)) + " spare" + (Number(p.spares) === 1 ? "" : "s") + (p.sizes ? " · " + esc(p.sizes) : "") + "</div>" +
+    '<div class="sn-tiles" style="margin-top:var(--s2)"><div class="card sn-tile"><b>' + drGBP(c.total) + '</b><span>to spend</span></div><div class="card sn-tile"><b>' + (c.be == null ? "–" : c.be) + '</b><span>to break even</span></div><div class="card sn-tile"><b>' + drGBP(c.out) + "</b><span>if all " + esc(String(p.sell)) + " sell</span></div></div>" +
+    '<div class="lv sunk" style="margin-top:var(--s2)">' + rows + "</div>" +
+    '<div class="sn-note" id="dpleft">' + drPlanLeft(c) + "</div>" +
+    (p.notes ? '<div class="dp-notes">' + esc(p.notes) + "</div>" : "") +
+    '<div class="sn-acts"><button class="btn raised" data-a="drplanedit">✏️ Edit plan</button><button class="btn raised" data-a="drplandrop">✓ Turn into a drop</button></div></div>';
+}
+const drPlanLeft = (c) => (c.left > 0 ? "Left to buy: <b>" + drGBP(c.left) + "</b>" : "✓ Everything's bought") + " · you keep " + drGBP(c.kept) + " a shirt after card fees" + (c.noPrice ? " · " + c.noPrice + " item" + (c.noPrice === 1 ? "" : "s") + " with no price yet" : "");
+function winDropPlan() {
+  const p = drPlan(), f = (id, label, v, extra) => '<label class="field">' + label + '</label><input class="inp" id="' + id + '" value="' + esc(v == null ? "" : String(v)) + '"' + (extra || "") + ">";
+  return '<div class="card sunk">' + f("dp_name", "Drop name", p.name) + f("dp_shirt", "Shirt", p.shirt) + f("dp_price", "Price each, £", p.price, ' inputmode="decimal"') +
+    f("dp_sell", "How many to sell", p.sell, ' inputmode="numeric"') + f("dp_spares", "Spare blanks for misprints", p.spares, ' inputmode="numeric"') + f("dp_sizes", "Size split", p.sizes, ' placeholder="M 10 · L 12 · XL 10"') +
+    '<label class="field">Notes</label><textarea class="inp" id="dp_notes" rows="3">' + esc(p.notes || "") + "</textarea></div>" +
+    '<div class="h">To buy</div>' + p.items.map((i) => '<div class="card sunk dp-ed">' + f("dpn_" + i.id, "Item", i.name) + '<div class="dp-two">' + f("dpc_" + i.id, "£", i.cost, ' inputmode="decimal" placeholder="?"') + f("dpu_" + i.id, "Link", i.url, ' placeholder="https://…"') + "</div>" +
+      '<button class="btn raised" data-a="drplanrm" data-arg="' + esc(i.id) + '">🗑 Remove</button></div>').join("") +
+    '<div class="sn-acts"><button class="btn raised" data-a="drplanadd">＋ Add item</button><button class="btn raised" data-a="drplansave"><b>Save</b></button></div>';
+}
+function drPlanRead() {                                    // the edit screen → the plan (so ＋ / 🗑 never lose what he typed)
+  const p = drPlan(), v = (k) => { const el = document.getElementById(k); return el ? el.value : null; }, num = (x) => { const t = String(x == null ? "" : x).replace(/[£,\s]/g, ""); return t === "" ? null : Number(t); };
+  if (v("dp_name") == null) return p;
+  p.name = v("dp_name").trim() || "Next drop"; p.shirt = v("dp_shirt").trim(); p.price = num(v("dp_price")) || 0; p.sell = num(v("dp_sell")) || 0; p.spares = num(v("dp_spares")) || 0;
+  p.sizes = v("dp_sizes").trim(); p.notes = v("dp_notes").trim();
+  p.items.forEach((i) => { if (v("dpn_" + i.id) != null) { i.name = v("dpn_" + i.id).trim() || "Item"; const c = num(v("dpc_" + i.id)); i.cost = c == null || isNaN(c) ? null : c; i.url = v("dpu_" + i.id).trim(); } });
+  return p;
+}
 function winDrops() {
   if (!DROPS && !drBusy && !drErr) setTimeout(drLoad, 0);
   if (!DROPS) return '<div class="card sunk">' + (drErr ? "⚠ " + esc(drErr) + '<br><br><button class="btn raised" data-a="drrefresh">Try again</button>' : "Loading your drops…") + "</div>";
   const list = Object.values(DROPS).sort((a, b) => Date.parse(b.since) - Date.parse(a.since));
   list.forEach((d) => { if (!DROPST[d.id] && !drStBusy[d.id] && !drStErr[d.id]) setTimeout(() => drStLoad(d.id), 0); });
-  let h = "";
+  let h = drPlanHtml();
   const done = list.filter((d) => DROPST[d.id]).map((d) => [d, drCalc(d, DROPST[d.id])]);
   if (done.length) {
     h += '<div class="h">Compare</div><div class="dr-scroll"><table class="soc-tbl dr-tbl"><tr><th>Drop</th><th>Made</th><th>Sold</th><th>Half gone</th><th>Sold out</th><th>Profit</th><th>Email buy rate</th><th>Sign-ups</th><th>Unsubs</th><th>Tips</th></tr>' +
@@ -3510,7 +3556,7 @@ function winDrop(id) {
 }
 const drLocal = (iso) => { const t = new Date(iso); if (isNaN(t)) return ""; const p = (n) => String(n).padStart(2, "0"); return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate()) + "T" + p(t.getHours()) + ":" + p(t.getMinutes()); };
 function winDropEdit(id) {
-  const d = id === "new" ? { id: "", name: "", handle: "", since: new Date().toISOString(), tag: "", cost: "", made: "" } : DROPS && DROPS[id];
+  const d = id === "new" ? { id: "", name: (DRNEW_PRE && DRNEW_PRE.name) || "", handle: "", since: new Date().toISOString(), tag: "", cost: DRNEW_PRE ? DRNEW_PRE.cost : "", made: (DRNEW_PRE && DRNEW_PRE.made) || "" } : DROPS && DROPS[id];
   if (!d) return '<div class="card sunk">That drop isn\'t here any more.</div>';
   if (!DRPROD) { DRPROD = []; call("nlProducts", KEY).then((r) => { DRPROD = (r && r.products) || []; if (drTop("dropedit")) render(); }).catch(() => {}); }
   const prods = DRPROD.slice();
@@ -3526,7 +3572,22 @@ function winDropEdit(id) {
 }
 async function drAct(a, arg) {
   if (a === "dropen") return open_("drop", arg);
-  if (a === "drnew") return open_("dropedit", "new");
+  if (a === "drnew") { DRNEW_PRE = null; return open_("dropedit", "new"); }
+  if (a === "drplanedit") return open_("dropplan");
+  if (a === "drplanbuy") {                                  // tick in place: no redraw, the page stays still
+    const p = drPlan(), it = p.items.find((i) => i.id === arg); if (!it) return;
+    it.bought = !it.bought; store.set("dropplan", p);
+    document.querySelectorAll('.dp-it[data-id="' + arg + '"]').forEach((row) => { row.classList.toggle("got", it.bought); const ck = row.querySelector(".dp-ck"); if (ck) { ck.textContent = it.bought ? "☑" : "☐"; ck.setAttribute("aria-checked", it.bought ? "true" : "false"); } });
+    const l = document.getElementById("dpleft"); if (l) l.innerHTML = drPlanLeft(drPlanCalc(p));
+    return;
+  }
+  if (a === "drplanadd") { const p = drPlanRead(); p.items.push({ id: "i" + Date.now().toString(36), name: "", cost: null, url: "" }); store.set("dropplan", p); render.noKeep = true; render(); return; }
+  if (a === "drplanrm") {
+    const p = drPlanRead(), it = p.items.find((i) => i.id === arg); store.set("dropplan", p);
+    return dialog("Remove " + esc((it && it.name) || "this item") + " from the plan?", [["Remove", () => { const q = drPlan(); q.items = q.items.filter((i) => i.id !== arg); store.set("dropplan", q); render.noKeep = true; render(); }, 1], ["Cancel"]], "📋", { title: "Are you sure?" });
+  }
+  if (a === "drplansave") { store.set("dropplan", drPlanRead()); return back(); }
+  if (a === "drplandrop") { const p = drPlan(), c = drPlanCalc(p); DRNEW_PRE = { name: p.name, cost: Math.round(c.total * 100) / 100, made: "" }; return open_("dropedit", "new"); }
   if (a === "dredit") return open_("dropedit", arg);
   if (a === "drload") { drStErr[arg] = ""; render(); return drStLoad(arg, true); }
   if (a === "drrefresh") {
@@ -8916,6 +8977,7 @@ function winTitle(w) {
   if (w.kind === "frsim") return "Similar";
   if (w.kind === "drop") return (DROPS && DROPS[w.arg] && DROPS[w.arg].name) || "Drop";
   if (w.kind === "dropedit") return w.arg === "new" ? "New drop" : "Edit drop";
+  if (w.kind === "dropplan") return "Next drop plan";
   if (w.kind === "review") return "Friday review";
   if (w.kind === "statsold") return "Tracker by month";
   if (w.kind === "frcrop") return "Re-crop";
@@ -9260,7 +9322,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, orders: winOrders, drops: winDrops, drop: winDrop, dropedit: winDropEdit, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
+    snail: winSnail, orders: winOrders, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -9868,7 +9930,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("e7ba9add7c") ? "app e7ba9add7c" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("f6d167ce59") ? "app f6d167ce59" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -10875,7 +10937,7 @@ document.addEventListener("click", async (e) => {
   else if (["snrefresh", "snpdf", "snprinted", "sntopup", "snrm", "snunrm", "snunadd", "snundo", "snsince", "snadd", "snartmode", "snartoff"].includes(a)) snAct(a, arg);
   else if (a === "snmkedit" || a === "snmkspare") snMakeAct(a, arg);
   else if (a.startsWith("ord")) ordAct(a, arg);
-  else if (["dropen", "drnew", "dredit", "drload", "drrefresh", "drfreeze", "drunfreeze", "dresave", "dredel"].includes(a)) drAct(a, arg);
+  else if (["dropen", "drnew", "dredit", "drload", "drrefresh", "drfreeze", "drunfreeze", "dresave", "dredel", "drplanedit", "drplanbuy", "drplanadd", "drplanrm", "drplansave", "drplandrop"].includes(a)) drAct(a, arg);
   else if (a === "snpack") snPackAct(arg);
   else if (a === "sncsvoff") { store.set("sncsv", null); store.set("sncsvoffat", Date.now()); render(); snSave({ do: "csv", csv: { off: true } }); }
   else if (["blrefresh", "bledit", "blcancel", "blreset", "blsave", "blopen", "blmark", "blspend", "bltags", "blback", "bltag1", "blkeys", "blconnect", "blpaste", "bltab", "blper"].includes(a)) blAct(a, arg);
