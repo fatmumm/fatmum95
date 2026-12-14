@@ -55,7 +55,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-back{color:var(--mdim);font-size:15px;padding:6px 0 10px;cursor:pointer}
 .mp-msg{color:var(--mdim);padding:18px 4px;font-size:14px;text-align:center}.mp-msg.dim,.mp .dim{color:var(--mdim)}
 .gu-who b{font-size:var(--t3)}.gu-st{font-size:var(--t1);margin-bottom:var(--s1)}.gu-note{white-space:pre-wrap;margin-top:var(--s1);font-size:var(--t2)}.gu-mh{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:var(--s2) 0}.gu-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:var(--s2)}.gu-cal i{font-style:normal;text-align:center;font-size:var(--t1);opacity:.7}.gu-d{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:2px;border:2px solid #000;background:var(--win);font:inherit;color:#000;cursor:pointer}.gu-d b{font-size:var(--t2)}.gu-d span{font-size:11px}.gu-d.ok{background:#c9f2cf}.gu-d.wk{background:#fff2a8}.gu-d.full{background:#ddd;color:#777}.gu-d.past{border-color:transparent;background:none;color:#aaa;cursor:default}.gu-d.pick{background:#1a7f37;color:#fff}.gu-d.bad{background:#d00000;color:#fff}.hubs{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-bottom:var(--s3)}.hub{position:relative;padding:14px 8px 12px;text-align:center;cursor:pointer;background:var(--win)}.hub .e{font-size:34px;line-height:1.1}.hub b{display:block;margin-top:4px}.hub .hubn{position:absolute;top:6px;right:6px;display:block;margin:0;background:#d00000;color:#fff}
-.hneed-h{font-weight:700;margin:var(--s3) 0 var(--s1);cursor:pointer}.hubtabs{margin:-2px 0 var(--s3)}.hubtabs .hb{background:#d00000;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:3px}
+.hneed-h{font-weight:700;margin:var(--s3) 0 var(--s1);display:flex;justify-content:space-between;align-items:center}.hneed-h .link{font-weight:normal;font-size:13px;cursor:pointer}.hubtabs{margin:-2px 0 var(--s3)}.hubtabs .hb{background:#d00000;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:3px}
 .gu-mh{background:#000;color:#fff;font-weight:700;padding:4px 8px;font-size:13px}.gs-day{align-items:flex-start}.gs-day b{min-width:78px}.gs-ppl{display:flex;flex-wrap:wrap;gap:3px;flex:1;justify-content:flex-start!important}.gs-p{font-style:normal;font-size:12px;padding:2px 6px;border:1px solid #0005;color:#000;white-space:nowrap}.gs-p.gu{background:#ffd9b3;cursor:pointer}.gs-p.re{background:#dbe7ff}.gs-p.me{background:#eee}.gs-none{font-style:normal;font-size:12px;color:#666}.gs-day em{font-style:normal;font-size:12px;white-space:nowrap;color:#555;min-width:62px;text-align:right}.gs-day em.ok{color:#1a7f37;font-weight:700}
 .gs-glance{background:#fff;color:#000;line-height:1.5}.gs-glance div+div{margin-top:6px}.gs-chartbox{background:#fff;color:#000}.gs-chart{width:100%;height:auto;display:block}.gs-chart .gl{stroke:#0001;stroke-width:1}.gs-chart .ax{stroke:#000;stroke-width:1}.gs-chart .gt{font-size:9px;fill:#777}.gs-chart .br{fill:#2a78d6}.gs-chart .bg{fill:#e07b28}.gs-chart .bt{font-size:10px;fill:#000;text-anchor:middle;font-weight:700}.gs-chart .bx{font-size:10px;fill:#333;text-anchor:middle}.gs-chart .bx.now{font-weight:700;fill:#000}.gs-chart .bf{font-size:8px;fill:#888;text-anchor:middle}.gs-chart .sel{fill:none;stroke:#000;stroke-width:1.5;stroke-dasharray:3 2}
 .gs-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:6px}.gs-leg i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}.gs-leg .lg{background:#e07b28}.gs-leg .lr{background:#2a78d6}.gs-leg .dim{color:#666}.gs-sel{margin-top:8px;font-size:13px;border-top:1px solid #0002;padding-top:6px}
@@ -3963,8 +3963,10 @@ async function gsLoad(which, force) {
 }
 function gsNeed() {                                            // Good Soup things waiting on him. act = counts on the red number
   const out = [], now = Date.now(), t = todayISO();
-  Object.values(GU || {}).forEach((g) => {
+  const all = Object.values(GU || {}), em = (g) => String(g.email || "").toLowerCase();
+  all.forEach((g) => {
     const s = guStage(g), who = g.name || (g.handle ? "@" + g.handle : g.email || "Someone");
+    if (s === "new" && em(g) && all.some((x) => x !== g && em(x) === em(g) && guStage(x) !== "new")) return;   // a stray second card for the same person
     if (s === "new") out.push({ act: 1, icon: "🆕", text: who + " wants a guest spot. Check their work", kind: "guest", arg: g.id });
     else if (s === "late") out.push({ act: 1, icon: "⏰", text: who + ": 24 hours are up and no deposit yet", kind: "guest", arg: g.id });
     else if (s === "hold" && guUntil(g) - now < 6 * 36e5) out.push({ act: 1, icon: "⏳", text: who + "'s hold ends at " + new Date(guUntil(g)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), kind: "guest", arg: g.id });
@@ -4044,22 +4046,27 @@ function hubHome() {
     return '<div class="hub raised" data-a="hub" data-arg="' + k + '"><div class="e">' + HUBS[k][0] + "</div><b>" + esc(HUBS[k][1]) + "</b>" + (n ? '<b class="badge hubn">' + n + "</b>" : "") + "</div>"; }).join("") + "</div>";
   return h + hubNeed();
 }
+function needHead(k, label) {                                  // 14 Dec: each section folds on its own (remembered). "open ›" goes to that app
+  const shut = (store.get("needsec", {}) || {})[k], n = hubCount(k);
+  return '<div class="hneed-h"><span data-a="needsec" data-arg="' + k + '" style="cursor:pointer">' + (shut ? "▸ " : "▾ ") + label + (n ? " (" + n + ")" : "") + '</span><span class="link" data-a="hub" data-arg="' + k + '">open ›</span></div>' + (shut ? "<!--fold-->" : "");
+}
 function hubNeed() {                                           // one "needs you" list across all four apps
   const sec = [];
-  if (adminItems().length) sec.push('<div class="hneed-h" data-a="hub" data-arg="hfm">💀 Fat Mum</div>' + winAdmin());
-  const gl = gsNeed(); if (gl.length) sec.push('<div class="hneed-h" data-a="hub" data-arg="hgs">🍲 Good Soup</div><div class="lv sunk">' + gl.map(gsRow).join("") + "</div>");
+  if (adminItems().length) sec.push(needHead("hfm", "💀 Fat Mum") + '' + winAdmin());
+  const gl = gsNeed(); if (gl.length) sec.push(needHead("hgs", "🍲 Good Soup") + '<div class="lv sunk">' + gl.map(gsRow).join("") + "</div>");
   const shop = []; let oc = 0; try { oc = badge("orders"); } catch (e) {}
   if (oc) shop.push({ icon: "📦", text: oc + " order" + (oc > 1 ? "s" : "") + " to pack", kind: "orders" });
   try { const lt = leadTodo().length; if (lt) shop.push({ icon: "📈", text: lt + " guide to-do" + (lt > 1 ? "s" : ""), kind: "leads" }); } catch (e) {}
-  if (shop.length) sec.push('<div class="hneed-h" data-a="hub" data-arg="hshop">👕 Shop</div><div class="lv sunk">' + shop.map(gsRow).join("") + "</div>");
+  if (shop.length) sec.push(needHead("hshop", "👕 Shop") + '<div class="lv sunk">' + shop.map(gsRow).join("") + "</div>");
   let t3 = ""; try { t3 = t3Card(); } catch (e) {}
-  if (t3 && t3.replace(/<[^>]*>/g, "").trim()) sec.push('<div class="hneed-h" data-a="hub" data-arg="hme">🙂 Me</div>' + t3);
+  if (t3 && t3.replace(/<[^>]*>/g, "").trim()) sec.push(needHead("hme", "🙂 Me") + '' + t3);
   const shut = store.get("needshut", false), n = Object.keys(HUBS).reduce((t, k) => t + hubCount(k), 0);   // 14 Dec: tap the heading to fold it away (remembered)
   return '<div class="h hneed-top" data-a="needfold" style="cursor:pointer">' + (shut ? "▸" : "▾") + " 📋 Needs you" + (shut && n ? " (" + n + ")" : "") + "</div>" +
-    (shut ? "" : sec.join("") || '<div class="card sunk">Nothing needs you. Go draw something 🎨</div>');
+    (shut ? "" : sec.map((x) => x.indexOf("<!--fold-->") >= 0 ? x.slice(0, x.indexOf("<!--fold-->")) : x).join("") || '<div class="card sunk">Nothing needs you. Go draw something 🎨</div>');
 }
 function hubAction(a, arg) {
   if (a === "hub") { hubOpen(arg); return true; }
+  if (a === "needsec") { const f = store.get("needsec", {}) || {}; f[arg] = !f[arg]; store.set("needsec", f); render(); return true; }
   if (a === "needfold") { store.set("needshut", !store.get("needshut", false)); render(); return true; }
   if (a === "hubtab") { const [h, id] = String(arg).split("|"); hubGo(h, id); return true; }
   if (a === "gsgo") { const [k, i] = String(arg).split("|"); open_(k, i || undefined); return true; }
@@ -10378,6 +10385,23 @@ function todoView() {
   }
   return v;
 }
+// 📦 14 Dec, his ask ("this is most important"): orders waiting → "Pack orders" and "Send orders" go on today's to-do by themselves, urgent.
+// Never doubled: skipped while one is still open, and at most once a day each (tick it and it won't come back until tomorrow)
+function orderTodos() {
+  const v = todoView(); if (!v) return;
+  let n = 0; try { n = badge("orders") || 0; } catch (e) {}
+  if (!n) return;
+  const t = todayISO(), mark = store.get("ordtodo", {}) || {}, norm = (x) => String(x || "").replace(/\s*!\d\s*$/, "").trim().toLowerCase();
+  let added = 0;
+  ["Pack orders", "Send orders"].forEach((name, i) => {
+    if (mark[name] === t || v.tasks.some((x) => !x.done && norm(x.title || x.text) === name.toLowerCase())) return;
+    mark[name] = t; added++;
+    todoChange({ kind: "add", text: name + " !5", due: t, cid: "p" + Date.now().toString(36) + "o" + i });
+  });
+  store.set("ordtodo", mark);
+  if (added) toast("📦 " + n + " order" + (n > 1 ? "s" : "") + " waiting: added to today's to-do");
+}
+setTimeout(orderTodos, 8000); setInterval(orderTodos, 120000);
 function todoChange(c) {
   c.id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
   c.at = new Date().toISOString().slice(0, 19);
@@ -10514,7 +10538,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("09ce8a1726") ? "app 09ce8a1726" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("50e40a8f47") ? "app 50e40a8f47" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
