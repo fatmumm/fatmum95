@@ -510,7 +510,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
 const GS_FNS = ["gsList", "gsThread", "gsSend", "gsAct"];   // 🍲 these go to the Good Soup Studio mail door, never the office
-const OFFICE_ONLY = ["studioDoor", "guestFree", "guestsList", "guestSave", "guestHold", "guestRelease", "guestPaid", "ordersGet", "ordersSend", "ordersMail", "mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "glanceGet"];   // these live only in the office script
+const OFFICE_ONLY = ["studioDoor", "guestFree", "guestsList", "guestSave", "guestHold", "guestRelease", "guestPaid", "guestAdopt", "ordersGet", "ordersSend", "ordersMail", "mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "glanceGet"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (GS_FNS.includes(fn)) {                                   // 🍲 studio mail: its own door + its own key, the phone key never goes there
@@ -3557,7 +3557,7 @@ function guPut(g, label) {                                     // saved here at 
   g.at = Date.now(); GU = GU || {}; GU[g.id] = g; guKeep();
   enqueue({ fn: "guestSave", args: [KEY, g], label: "🍲 " + (label || "Guest") + " · " + (g.name || "@" + g.handle) });
 }
-const guFirst = (g) => titleCase(String(g.name || "").trim().split(/\s+/)[0] || "") || "there";
+const guFirst = (g) => { const nick = String(g.name || "").match(/\(([^)]+)\)/); return nick ? nick[1].trim() : titleCase(String(g.name || "").trim().split(/\s+/)[0] || "") || "there"; };   // "Isabel Leonel (Bel)" → Bel
 const guLast = (g) => (g.slots || []).map((s) => s.day).sort().slice(-1)[0] || "";
 function guStage(g) {
   if (g.stage === "booked" && guLast(g) && guLast(g) < todayISO()) return "done";
@@ -3621,12 +3621,13 @@ const GU_TEXT = {
     "Here's the Good Soup Studio guest spot info pack with everything you need to know for the day: " + (GUL.pack || "[info pack link]") + "\n\n" +
     "Hygiene form (please fill in before your spot): " + GU_FORMS.hygiene + "\nEnd of day payment form (at the end of your spot <3): " + GU_FORMS.pay + "\n\nAny questions, just reply here :D\n\nBest,",
   no: (g) => "Hey " + guFirst(g) + ",\n\nThank you so much for reaching out and for thinking of us! We've had a look and unfortunately we don't think it's the right fit for the studio at the moment.\n\nWishing you all the best with your work, and thanks again for getting in touch.\n\nBest,",
+  still: (g) => "Hey " + guFirst(g) + ",\n\nYes, " + guWhenWords(g.slots || []) + ((g.slots || []).length > 1 ? " are" : " is") + " still free and held for you! Please send the deposit within the next 24 hours to lock it in, with " + guRef(((g.slots || [])[0] || { day: todayISO() }).day) + " in the comment :D\n\nBest,",
   other: (g, taken, days) => "Hey " + guFirst(g) + ",\n\nSorry, " + taken + (taken.indexOf(" and ") > 0 ? " are" : " is") + " already taken now. Would any of these work instead?\n" + (days || "") + "\n\n" +
     (GUL.sheet ? "You can see everything that's free here: " + GUL.sheet + "\n\n" : "") + "Best,"
 };
-const GU_MAIL = { yes: ["✅ Approve", "Dates + info"], dep: ["🔒 Deposit email", "Deposit info"], pack: ["📦 Info pack", "Info pack"], no: ["✖ Say no", "Polite no"], other: ["📅 Other dates", "Other dates"] };
+const GU_MAIL = { still: ["✅ Still yours", "Still yours"], yes: ["✅ Approve", "Dates + info"], dep: ["🔒 Deposit email", "Deposit info"], pack: ["📦 Info pack", "Info pack"], no: ["✖ Say no", "Polite no"], other: ["📅 Other dates", "Other dates"] };
 function guMail(g, kind, body, after) {                        // opens the email, filled in. Send = Good Soup's outbox. after() runs when he presses Send
-  const subj = { yes: "Guest spot at Good Soup Studio", dep: "Your guest spot deposit", pack: "Your Good Soup guest spot info pack", no: "Guest spot at Good Soup Studio", other: "Guest spot dates" }[kind];
+  const subj = { still: "Your guest spot dates", yes: "Guest spot at Good Soup Studio", dep: "Your guest spot deposit", pack: "Your Good Soup guest spot info pack", no: "Guest spot at Good Soup Studio", other: "Guest spot dates" }[kind];
   dialog('<div class="mas">🍲 From <b>Good Soup Studio</b> to ' + esc(g.name || g.email) + " &lt;" + esc(g.email || "no email") + "&gt;" + (g.thread ? ", in their email thread" : "") + ". Signed Aron, <i>Good Soup Studio owner</i></div>" +
     '<textarea class="inp" id="gumb" style="height:320px;margin-top:var(--s2)">' + esc(body) + "</textarea>",
     [["Send", () => {
@@ -3650,18 +3651,40 @@ function guFromThread(id) {                                    // 🍲 Guest req
   let month = "";
   if (ml) { const mi = GU_MONTHS.findIndex((m) => m.startsWith(ml[1].slice(0, 3))); let y = now.getFullYear(); if (mi < now.getMonth()) y++; month = y + "-" + String(mi + 1).padStart(2, "0"); }
   return { id: "g-" + Date.now().toString(36), name: (them ? them.from : meta.from || "").replace(/<.*$/, "").replace(/"/g, "").trim(), email: them ? them.email : meta.email || "",
-           handle: hm ? hm[1].replace(/\.$/, "") : "", month: month, thread: id, stage: "new", made: Date.now() };
+           handle: hm ? hm[1].replace(/\.$/, "") : "", month: month, thread: id, made: Date.now(),
+           stage: "new", upto: guGuess(t) };
+}
+function guGuess(t) {                                         // where a thread is up to: more than one email = already going (his rule)
+  if (!t || t.messages.length <= 1) return "new";
+  const mine = t.messages.filter((m) => m.fromMe).map((m) => m.text || "").join("\n");
+  return /deposit/i.test(mine) ? "held" : "sent";
+}
+async function guAdopt(g) {                                    // already held before the app: find their @handle on the studio calendars
+  try {
+    const s = await call("guestSave", KEY, g); if (s && s.guests) { GU = s.guests; guKeep(); }
+    const r = await call("guestAdopt", KEY, g.id);
+    if (r && r.error) throw new Error(r.error);
+    if (r && r.ok) { GU = r.guests; guKeep(); toast("Found " + r.found + (r.found === 1 ? " day" : " days") + " for @" + g.handle + " on the calendars ✓"); }
+    else toast("Couldn't find @" + g.handle + " on the studio calendars. Check the handle matches the calendar, then tap 🔗 Find their held dates.");
+  } catch (e) { toast(e instanceof NetErr ? "📵 Needs signal to check the calendars." : "⚠ " + e.message); }
+  render();
 }
 function guEdit(g, isNew) {
   dialog('<label class="field">Name</label><input class="inp" id="gu_n" value="' + esc(g.name || "") + '">' +
     '<label class="field">Email</label><input class="inp" id="gu_e" inputmode="email" autocapitalize="off" value="' + esc(g.email || "") + '">' +
     '<label class="field">Instagram</label><input class="inp" id="gu_h" autocapitalize="off" placeholder="@their.handle" value="' + esc(g.handle ? "@" + g.handle : "") + '">' +
     '<label class="field">Month they want</label><input class="inp" id="gu_m" type="month" value="' + esc(g.month || "") + '">' +
-    '<label class="field">Notes</label><textarea class="inp" id="gu_o" style="height:70px">' + esc(g.note || "") + "</textarea>",
+    '<label class="field">Notes</label><textarea class="inp" id="gu_o" style="height:70px">' + esc(g.note || "") + "</textarea>" +
+    (isNew ? '<label class="field">Where are you up to?</label><select class="inp" id="gu_u">' + [["new", "New, I haven't replied yet"], ["sent", "Approved, I've sent the dates + info"], ["held", "Dates held on the calendar, waiting on or got the deposit"]].map((o) => '<option value="' + o[0] + '"' + ((g.upto || "new") === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select>" : ""),
     [["Save", () => {
       const h = $("gu_h").value.trim().replace(/^.*instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, "");
       if (h && !/^[A-Za-z0-9._]{1,40}$/.test(h)) { toast("That Instagram handle looks odd. Letters, numbers, dots and _ only."); return false; }
       Object.assign(g, { name: $("gu_n").value.trim(), email: $("gu_e").value.trim(), handle: h, month: $("gu_m").value, note: $("gu_o").value.trim() });
+      const upto = isNew && $("gu_u") ? $("gu_u").value : "";
+      delete g.upto;
+      if (upto === "sent" || upto === "held") g.stage = "sent";
+      if (upto === "held" && !h) { toast("Add their Instagram handle so I can find their dates on the calendar."); return false; }
+      if (upto === "held") { GU = GU || {}; GU[g.id] = g; guKeep(); open_("guest", g.id); toast("Finding their dates on the calendars…"); guAdopt(g); return; }
       guPut(g, isNew ? "New guest" : "Guest edit");
       if (isNew) open_("guest", g.id); else render();
     }, 1], ["Cancel"]], "🍲", { title: isNew ? "New guest" : "Edit guest" });
@@ -3720,6 +3743,7 @@ function winGuest(id) {
       h += bad.length ? '<div class="sn-acts one"><button class="btn raised main" data-a="guother" data-arg="' + esc(id) + '"><b>📅 Ask for other dates</b></button></div>'
         : '<div class="sn-acts one"><button class="btn raised main" data-a="guhold" data-arg="' + esc(id) + '"' + (guHoldBusy ? " disabled" : "") + "><b>" + (guHoldBusy ? "Checking the calendars…" : "🔒 Hold these + deposit email") + "</b></button></div>";
     }
+    if (g.handle) h += '<div class="row"><button class="btn raised" data-a="guadopt" data-arg="' + esc(id) + '">🔗 Already held? Find their dates on the calendar</button></div>';
     h += '<div class="row"><button class="btn raised" data-a="guresend" data-arg="' + esc(id) + '">📨 Send dates again</button><button class="btn raised" data-a="guno" data-arg="' + esc(id) + '">✖ Say no</button></div>';
   }
   if (["hold", "late", "booked", "done"].includes(st)) {
@@ -3729,6 +3753,7 @@ function winGuest(id) {
     if (st === "hold") { const left = Math.max(0, guUntil(g) - Date.now()); h += '<div class="card sunk">🔒 Held for ' + Math.floor(left / 36e5) + "h " + Math.floor(left % 36e5 / 6e4) + "m more.</div>"; }
     if (st === "late") h += '<div class="card sunk bad">⏰ The 24 hours are up and no deposit is marked. Their dates stay held until you choose.</div>';
     if (st === "hold" || st === "late") h += '<div class="sn-acts"><button class="btn raised main" data-a="gupaid" data-arg="' + esc(id) + '"><b>💷 Deposit in</b></button><button class="btn raised" data-a="guextend" data-arg="' + esc(id) + '">＋24 hours</button></div>' +
+      '<div class="row"><button class="btn raised" data-a="gustill" data-arg="' + esc(id) + '">✅ "Still yours" email + 24h</button></div>' +
       '<div class="row"><button class="btn raised" data-a="gudepagain" data-arg="' + esc(id) + '">📨 Deposit email again</button><button class="btn raised" data-a="gufree" data-arg="' + esc(id) + '">Free the dates</button></div>';
     if (st === "booked") h += '<div class="sn-acts one"><button class="btn raised' + (g.sent && g.sent.pack ? "" : " main") + '" data-a="gupack" data-arg="' + esc(id) + '">' + (g.sent && g.sent.pack ? "📦 Info pack sent. Send again" : "<b>📦 Send the info pack</b>") + "</button></div>";
   }
@@ -3834,6 +3859,8 @@ async function guAct(a, arg) {
     guHoldBusy = false; return render();
   }
   if (a === "gudepagain") return guMail(g, "dep", GU_TEXT.dep(g));
+  if (a === "guadopt") { toast("Finding their dates on the calendars…"); return guAdopt(g); }
+  if (a === "gustill") return guMail(g, "still", GU_TEXT.still(g), () => { g.holdUntil = Date.now() + 24 * 36e5; guPut(g, "Still yours + 24h"); });
   if (a === "guextend") { g.holdUntil = Math.max(guUntil(g), Date.now()) + 24 * 36e5; guPut(g, "Hold +24h"); toast("Held 24 more hours"); return render(); }
   if (a === "gufree") return dialog("Free " + esc(guWhenWords(g.slots || [])) + " for " + esc(g.name || "@" + g.handle) + "? Their hold comes off both studio calendars.", [["Free them", async () => {
     try { const r = await call("guestRelease", KEY, g.id, DRY); if (r && r.error) throw new Error(r.error); if (r.guests) { GU = r.guests; guKeep(); } else { g.stage = "freed"; guKeep(); } Object.keys(GUFREE).forEach((k) => { GUFREE[k].at = 0; }); toast("Dates freed"); }
@@ -3849,7 +3876,7 @@ async function guAct(a, arg) {
   if (a === "gupack") return guMail(g, "pack", GU_TEXT.pack(g));
   if (a === "gudel") return dialog("Delete " + esc(g.name || "@" + g.handle) + "'s guest card? Their emails stay in Gmail.", [["Delete", () => { delete GU[g.id]; guKeep(); enqueue({ fn: "guestSave", args: [KEY, { id: g.id, del: true }], label: "🍲 Delete guest" }); back(); }, 1], ["Cancel"]], "🗑", { title: "Are you sure?" });
 }
-const GU_ACTS = ["gutab", "guopen", "gunew", "gufreeview", "gucopy", "gucopyfree", "gufromthread", "guthread", "gumonth", "gufresh", "gupick", "guedit", "guyes", "guresend", "guno", "guundo", "guother", "guhold", "gudepagain", "guextend", "gufree", "gupaid", "gupack", "gudel"];
+const GU_ACTS = ["gutab", "guopen", "gunew", "gufreeview", "gucopy", "gucopyfree", "gufromthread", "guthread", "gumonth", "gufresh", "gupick", "guedit", "guyes", "guresend", "guno", "guundo", "guother", "guhold", "gudepagain", "guadopt", "gustill", "guextend", "gufree", "gupaid", "gupack", "gudel"];
 function guThreadBtn(id) {                                    // 🍲 on a Good Soup email: make (or open) their guest card
   if (mailProf !== "gs") return "";
   if (!GU && !guBusy) setTimeout(guLoad, 0);
@@ -10305,7 +10332,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("c925669794") ? "app c925669794" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("b49cceac5a") ? "app b49cceac5a" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
