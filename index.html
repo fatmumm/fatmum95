@@ -60,6 +60,10 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .gs-glance{background:#fff;color:#000;line-height:1.5}.gs-glance div+div{margin-top:6px}.gs-chartbox{background:#fff;color:#000}.gs-chart{width:100%;height:auto;display:block}.gs-chart .gl{stroke:#0001;stroke-width:1}.gs-chart .ax{stroke:#000;stroke-width:1}.gs-chart .gt{font-size:9px;fill:#777}.gs-chart .br{fill:#2a78d6}.gs-chart .bg{fill:#e07b28}.gs-chart .bt{font-size:10px;fill:#000;text-anchor:middle;font-weight:700}.gs-chart .bx{font-size:10px;fill:#333;text-anchor:middle}.gs-chart .bx.now{font-weight:700;fill:#000}.gs-chart .bf{font-size:8px;fill:#888;text-anchor:middle}.gs-chart .sel{fill:none;stroke:#000;stroke-width:1.5;stroke-dasharray:3 2}
 .gs-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:6px}.gs-leg i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}.gs-leg .lg{background:#e07b28}.gs-leg .lr{background:#2a78d6}.gs-leg .dim{color:#666}.gs-sel{margin-top:8px;font-size:13px;border-top:1px solid #0002;padding-top:6px}
 .gs-tbl{overflow-x:auto;background:#fff;color:#000;border:2px solid #000}.gs-tbl table{border-collapse:collapse;width:100%;font-size:12px}.gs-tbl th,.gs-tbl td{padding:5px 6px;text-align:right;border-bottom:1px solid #0002;white-space:nowrap}.gs-tbl th:first-child,.gs-tbl td:first-child{text-align:left}.gs-tbl tr.fut td{color:#777}.gs-tbl tr.now td{background:#fff3b0}
+#vprint{position:fixed;inset:0;z-index:9999;overflow:auto;background:#555;padding:12px}#vprint .vp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#fff;margin-bottom:12px;font-size:13px}
+#vprint .vp-card{position:relative;width:148mm;height:105mm;margin:0 auto 12px;background:#fff;color:#111;font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",cursive;box-shadow:0 2px 8px #0008}
+#vprint .vp-card img{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media print{@page{size:148mm 105mm;margin:0}body>*:not(#vprint){display:none!important}#vprint{position:static;background:none;padding:0;overflow:visible}#vprint .vp-bar{display:none}#vprint .vp-card{margin:0;box-shadow:none;break-after:page;page-break-after:always}html,body{background:#fff!important}}
 .gu-list{border:2px solid #000;background:#fff;color:#000;margin-bottom:var(--s2)}.gu-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:6px 8px;border-bottom:1px solid #0003}.gu-row:last-child{border-bottom:0}.gu-row b{display:flex;flex-direction:column;font-size:var(--t2);min-width:88px;color:#000}.gu-row b i{font-style:normal;font-weight:normal;font-size:11px;color:#5a3a00}.gu-row>span{display:flex;gap:4px;flex-wrap:nowrap;justify-content:flex-end}.gu-row.full{color:#555;background:#e6e6e6;padding:3px 8px;font-size:var(--t1)}.gu-row.full b{font-weight:normal;font-size:var(--t1);color:#555}.gu-row.wk{background:#ffe98a}.gu-k{font:inherit;font-size:13px;padding:8px 10px;min-width:44px;white-space:nowrap;border:2px solid #000;background:#c9f2cf;color:#000;cursor:pointer}.gu-k:disabled{background:#d6d6d6;color:#666;border-color:#999;text-decoration:line-through;cursor:default}.gu-k.on{background:#1a7f37;color:#fff}.gu-k.bad{background:#d00000;color:#fff}.gu-txt{white-space:pre-wrap;-webkit-user-select:text;user-select:text}.dp .sn-tile{background:var(--win)}.dp-it .dp-ck{flex:none;font-size:22px;line-height:1;padding:2px 10px 2px 0;cursor:pointer}.dp-it.got .lab{text-decoration:line-through;opacity:.55}.dp-notes{margin-top:var(--s2);white-space:pre-wrap;font-size:var(--t2)}.dp-two{display:grid;grid-template-columns:90px 1fr;gap:var(--s2)}.dp-ed .btn{margin-top:var(--s2)}
 .mprof{margin-bottom:var(--s1)}.mprof span b{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#c0392b;color:#fff;font-size:11px;line-height:16px;text-align:center}.mas{margin-bottom:var(--s2);font-size:var(--t1)}
 .rx-mag{margin:var(--s2) calc(-1 * var(--s2)) 0;background:#fbfaf7;color:#1d1d1b;padding:0 0 18px;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
@@ -5425,6 +5429,14 @@ function vLoad(force) {
   }).catch((e) => { vBusy = false; vErr = String(e.message || e); render(); });
 }
 
+// 🖨 14 Dec: his own gift card art (front + back, A6 at 300dpi, in cards/ next to the app), printed BLANK: he writes To / From / amount / code by hand
+function vPrint() {
+  const old = document.getElementById("vprint"); if (old) old.remove();
+  const el = document.createElement("div"); el.id = "vprint";
+  el.innerHTML = '<div class="vp-bar"><button class="btn raised" data-a="vpgo"><b>🖨 Print</b></button><button class="btn raised" data-a="vpclose">Close</button><span>Front, then the back. A6 card, no margins. Print double-sided (flip on the short edge).</span></div>' +
+    '<div class="vp-card"><img src="cards/front.jpg" alt="Gift card front"></div><div class="vp-card"><img src="cards/back.jpg" alt="Gift card back"></div>';
+  document.body.appendChild(el);
+}
 function vExpired(v) {
   if (!v.expires) return false;
   const d = new Date(v.expires + "T23:59:59");
@@ -5451,7 +5463,8 @@ function winVouchers() {
       (v.note ? '<br><small class="dim">' + esc(v.note) + "</small>" : "") +
       "</span>" +
       (gone ? "" : '<button class="btn raised" data-a="vspend" data-arg="' + esc(v.code) + '">Used</button>') +
-      '<button class="btn raised" data-a="vqr" data-arg="' + esc(v.code) + '">Link</button></div>';
+      '<button class="btn raised" data-a="vqr" data-arg="' + esc(v.code) + '">Link</button>' +
+"</div>";
   };
   let h = '<div class="nt">';
   if (vErr) h += '<div class="card sunk" style="border-color:#a3261b"><b>⚠ ' + esc(vErr) + "</b></div>";
@@ -5471,13 +5484,13 @@ function winVouchers() {
     '<label>From<input id="vfrom" class="sunk" placeholder="who bought it"></label>' +
     '<label>Note<input id="vnote" class="sunk" placeholder="optional, e.g. order 1234"></label></div>' +
     '<div class="row btns"><button class="btn raised" data-a="vmake"' + (vBusy ? " disabled" : "") + "><b>" + (vBusy ? "Working…" : "Make it") + "</b></button>" +
-    '<button class="btn raised" data-a="vreload">Refresh</button></div>';
+    '<button class="btn raised" data-a="vreload">Refresh</button><button class="btn raised" data-a="vprint">🖨 Print a blank card</button></div>';
   if (vMade) {
     const fo = vMade.note && /#\d+/.test(vMade.note) && ((ORD && ORD.orders) || []).find((o) => vMade.note.indexOf(o.name) >= 0);
     h += '<div class="card sunk"><b>✅ Write this on the card</b><br>' + (fo ? '<div class="row btns"><button class="btn raised" data-a="ordsend" data-arg="' + esc(fo.name) + '">📦 Mark ' + esc(fo.name) + " as sent</button></div>" : "") +
       '<span style="font-family:monospace;font-size:var(--t4);letter-spacing:.22em">' + esc(vMade.code) + "</span><br>" +
       "<small>" + vMoney(vMade.balance) + (vMade.expires ? " · until " + esc(vMade.expires) : "") + "</small>" +
-      '<div class="row btns"><button class="btn raised" data-a="vqr" data-arg="' + esc(vMade.code) + '"><b>Copy the QR link</b></button></div></div>';
+      '<div class="row btns"><button class="btn raised" data-a="vprint"><b>🖨 Print a card</b></button><button class="btn raised" data-a="vqr" data-arg="' + esc(vMade.code) + '">Copy the QR link</button></div></div>';
   }
   h += '<div class="h">On the go (' + live.length + ')</div><div class="lv sunk">' +
     (live.map(row).join("") || '<div class="nt-empty">None yet. Make one above.</div>') + "</div>";
@@ -10552,7 +10565,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("8eee1951f3") ? "app 8eee1951f3" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("b502c2b24a") ? "app b502c2b24a" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -11525,6 +11538,9 @@ document.addEventListener("click", async (e) => {
   else if (a === "popen") open_("plan", arg);
   else if (a === "lmake") lMake(arg);
   else if (a === "vmake") vMake();
+  else if (a === "vprint") vPrint(arg);
+  else if (a === "vpgo") window.print();
+  else if (a === "vpclose") { const el = document.getElementById("vprint"); if (el) el.remove(); }
   else if (a === "vfill") {                     // 14 Dec: a gift card order fills the voucher form (12 months, his usual)
     let g = null; ((ORD && ORD.orders) || []).forEach((o) => { if (o.name === arg) o.items.forEach((i) => { if (i.gift) g = i.gift; }); });
     if (!g) return;
