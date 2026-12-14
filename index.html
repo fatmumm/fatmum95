@@ -55,6 +55,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-back{color:var(--mdim);font-size:15px;padding:6px 0 10px;cursor:pointer}
 .mp-msg{color:var(--mdim);padding:18px 4px;font-size:14px;text-align:center}.mp-msg.dim,.mp .dim{color:var(--mdim)}
 .dp .sn-tile{background:var(--win)}.dp-it .dp-ck{flex:none;font-size:22px;line-height:1;padding:2px 10px 2px 0;cursor:pointer}.dp-it.got .lab{text-decoration:line-through;opacity:.55}.dp-notes{margin-top:var(--s2);white-space:pre-wrap;font-size:var(--t2)}.dp-two{display:grid;grid-template-columns:90px 1fr;gap:var(--s2)}.dp-ed .btn{margin-top:var(--s2)}
+.mprof{margin-bottom:var(--s1)}.mprof span b{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#c0392b;color:#fff;font-size:11px;line-height:16px;text-align:center}.mas{margin-bottom:var(--s2);font-size:var(--t1)}
 .rx-mag{margin:var(--s2) calc(-1 * var(--s2)) 0;background:#fbfaf7;color:#1d1d1b;padding:0 0 18px;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .rx-hero{position:relative;display:flex;align-items:center;justify-content:center;min-height:300px;background:#222;overflow:hidden;cursor:pointer;text-align:center}.rx-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}.rx-hero.rx-none{background:#2f4a55}
 .rx-hx{position:relative;max-width:640px;padding:36px 22px;color:#fff}.rx-hx h2{font:500 clamp(28px,5vw,48px)/1.08 "Iowan Old Style","Palatino Linotype",Georgia,serif;margin:0 0 14px;letter-spacing:-.01em;text-transform:none}.rx-hx p{font-size:16px;line-height:1.4;margin:0 auto 12px;max-width:440px}.rx-hx .rx-lab{justify-content:center;color:#fff}
@@ -508,9 +509,20 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
-const OFFICE_ONLY = ["ordersGet", "ordersSend", "ordersMail", "mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "glanceGet"];   // these live only in the office script
+const GS_FNS = ["gsList", "gsThread", "gsSend", "gsAct"];   // 🍲 these go to the Good Soup Studio mail door, never the office
+const OFFICE_ONLY = ["studioDoor", "ordersGet", "ordersSend", "ordersMail", "mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "glanceGet"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
+  if (GS_FNS.includes(fn)) {                                   // 🍲 studio mail: its own door + its own key, the phone key never goes there
+    const door = store.get("gsdoor", null);
+    if (!door || !door.url) return Promise.reject(new Error("Good Soup mail isn't set up yet"));
+    if (!navigator.onLine) return Promise.reject(new NetErr("no signal"));
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+    return fetch(door.url, { method: "POST", body: JSON.stringify({ k: door.key, fn: fn, args: args, op: op }), signal: ctl.signal, redirect: "follow" })
+      .then((r) => r.json().catch(() => { throw new NetErr("Google hiccup (" + r.status + ")"); }), () => { throw new NetErr(navigator.onLine ? "Google is slow" : "no signal"); })
+      .then((j) => { if (j.error) throw new Error(j.error === "nope" ? "Good Soup's key was turned down" : j.error); return j.result; })
+      .finally(() => clearTimeout(t));
+  }
   if (STANDALONE) {
     if (!navigator.onLine) return Promise.reject(new NetErr("no signal"));
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
@@ -1837,19 +1849,40 @@ function winClientInbox() {
   return h + '<div class="dim" style="margin-top:var(--s2)">Only emails with people who sent you a booking request. Checked ' + esc(ago(new Date(d.at).toISOString())) + ".</div>";
 }
 // ── 📧 the whole mailbox (fatmumtattoos@gmail.com): Clients stays the booking view, the rest is plain Gmail ──
-let mailTab = store.get("mailbox", "clients"), mailQ = "", mailLists = store.get("maillists", {}), mailThreads = store.get("mailthreads", {}), mailBusy = {};
+// 🍲 two profiles (14 Dec): "fm" = fatmumtattoos (the office), "gs" = goodsoupstudio@gmail.com (its own door). Each keeps its own lists, threads and tab.
+let mailProf = store.get("mailprof", "fm");
+const MPF = (fm, gs) => mailProf === "gs" ? gs : fm;
+let mailTab = store.get(MPF("mailbox", "gsbox"), MPF("clients", "inbox")), mailQ = "", mailLists = store.get(MPF("maillists", "gslists"), {}), mailThreads = store.get(MPF("mailthreads", "gsthreads"), {}), mailBusy = {};
+const MAIL_FN = { mailList: "gsList", mailThread: "gsThread", mailSend: "gsSend", mailAct: "gsAct" };
+const mailFn = (fn) => MPF(fn, MAIL_FN[fn]), mailK = () => MPF(KEY, "");     // the studio door never sees the phone key
+let gsDoorAsk = 0, mailFresh = new Set();
+function gsDoor() {                                           // ask the office once for the studio door's address + key
+  if (store.get("gsdoor", null) || Date.now() - gsDoorAsk < 60000) return;
+  gsDoorAsk = Date.now();
+  call("studioDoor", KEY).then((r) => { if (r && r.ok) { store.set("gsdoor", { url: r.url, key: r.key }); mailLists = {}; render(); } else { gsDoorMiss = true; render(); } }).catch((e) => { if (!(e instanceof NetErr)) { gsDoorMiss = true; render(); } });
+}
+let gsDoorMiss = false;
+function mailSwitch(p) {
+  if (p === mailProf) return;
+  mailKeep(); mailProf = p; store.set("mailprof", p);
+  mailTab = store.get(MPF("mailbox", "gsbox"), MPF("clients", "inbox")); mailQ = "";
+  mailLists = store.get(MPF("maillists", "gslists"), {}); mailThreads = store.get(MPF("mailthreads", "gsthreads"), {}); mailBusy = {};
+  mailFresh = new Set(); stack = stack.filter((w) => w.kind !== "mthread"); render();
+}
 const MAIL_TABS = [["clients", "Clients"], ["inbox", "Inbox"], ["unread", "Unread"], ["starred", "Starred"], ["sent", "Sent"], ["search", "⌕"]];
 const mailKey = (box, q) => box === "search" ? "search:" + q : box;
 function mailKeep() {
   const ids = Object.keys(mailThreads).sort((a, b) => (mailThreads[b].seen || 0) - (mailThreads[a].seen || 0));
   ids.slice(40).forEach((id) => delete mailThreads[id]);   // the last 40 opened stay readable offline
-  store.set("maillists", mailLists); store.set("mailthreads", mailThreads);
+  store.set(MPF("maillists", "gslists"), mailLists); store.set(MPF("mailthreads", "gsthreads"), mailThreads);
 }
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && e.target.id === "mailq") { e.preventDefault(); mailQ = e.target.value.trim(); if (mailQ) mailLoad("search", mailQ); render(); } });
 async function mailLoad(box, q, more) {
-  const k = mailKey(box, q); if (mailBusy[k]) return; mailBusy[k] = true;
+  if (mailProf === "gs" && !store.get("gsdoor", null)) return gsDoor();
+  const k = mailKey(box, q), prof = mailProf; if (mailBusy[k]) return; mailBusy[k] = true;
   try {
-    const cur = mailLists[k], r = await call("mailList", KEY, box, q || "", more && cur ? cur.threads.length : 0);
+    const cur = mailLists[k], r = await call(mailFn("mailList"), mailK(), box, q || "", more && cur ? cur.threads.length : 0);
+    if (prof !== mailProf) { mailBusy[k] = false; return; }               // switched profile while it loaded: don't mix them
     mailLists[k] = more && cur ? Object.assign(r, { threads: cur.threads.concat(r.threads.filter((t) => !cur.threads.some((x) => x.id === t.id))) }) : r;
     mailKeep();
   } catch (e) { setStatus(e instanceof NetErr ? "📵 offline: showing the saved copy" : "⚠ " + e.message); }
@@ -1860,8 +1893,12 @@ function mailRow(t) {
   const day = isoOf(new Date(t.date)), when = day === todayISO() ? new Date(t.date).toTimeString().slice(0, 5) : niceDay(day);
   return '<div class="li ml' + (t.unread ? " unread" : "") + '" data-a="mthread" data-arg="' + esc(t.id) + '"><span class="ico">' + (t.starred ? "★" : t.unread ? "●" : "✉️") + '</span><span class="lab"><b>' + esc(t.from) + (t.count > 1 ? ' <span class="dim">' + t.count + "</span>" : "") + (t.client ? ' <span class="chip ok">client</span>' : "") + "</b><div>" + esc(t.subject) + '</div><div class="dim">' + esc(t.snippet) + '</div></span><span class="st dimst">' + esc(when) + "</span></div>";
 }
+function mailProfs() {
+  const gsUn = ((store.get(mailProf === "gs" ? "__none" : "gslists", {}).inbox || {}).threads || []).filter((t) => t.unread).length;
+  return '<div class="mtabs mwrap mprof">' + [["fm", "💀 Fat Mum"], ["gs", "🍲 Good Soup" + (gsUn ? " <b>" + gsUn + "</b>" : "")]].map((x) => '<span class="' + (mailProf === x[0] ? "on" : "") + '" data-a="mailprof" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>";
+}
 function mailTabs() {
-  return '<div class="mtabs mwrap">' + MAIL_TABS.map((x) => '<span class="' + (mailTab === x[0] ? "on" : "") + '" data-a="mailbox" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" +
+  return mailProfs() + '<div class="mtabs mwrap">' + MAIL_TABS.filter((x) => mailProf === "fm" || x[0] !== "clients").map((x) => '<span class="' + (mailTab === x[0] ? "on" : "") + '" data-a="mailbox" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" +
     '<div class="row" style="margin-top:var(--s2)"><button class="btn raised" data-a="mailnew">✏️ New email</button><button class="btn raised" data-a="mailrefresh">↻</button></div>';
 }
 // ── 📧 Email on the Mac: Robofart's summary, ready-to-send cards, then the mail. The phone keeps the plain page. ──
@@ -1929,14 +1966,16 @@ function winInboxDesk() {
   return '<div class="emdesk">' + embHtml() + (cards.length ? '<div class="h">Ready to send (' + cards.length + ")</div>" + cards.join("") : "") + '<div class="h">Mail</div>' + winInbox(need) + "</div>";
 }
 function winInbox(need) {
-  if (!need && roboDesk()) return winInboxDesk();
+  if (!need && roboDesk() && mailProf === "fm") return winInboxDesk();
+  if (mailProf === "gs" && mailTab === "clients") mailTab = "inbox";
   if (mailTab === "clients") return mailTabs() + winClientInbox();
+  if (mailProf === "gs" && !store.get("gsdoor", null)) { gsDoor(); return mailTabs() + '<div class="card sunk" style="margin-top:var(--s2)">' + (gsDoorMiss ? "🍲 Good Soup mail isn't set up yet. Ask Claude to finish the studio mail setup." : "Opening Good Soup mail…") + "</div>"; }
   const k = mailKey(mailTab, mailQ), l = mailLists[k];
   if ((!l || Date.now() - l.at > 60000) && (mailTab !== "search" || mailQ)) mailLoad(mailTab, mailQ);
   let h = mailTabs();
   if (mailTab === "search") h += '<input class="inp" id="mailq" placeholder="Search all mail, like from:name or a word" value="' + esc(mailQ) + '" autocapitalize="off" style="margin-top:var(--s2)" enterkeyhint="search">';
   if (!l) return h + '<div class="card sunk" style="margin-top:var(--s2)">' + (mailTab === "search" && !mailQ ? "Type and press search." : "Loading…") + "</div>";
-  const done = new Set(outbox.filter((it) => it.fn === "mailAct" && ["archive", "bin"].includes(it.args[2])).flatMap((it) => it.args[1]));
+  const done = new Set(outbox.filter((it) => it.fn === mailFn("mailAct") && ["archive", "bin"].includes(it.args[2])).flatMap((it) => it.args[1]));
   const ts = l.threads.filter((t) => !done.has(t.id) && (mailTab !== "inbox" || t.inbox !== false));
   h += ts.length ? '<div class="lv sunk" style="margin-top:var(--s2)">' + ts.map((t) => need && need.has(t.id) ? mailRow(t).replace('<span class="lab">', '<span class="lab"><span class="emneed">●</span> ') : mailRow(t)).join("") + "</div>" : '<div class="dim" style="margin-top:var(--s2)">Nothing here.</div>';
   if (l.more) h += '<div class="row"><button class="btn raised" data-a="mailmore">' + (mailBusy[k] ? "Loading…" : "Show more") + "</button></div>";
@@ -1945,16 +1984,17 @@ function winInbox(need) {
 function mailThreadMeta(id) { for (const k in mailLists) { const t = (mailLists[k].threads || []).find((x) => x.id === id); if (t) return t; } return null; }
 async function mailOpen(id) {
   if (mailBusy["t:" + id]) return; mailBusy["t:" + id] = true;
-  try { const t = await call("mailThread", KEY, id); t.seen = Date.now(); mailThreads[id] = t; const m = mailThreadMeta(id); if (m) m.unread = false; mailKeep(); }
-  catch (e) { setStatus(e instanceof NetErr ? "📵 offline: showing the saved copy" : "⚠ " + e.message); }
+  const prof = mailProf;
+  try { const t = await call(mailFn("mailThread"), mailK(), id); if (prof !== mailProf) throw new Error("switched"); t.seen = Date.now(); mailThreads[id] = t; const m = mailThreadMeta(id); if (m) m.unread = false; mailKeep(); }
+  catch (e) { if (e.message !== "switched") setStatus(e instanceof NetErr ? "📵 offline: showing the saved copy" : "⚠ " + e.message); }
   mailBusy["t:" + id] = false; render();
 }
 const mailSize = (b) => b >= 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB";
 function winMThread(id) {
   const t = mailThreads[id];
-  if (!t || !t.fresh) { if (t) t.fresh = true; mailOpen(id); }
+  if (!mailFresh.has(id)) { mailFresh.add(id); mailOpen(id); }        // once per visit (it used to fetch again after every fetch, forever)
   if (!t) return '<div class="card sunk">Loading the email…</div>';
-  const waiting = outbox.some((it) => it.fn === "mailSend" && it.args[1].thread === id);
+  const waiting = outbox.some((it) => it.fn === mailFn("mailSend") && it.args[1].thread === id);
   return '<div class="h" style="margin-top:0">' + esc(t.subject) + "</div>" + t.messages.map((m) =>
     '<div class="card ' + (m.fromMe ? "raised" : "sunk") + ' mmsg"><div class="dim">' + esc(m.fromMe ? "You" : m.from + " <" + m.email + ">") + " · " + esc(niceDay(isoOf(new Date(m.date)))) + " " + new Date(m.date).toTimeString().slice(0, 5) +
     (m.to ? "<br>to " + esc(m.to.replace(/<[^>]+>/g, "").slice(0, 160)) : "") + '</div><div class="mtext">' + esc(m.text || "(no words, maybe just pictures)") + "</div>" +
@@ -1962,7 +2002,7 @@ function winMThread(id) {
     (waiting ? '<div class="card sunk">📤 Your email is waiting to send.</div>' : "") +
     '<div class="row"><button class="btn raised main" style="flex:2" data-a="mailreply" data-arg="' + esc(id) + '">↩️ Reply</button><button class="btn raised" style="flex:1" data-a="mailreplyall" data-arg="' + esc(id) + '">Reply all</button><button class="btn raised" style="flex:1" data-a="mailfwd" data-arg="' + esc(id) + '">Forward</button></div>' +
     '<div class="row"><button class="btn raised" data-a="mailact" data-arg="' + (t.inbox === false ? "inbox" : "archive") + '">' + (t.inbox === false ? "📥 To inbox" : "🗄 Archive") + '</button><button class="btn raised" data-a="mailact" data-arg="' + (t.starred ? "unstar" : "star") + '">' + (t.starred ? "★ Unstar" : "☆ Star") + '</button><button class="btn raised" data-a="mailact" data-arg="unread">● Unread</button><button class="btn raised" data-a="mailact" data-arg="bin">🗑 Bin</button></div>' +
-    '<a class="link" href="https://mail.google.com/mail/?authuser=fatmumtattoos%40gmail.com#all/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Open in Gmail</a>';
+    '<a class="link" href="https://mail.google.com/mail/?authuser=' + MPF("fatmumtattoos", "goodsoupstudio") + '%40gmail.com#all/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Open in Gmail</a>';
 }
 function mailCompose(o) {                                   // o: {thread, mode: reply|all|forward} or a new email
   o = o || {};
@@ -1970,7 +2010,8 @@ function mailCompose(o) {                                   // o: {thread, mode:
   const isNew = !o.thread, fwd = o.mode === "forward";
   const head = isNew || fwd ? '<input class="inp" id="mto" placeholder="To (email address)" autocapitalize="off" inputmode="email" value="' + esc(o.to || "") + '">' + (isNew ? '<input class="inp" id="mcc" placeholder="Cc (optional)" autocapitalize="off" inputmode="email" style="margin-top:var(--s1)"><input class="inp" id="msub" placeholder="Subject" style="margin-top:var(--s1)" value="' + esc(o.subject || "") + '">' : "")
     : '<div class="dim">' + (o.mode === "all" ? "Reply to everyone on this email" : "To " + esc(last ? (last.fromMe ? last.to : last.from + " <" + last.email + ">") : "them")) + ", in the same thread.</div>";
-  dialog(head + '<textarea class="inp" id="mbody" style="height:220px;margin-top:var(--s2)" placeholder="' + (fwd ? "Add a note (optional)" : "Write your email") + '">' + esc(o.body || "") + "</textarea>",
+  const asWho = mailProf === "gs" ? '<div class="mas">🍲 Sending as <b>Good Soup Studio</b>, signed Aron, <i>Good Soup Studio owner</i></div>' : "";
+  dialog(asWho + head + '<textarea class="inp" id="mbody" style="height:220px;margin-top:var(--s2)" placeholder="' + (fwd ? "Add a note (optional)" : "Write your email") + '">' + esc(o.body || "") + "</textarea>",
     [["Send", () => {
       const body = $("mbody").value.trim(), to = $("mto") ? $("mto").value.trim() : "", cc = $("mcc") ? $("mcc").value.trim() : "", subject = $("msub") ? $("msub").value.trim() : "";
       if (!body && !fwd) return toast("Write something first.");
@@ -1978,8 +2019,8 @@ function mailCompose(o) {                                   // o: {thread, mode:
       const p = { thread: o.thread || "", mode: o.mode || "", to: to, cc: cc, subject: subject, body: nodash(body) };
       const who = isNew || fwd ? (to + (cc ? "," + cc : "")).split(/[,;\s]+/).filter((x) => /@/.test(x)) : last ? (last.fromMe ? String(last.to || "").match(/[^\s<>,;"]+@[^\s<>,;"]+/g) || [] : [last.email]) : [];
       const cl = mailClients(), strangers = who.filter((x) => !cl.has(x.toLowerCase()));
-      const go = () => { enqueue({ fn: "mailSend", args: [KEY, p, DRY], label: (fwd ? "Forward to " : isNew ? "Email to " : "Reply to ") + (who[0] || "them") }); toast("📤 Sending…"); render(); };
-      if (strangers.length && (isNew || fwd || o.mode === "all")) return dialog("Send this to " + esc(strangers.join(", ")) + "?", [["Send", go, 1], ["Go back", () => mailCompose(Object.assign({}, o, { to: to, subject: subject, body: body }))]], "📨", { title: "Are you sure?" });
+      const go = () => { enqueue({ fn: mailFn("mailSend"), args: [mailK(), p, DRY], label: MPF("", "🍲 ") + (fwd ? "Forward to " : isNew ? "Email to " : "Reply to ") + (who[0] || "them") }); toast("📤 Sending…"); render(); };
+      if (mailProf === "fm" && strangers.length && (isNew || fwd || o.mode === "all")) return dialog("Send this to " + esc(strangers.join(", ")) + "?", [["Send", go, 1], ["Go back", () => mailCompose(Object.assign({}, o, { to: to, subject: subject, body: body }))]], "📨", { title: "Are you sure?" });
       go();
     }, 1], ["Cancel"]], "✉️", { title: fwd ? "Forward" : isNew ? "New email" : o.mode === "all" ? "Reply all" : "Reply" });
   setTimeout(() => { const f = $(isNew || fwd ? "mto" : "mbody"); if (f) f.focus(); }, 50);
@@ -1987,7 +2028,7 @@ function mailCompose(o) {                                   // o: {thread, mode:
 function mailDoAct(id, op) {
   const t = mailThreads[id], meta = mailThreadMeta(id);
   const run = () => {
-    enqueue({ fn: "mailAct", args: [KEY, [id], op, DRY], label: op });
+    enqueue({ fn: mailFn("mailAct"), args: [mailK(), [id], op, DRY], label: MPF("", "🍲 ") + op });
     [t, meta].forEach((x) => { if (!x) return; if (op === "archive") x.inbox = false; if (op === "inbox") x.inbox = true; if (op === "star") x.starred = true; if (op === "unstar") x.starred = false; if (op === "unread") x.unread = true; });
     if (op === "bin") Object.keys(mailLists).forEach((k) => { if (k !== "bin") mailLists[k].threads = mailLists[k].threads.filter((x) => x.id !== id); });
     if (op === "archive") (mailLists.inbox ? [mailLists.inbox, mailLists.unread] : []).forEach((l) => { if (l) l.threads = l.threads.filter((x) => x.id !== id); });
@@ -9930,7 +9971,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("f6d167ce59") ? "app f6d167ce59" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("0b24eb3f20") ? "app 0b24eb3f20" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -10794,10 +10835,11 @@ document.addEventListener("click", async (e) => {
   else if (a === "slot") startSlot(r);
   else if (a === "thread") open_("thread", arg);
   else if (a === "inboxrefresh") refreshInbox();
-  else if (a === "mailbox") { mailTab = arg; store.set("mailbox", arg); render(); if (arg === "search") setTimeout(() => $("mailq") && $("mailq").focus(), 50); }
+  else if (a === "mailprof") mailSwitch(arg);
+  else if (a === "mailbox") { mailTab = arg; store.set(MPF("mailbox", "gsbox"), arg); render(); if (arg === "search") setTimeout(() => $("mailq") && $("mailq").focus(), 50); }
   else if (a === "mailrefresh") { if (mailTab === "clients") refreshInbox(); else mailLoad(mailTab, mailQ); }
   else if (a === "mailmore") mailLoad(mailTab, mailQ, true);
-  else if (a === "mthread") open_("mthread", arg);
+  else if (a === "mthread") { mailFresh.delete(arg); open_("mthread", arg); }
   else if (a === "mailnew") mailCompose({});
   else if (a === "mailreply" || a === "mailreplyall" || a === "mailfwd") mailCompose({ thread: arg, mode: a === "mailreplyall" ? "all" : a === "mailfwd" ? "forward" : "reply" });
   else if (a === "mailact") { const w = stack[stack.length - 1]; if (w && w.kind === "mthread") mailDoAct(w.arg, arg); }
