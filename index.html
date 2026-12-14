@@ -54,7 +54,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .mp-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 12px 24px;scrollbar-width:none}.mp-body::-webkit-scrollbar{display:none}
 .mp-back{color:var(--mdim);font-size:15px;padding:6px 0 10px;cursor:pointer}
 .mp-msg{color:var(--mdim);padding:18px 4px;font-size:14px;text-align:center}.mp-msg.dim,.mp .dim{color:var(--mdim)}
-.dp .sn-tile{background:var(--win)}.dp-it .dp-ck{flex:none;font-size:22px;line-height:1;padding:2px 10px 2px 0;cursor:pointer}.dp-it.got .lab{text-decoration:line-through;opacity:.55}.dp-notes{margin-top:var(--s2);white-space:pre-wrap;font-size:var(--t2)}.dp-two{display:grid;grid-template-columns:90px 1fr;gap:var(--s2)}.dp-ed .btn{margin-top:var(--s2)}
+.gu-who b{font-size:var(--t3)}.gu-st{font-size:var(--t1);margin-bottom:var(--s1)}.gu-note{white-space:pre-wrap;margin-top:var(--s1);font-size:var(--t2)}.gu-mh{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin:var(--s2) 0}.gu-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:var(--s2)}.gu-cal i{font-style:normal;text-align:center;font-size:var(--t1);opacity:.7}.gu-d{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:2px;border:2px solid #000;background:var(--win);font:inherit;color:#000;cursor:pointer}.gu-d b{font-size:var(--t2)}.gu-d span{font-size:11px}.gu-d.ok{background:#c9f2cf}.gu-d.wk{background:#fff2a8}.gu-d.full{background:#ddd;color:#777}.gu-d.past{border-color:transparent;background:none;color:#aaa;cursor:default}.gu-d.pick{background:#1a7f37;color:#fff}.gu-d.bad{background:#d00000;color:#fff}.gu-txt{white-space:pre-wrap;-webkit-user-select:text;user-select:text}.dp .sn-tile{background:var(--win)}.dp-it .dp-ck{flex:none;font-size:22px;line-height:1;padding:2px 10px 2px 0;cursor:pointer}.dp-it.got .lab{text-decoration:line-through;opacity:.55}.dp-notes{margin-top:var(--s2);white-space:pre-wrap;font-size:var(--t2)}.dp-two{display:grid;grid-template-columns:90px 1fr;gap:var(--s2)}.dp-ed .btn{margin-top:var(--s2)}
 .mprof{margin-bottom:var(--s1)}.mprof span b{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#c0392b;color:#fff;font-size:11px;line-height:16px;text-align:center}.mas{margin-bottom:var(--s2);font-size:var(--t1)}
 .rx-mag{margin:var(--s2) calc(-1 * var(--s2)) 0;background:#fbfaf7;color:#1d1d1b;padding:0 0 18px;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .rx-hero{position:relative;display:flex;align-items:center;justify-content:center;min-height:300px;background:#222;overflow:hidden;cursor:pointer;text-align:center}.rx-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55)}.rx-hero.rx-none{background:#2f4a55}
@@ -510,7 +510,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
 const GS_FNS = ["gsList", "gsThread", "gsSend", "gsAct"];   // 🍲 these go to the Good Soup Studio mail door, never the office
-const OFFICE_ONLY = ["studioDoor", "ordersGet", "ordersSend", "ordersMail", "mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "glanceGet"];   // these live only in the office script
+const OFFICE_ONLY = ["studioDoor", "guestFree", "guestsList", "guestSave", "guestHold", "guestRelease", "guestPaid", "ordersGet", "ordersSend", "ordersMail", "mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "glanceGet"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (GS_FNS.includes(fn)) {                                   // 🍲 studio mail: its own door + its own key, the phone key never goes there
@@ -1190,7 +1190,7 @@ const PX_APP = { admin: "folder", today: "sun", inbox: "mailbox", bookings: "peo
 function appIco(kind) { const a = APPS.find((x) => x[0] === kind) || [kind, "📁"]; return icoPicks().app[kind] || (PX_APP[kind] ? "px:" + PX_APP[kind] : a[1]); }
 const appIcon = (kind, size, inline) => icoHtml(appIco(kind), size, inline);
 const PAUSED_APPS = ["rings"];   // hidden for now (10 Dec, his call). Code and saved data are kept, take it out of this list to bring it back
-const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["music", "🎵", "Music"],
+const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["guests", "🍲", "Guests"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["music", "🎵", "Music"],
   ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["orders", "📦", "Orders"], ["drops", "👕", "Drops"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]].filter((a) => !PAUSED_APPS.includes(a[0]));
 APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"], ["reads", "📚", "Reads"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
@@ -1891,7 +1891,7 @@ async function mailLoad(box, q, more) {
 const mailClients = () => new Set(rows().map((r) => String(r.email || "").toLowerCase()).filter(Boolean));
 function mailRow(t) {
   const day = isoOf(new Date(t.date)), when = day === todayISO() ? new Date(t.date).toTimeString().slice(0, 5) : niceDay(day);
-  return '<div class="li ml' + (t.unread ? " unread" : "") + '" data-a="mthread" data-arg="' + esc(t.id) + '"><span class="ico">' + (t.starred ? "★" : t.unread ? "●" : "✉️") + '</span><span class="lab"><b>' + esc(t.from) + (t.count > 1 ? ' <span class="dim">' + t.count + "</span>" : "") + (t.client ? ' <span class="chip ok">client</span>' : "") + "</b><div>" + esc(t.subject) + '</div><div class="dim">' + esc(t.snippet) + '</div></span><span class="st dimst">' + esc(when) + "</span></div>";
+  return '<div class="li ml' + (t.unread ? " unread" : "") + '" data-a="mthread" data-arg="' + esc(t.id) + '"><span class="ico">' + (t.starred ? "★" : t.unread ? "●" : "✉️") + '</span><span class="lab"><b>' + esc(t.from) + (t.count > 1 ? ' <span class="dim">' + t.count + "</span>" : "") + (t.client ? ' <span class="chip ok">client</span>' : "") + guRowChip(t) + "</b><div>" + esc(t.subject) + '</div><div class="dim">' + esc(t.snippet) + '</div></span><span class="st dimst">' + esc(when) + "</span></div>";
 }
 function mailProfs() {
   const gsUn = ((store.get(mailProf === "gs" ? "__none" : "gslists", {}).inbox || {}).threads || []).filter((t) => t.unread).length;
@@ -1999,7 +1999,7 @@ function winMThread(id) {
     '<div class="card ' + (m.fromMe ? "raised" : "sunk") + ' mmsg"><div class="dim">' + esc(m.fromMe ? "You" : m.from + " <" + m.email + ">") + " · " + esc(niceDay(isoOf(new Date(m.date)))) + " " + new Date(m.date).toTimeString().slice(0, 5) +
     (m.to ? "<br>to " + esc(m.to.replace(/<[^>]+>/g, "").slice(0, 160)) : "") + '</div><div class="mtext">' + esc(m.text || "(no words, maybe just pictures)") + "</div>" +
     (m.att && m.att.length ? '<div class="dim" style="margin-top:var(--s1)">📎 ' + m.att.map((a) => esc(a.name) + " (" + mailSize(a.size) + ")").join(", ") + "<br>Open attachments in Gmail.</div>" : "") + "</div>").join("") +
-    (waiting ? '<div class="card sunk">📤 Your email is waiting to send.</div>' : "") +
+    (waiting ? '<div class="card sunk">📤 Your email is waiting to send.</div>' : "") + guThreadBtn(id) +
     '<div class="row"><button class="btn raised main" style="flex:2" data-a="mailreply" data-arg="' + esc(id) + '">↩️ Reply</button><button class="btn raised" style="flex:1" data-a="mailreplyall" data-arg="' + esc(id) + '">Reply all</button><button class="btn raised" style="flex:1" data-a="mailfwd" data-arg="' + esc(id) + '">Forward</button></div>' +
     '<div class="row"><button class="btn raised" data-a="mailact" data-arg="' + (t.inbox === false ? "inbox" : "archive") + '">' + (t.inbox === false ? "📥 To inbox" : "🗄 Archive") + '</button><button class="btn raised" data-a="mailact" data-arg="' + (t.starred ? "unstar" : "star") + '">' + (t.starred ? "★ Unstar" : "☆ Star") + '</button><button class="btn raised" data-a="mailact" data-arg="unread">● Unread</button><button class="btn raised" data-a="mailact" data-arg="bin">🗑 Bin</button></div>' +
     '<a class="link" href="https://mail.google.com/mail/?authuser=' + MPF("fatmumtattoos", "goodsoupstudio") + '%40gmail.com#all/' + encodeURIComponent(id) + '" target="_blank" rel="noopener">Open in Gmail</a>';
@@ -3530,6 +3530,328 @@ function drPlanRead() {                                    // the edit screen �
   p.sizes = v("dp_sizes").trim(); p.notes = v("dp_notes").trim();
   p.items.forEach((i) => { if (v("dpn_" + i.id) != null) { i.name = v("dpn_" + i.id).trim() || "Item"; const c = num(v("dpc_" + i.id)); i.cost = c == null || isNaN(c) ? null : c; i.url = v("dpu_" + i.id).trim(); } });
   return p;
+}
+// ── 🍲 Guests (14 Dec): Good Soup guest spots from first email to done. Free dates come from both studio calendars (office guestFree),
+// holds go on both calendars (guestHold, checked again first), emails go from Good Soup (gsSend). Nothing is freed without his tap.
+const GU_FORMS = { hygiene: "https://docs.google.com/forms/d/e/1FAIpQLSeNDVzLVL-qIj4LdqtROpSdPP8kg8Ffuu6r7RaSb3AwFtthfA/viewform", pay: "https://forms.gle/DzzkxK88PQMRm3rv8" };
+const GU_FEE = { fd: 120, am: 70, pm: 70 }, GU_DEP = 70, GU_KIND = { fd: "full day", am: "morning", pm: "afternoon" };
+const GU_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+let GU = store.get("guests", null), GUL = store.get("guestlinks", {}), guBusy = false, guErr = "", guTab = "list";
+let GUFREE = {}, guFreeBusy = {}, guPick = {}, guMonth = {}, guClash = {}, guHoldBusy = false;
+const guTop = (k) => { const t = stack[stack.length - 1]; return t && (k === "*" ? /^guest/.test(t.kind) : t.kind === k); };
+async function guLoad() {
+  if (guBusy) return; guBusy = true; guErr = "";
+  try {
+    const r = await call("guestsList", KEY);
+    if (!r || !r.guests) throw new Error((r && r.error) || "no answer");
+    GU = r.guests; GUL = r.links || {}; store.set("guests", GU); store.set("guestlinks", GUL);
+  } catch (e) { guErr = e instanceof NetErr ? "" : e.message || String(e); }
+  finally { guBusy = false; if (guTop("*") || (stack[stack.length - 1] || {}).kind === "mthread") render(); }
+}
+function guKeep() { store.set("guests", GU); }
+function guPut(g, label) {                                     // saved here at once, to the office through the outbox
+  g.at = Date.now(); GU = GU || {}; GU[g.id] = g; guKeep();
+  enqueue({ fn: "guestSave", args: [KEY, g], label: "🍲 " + (label || "Guest") + " · " + (g.name || "@" + g.handle) });
+}
+const guFirst = (g) => titleCase(String(g.name || "").trim().split(/\s+/)[0] || "") || "there";
+const guLast = (g) => (g.slots || []).map((s) => s.day).sort().slice(-1)[0] || "";
+function guStage(g) {
+  if (g.stage === "booked" && guLast(g) && guLast(g) < todayISO()) return "done";
+  if (g.stage === "hold" && Date.now() > guUntil(g)) return "late";
+  return g.stage || "new";
+}
+const guUntil = (g) => g.holdUntil || (g.holdAt || 0) + 24 * 36e5;
+const GU_STAGE = { new: ["🆕", "New, check their work"], sent: ["📨", "Dates sent, waiting for them"], freed: ["📨", "Dates freed, waiting for them"], hold: ["🔒", "Held, waiting for the deposit"], late: ["⏰", "24 hours up, no deposit yet"], booked: ["✅", "Booked"], done: ["🏁", "Done"], no: ["✖", "Said no"] };
+const guNeedsYou = (g) => ["new", "late"].includes(guStage(g));
+function guReturning(g) {
+  const h = String(g.handle || "").toLowerCase();
+  return !!(h && Object.values(GU || {}).some((x) => x.id !== g.id && String(x.handle || "").toLowerCase() === h && guStage(x) === "done")) || !!g.returning;
+}
+const guMonthOf = (g) => g.month || todayISO().slice(0, 7);
+const guMonthName = (ym) => new Date(ym + "-15T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+const guMonthAdd = (ym, n) => { const d = new Date(ym + "-15T12:00:00"); d.setMonth(d.getMonth() + n); return isoOf(d).slice(0, 7); };
+function guFree(ym, g, cb) {                                   // a month of free beds, asked fresh every 2 minutes at most. cb(result) when there's an answer
+  const k = ym + "|" + String((g && g.handle) || "").toLowerCase(), have = GUFREE[k];
+  if (have && Date.now() - have.at < 120000) { if (cb) setTimeout(() => cb(have), 0); return have; }
+  if (guFreeBusy[k]) { if (cb) setTimeout(() => guFree(ym, g, cb), 400); return have || null; }
+  guFreeBusy[k] = true;
+  const last = new Date(ym + "-15T12:00:00"); last.setMonth(last.getMonth() + 1, 0);
+  call("guestFree", KEY, ym + "-01", isoOf(last), (g && g.handle) || "")
+    .then((r) => { GUFREE[k] = { at: Date.now(), days: r.days || [], returning: !!r.returning, err: "" }; if (g && r.returning && !g.returning) { g.returning = true; guKeep(); } })
+    .catch((e) => { GUFREE[k] = Object.assign({ days: [] }, have || {}, { at: Date.now() - 100000, err: e instanceof NetErr ? "📵 offline, can't check the calendars" : e.message }); })
+    .finally(() => { guFreeBusy[k] = false; if (cb) cb(GUFREE[k]); else if (guTop("*")) render(); });
+  return have || null;
+}
+const guOrd = (n) => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+function guDatesText(days, wkndOk) {                           // the free dates, as words for the email
+  const use = days.filter((d) => (wkndOk || !d.wknd) && (d.fd || d.am || d.pm)), dn = (d) => d.label.replace(/ \w+$/, "");
+  const fd = use.filter((d) => d.fd), am = use.filter((d) => !d.fd && d.am && !d.pm), pm = use.filter((d) => !d.fd && d.pm && !d.am), either = use.filter((d) => !d.fd && d.am && d.pm);
+  const out = [];
+  if (fd.length) out.push("Full day: " + fd.map(dn).join(", "));
+  if (either.length) out.push("Morning or afternoon: " + either.map(dn).join(", "));
+  if (am.length) out.push("Morning only: " + am.map(dn).join(", "));
+  if (pm.length) out.push("Afternoon only: " + pm.map(dn).join(", "));
+  return out.length ? out.join("\n") : "";
+}
+function guWhenWords(slots) {                                  // "the 5th (full day) and 6th (morning) of January"
+  const by = {}; slots.slice().sort((a, b) => a.day < b.day ? -1 : 1).forEach((s) => { const m = s.day.slice(0, 7); (by[m] = by[m] || []).push(s); });
+  const parts = Object.keys(by).map((m) => { const xs = by[m].map((s) => guOrd(Number(s.day.slice(8))) + " (" + GU_KIND[s.kind] + ")"); return (xs.length > 1 ? xs.slice(0, -1).join(", ") + " and " + xs.slice(-1) : xs[0]) + " of " + guMonthName(m).replace(/ \d+$/, ""); });
+  return "the " + parts.join(" and the ");
+}
+const guRef = (day) => "Deposit/" + day.slice(8) + "/" + day.slice(5, 7) + "/" + day.slice(2, 4);
+const GU_TEXT = {
+  yes: (g, days) => "Hey " + guFirst(g) + ",\n\n\n\nI've linked below all the info needed to book in a guest spot.\n\n" +
+    (days ? "Free dates in " + guMonthName(guMonthOf(g)).replace(/ \d+$/, "") + " (morning 10am to 3pm, afternoon 4pm to 9pm):\n" + days + "\n" + (guReturning(g) ? "" : "Weekends are for returning guests only.\n") + "\n" : "") +
+    (GUL.sheet ? "You can always see what's free here, it updates itself: " + GUL.sheet + "\n\n" : "") +
+    "If you're happy with how we run the studio and would like to guest with us, just reply with the dates you'd like and we will cross check everything to prevent double booking and then send over deposit info to secure your slot.\nPlease let me know if you have any questions tho!\n\n" +
+    "PLEASE READ THIS BEFORE ASKING QUESTIONS: Guest spot info (Pricing/what we provide/how to pick slot): " + (GUL.tc || "[T&C link]") + "\n\n" +
+    "Hygiene form Link: " + GU_FORMS.hygiene + "\n\nEnd of day payment form (to be filled out at the end of your spot <3): " + GU_FORMS.pay + "\n\nBest,",
+  dep: (g) => "Hey " + guFirst(g) + ",\n\nI can confirm " + guWhenWords(g.slots || []) + ((g.slots || []).length > 1 ? " are" : " is") + " available!\n\n" +
+    "To confirm this spot please send the £" + GU_DEP + " deposit to our paypal: @goodsoupstudio (friends and family) and reply to this email with a screenshot of the deposit. Along side the deposit, please send over a photo of one of your tattoo's, this will be used to showcase your work when we do our monthly guest picture.\n" +
+    "V IMPORTANT. In the description please format it like so:\n\"Deposit/(date the deposit is for)\" For example, if your guest spot is with us for the 25th of April 2024. When sending deposit, in the comment section write \"Deposit/25/04/24\".\n" +
+    "So for yours, write: " + guRef(((g.slots || [])[0] || { day: todayISO() }).day) + "\n\n" +
+    "Please DO NOT forget to do this as it creates headaches when doing accounting <3\nI will reserve this spot for you. Please pay the deposit within 24 hours otherwise the spot will be made available again.\n" +
+    "If it has been over 24 hours, please confirm with me before paying the deposit to double check if this spot has been taken at all.\n" +
+    "Once deposit received we will send over a good soup studio guest spot info pack with everything you need to know for the day :D If you have any questions prior to deposit payment please don't be shy and let me know :D\n\nBest,",
+  pack: (g) => "Hey " + guFirst(g) + ",\n\nDeposit received, thank you! You're all booked in for " + guWhenWords(g.slots || []) + ".\n\n" +
+    "Here's the Good Soup Studio guest spot info pack with everything you need to know for the day: " + (GUL.pack || "[info pack link]") + "\n\n" +
+    "Hygiene form (please fill in before your spot): " + GU_FORMS.hygiene + "\nEnd of day payment form (at the end of your spot <3): " + GU_FORMS.pay + "\n\nAny questions, just reply here :D\n\nBest,",
+  no: (g) => "Hey " + guFirst(g) + ",\n\nThank you so much for reaching out and for thinking of us! We've had a look and unfortunately we don't think it's the right fit for the studio at the moment.\n\nWishing you all the best with your work, and thanks again for getting in touch.\n\nBest,",
+  other: (g, taken, days) => "Hey " + guFirst(g) + ",\n\nSorry, " + taken + (taken.indexOf(" and ") > 0 ? " are" : " is") + " already taken now. Would any of these work instead?\n" + (days || "") + "\n\n" +
+    (GUL.sheet ? "You can see everything that's free here: " + GUL.sheet + "\n\n" : "") + "Best,"
+};
+const GU_MAIL = { yes: ["✅ Approve", "Dates + info"], dep: ["🔒 Deposit email", "Deposit info"], pack: ["📦 Info pack", "Info pack"], no: ["✖ Say no", "Polite no"], other: ["📅 Other dates", "Other dates"] };
+function guMail(g, kind, body, after) {                        // opens the email, filled in. Send = Good Soup's outbox. after() runs when he presses Send
+  const subj = { yes: "Guest spot at Good Soup Studio", dep: "Your guest spot deposit", pack: "Your Good Soup guest spot info pack", no: "Guest spot at Good Soup Studio", other: "Guest spot dates" }[kind];
+  dialog('<div class="mas">🍲 From <b>Good Soup Studio</b> to ' + esc(g.name || g.email) + " &lt;" + esc(g.email || "no email") + "&gt;" + (g.thread ? ", in their email thread" : "") + ". Signed Aron, <i>Good Soup Studio owner</i></div>" +
+    '<textarea class="inp" id="gumb" style="height:320px;margin-top:var(--s2)">' + esc(body) + "</textarea>",
+    [["Send", () => {
+      const b = $("gumb").value.trim();
+      if (!b) return toast("Write something first.");
+      if (!g.thread && !/@/.test(g.email || "")) return toast("Add their email address first (✏️ Edit).");
+      const p = g.thread ? { thread: g.thread, mode: "reply", body: nodash(b) } : { to: g.email, subject: subj, body: nodash(b) };
+      enqueue({ fn: "gsSend", args: ["", p, DRY], label: "🍲 " + GU_MAIL[kind][1] + " to " + (g.name || g.email) });
+      (g.sent = g.sent || {})[kind] = Date.now();
+      if (after) after(); else guPut(g, GU_MAIL[kind][1]);
+      toast("📤 Sending from Good Soup…"); render();
+    }, 1], ["Cancel"]], "🍲", { title: GU_MAIL[kind][0] });
+  setTimeout(() => { const t = $("gumb"); if (!t) return; t.focus(); if (kind === "yes") { const i = t.value.indexOf("\n\n\n\n") + 2; t.setSelectionRange(i, i); } }, 60);
+}
+function guFromThread(id) {                                    // 🍲 Guest request on a Good Soup email: pick out who, their handle and the month
+  const t = mailThreads[id], meta = mailThreadMeta(id) || {};
+  const them = t ? (t.messages.slice().reverse().find((m) => !m.fromMe) || t.messages[0]) : null;
+  const text = t ? t.messages.filter((m) => !m.fromMe).map((m) => m.text || "").join("\n") + " " + (t.subject || "") : String(meta.snippet || "");
+  const hm = text.match(/instagram\.com\/([A-Za-z0-9._]{2,30})/i) || text.match(/(?:^|[\s(:,])@([A-Za-z0-9._]{2,30})/);
+  const now = new Date(), ml = text.toLowerCase().match(new RegExp("\\b(" + GU_MONTHS.map((m) => m.slice(0, 3) + "(?:" + m.slice(3) + ")?").join("|") + ")\\b"));
+  let month = "";
+  if (ml) { const mi = GU_MONTHS.findIndex((m) => m.startsWith(ml[1].slice(0, 3))); let y = now.getFullYear(); if (mi < now.getMonth()) y++; month = y + "-" + String(mi + 1).padStart(2, "0"); }
+  return { id: "g-" + Date.now().toString(36), name: (them ? them.from : meta.from || "").replace(/<.*$/, "").replace(/"/g, "").trim(), email: them ? them.email : meta.email || "",
+           handle: hm ? hm[1].replace(/\.$/, "") : "", month: month, thread: id, stage: "new", made: Date.now() };
+}
+function guEdit(g, isNew) {
+  dialog('<label class="field">Name</label><input class="inp" id="gu_n" value="' + esc(g.name || "") + '">' +
+    '<label class="field">Email</label><input class="inp" id="gu_e" inputmode="email" autocapitalize="off" value="' + esc(g.email || "") + '">' +
+    '<label class="field">Instagram</label><input class="inp" id="gu_h" autocapitalize="off" placeholder="@their.handle" value="' + esc(g.handle ? "@" + g.handle : "") + '">' +
+    '<label class="field">Month they want</label><input class="inp" id="gu_m" type="month" value="' + esc(g.month || "") + '">' +
+    '<label class="field">Notes</label><textarea class="inp" id="gu_o" style="height:70px">' + esc(g.note || "") + "</textarea>",
+    [["Save", () => {
+      const h = $("gu_h").value.trim().replace(/^.*instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, "");
+      if (h && !/^[A-Za-z0-9._]{1,40}$/.test(h)) { toast("That Instagram handle looks odd. Letters, numbers, dots and _ only."); return false; }
+      Object.assign(g, { name: $("gu_n").value.trim(), email: $("gu_e").value.trim(), handle: h, month: $("gu_m").value, note: $("gu_o").value.trim() });
+      guPut(g, isNew ? "New guest" : "Guest edit");
+      if (isNew) open_("guest", g.id); else render();
+    }, 1], ["Cancel"]], "🍲", { title: isNew ? "New guest" : "Edit guest" });
+}
+function guCell(d, pick, rtn) {                                // one day in the picker
+  const free = !!d && (d.fd || d.am || d.pm), want = pick || "", bad = !!(want && d && !d[want]);
+  const st = want ? (bad ? "bad" : "pick") : free ? (d.wknd && !rtn ? "wk" : "ok") : "full";
+  const sub = want ? GU_KIND[want].replace("morning", "AM").replace("afternoon", "PM").replace("full day", "FD") : free ? (d.fd ? "FD" : d.am && d.pm ? "AM/PM" : d.am ? "AM" : "PM") : "–";
+  return '<button class="gu-d ' + st + '" data-a="gupick" data-arg="' + d.iso + '" aria-label="' + esc(d.label + ", " + (want ? "picked " + GU_KIND[want] + (bad ? ", not free" : "") : free ? "free" : "booked")) + '"><b>' + Number(d.iso.slice(8)) + "</b><span>" + sub + "</span></button>";
+}
+function guPicker(g) {
+  const ym = guMonth[g.id] || guMonthOf(g), f = guFree(ym, g), pick = guPick[g.id] = guPick[g.id] || {}, rtn = guReturning(g);
+  let h = '<div class="gu-mh"><button class="btn raised small" data-a="gumonth" data-arg="-1">‹</button><b>' + esc(guMonthName(ym)) + '</b><button class="btn raised small" data-a="gumonth" data-arg="1">›</button></div>';
+  if (!f) return h + '<div class="card sunk">Checking both studio calendars…</div>';
+  if (f.err) h += '<div class="card sunk bad">⚠ ' + esc(f.err) + "</div>";
+  const first = new Date(ym + "-01T12:00:00"), lead = (first.getDay() + 6) % 7, byIso = {}; f.days.forEach((d) => { byIso[d.iso] = d; });
+  const last = new Date(ym + "-15T12:00:00"); last.setMonth(last.getMonth() + 1, 0);
+  h += '<div class="gu-cal"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>' + "<span></span>".repeat(lead);
+  for (let n = 1; n <= last.getDate(); n++) { const iso = ym + "-" + String(n).padStart(2, "0"), d = byIso[iso]; h += d ? guCell(d, pick[iso], rtn) : '<span class="gu-d past"><b>' + n + "</b></span>"; }
+  h += "</div>" + '<div class="sn-note">Tap their days. Each tap goes full day, morning, afternoon, off. Green = free, red = not free any more' + (rtn ? "" : ", yellow = weekend (returning guests only)") + ". Checked " + esc(ago(new Date(f.at).toISOString())) + '. <span class="link" data-a="gufresh">Check again</span></div>';
+  return h;
+}
+function guPicks(g) { const p = guPick[g.id] || {}; return Object.keys(p).sort().map((d) => ({ day: d, kind: p[d] })); }
+function guPickBad(g) {                                        // picked days that aren't free, from the last look
+  const out = []; guPicks(g).forEach((s) => { const k = s.day.slice(0, 7) + "|" + String(g.handle || "").toLowerCase(), f = GUFREE[k], d = f && f.days.find((x) => x.iso === s.day); if (d && !d[s.kind]) out.push(s.day); });
+  return out.concat((guClash[g.id] || []).filter((x) => !out.includes(x)));
+}
+function guNear(g, avoid, cb) {                               // free days near what they asked for (that month and the next), as words
+  const ym = (avoid.slice().sort()[0] || guMonthOf(g)).slice(0, 7), rtn = guReturning(g);
+  guFree(ym, g, (a) => guFree(guMonthAdd(ym, 1), g, (b) => cb(guDatesText((a ? a.days : []).concat(b ? b.days : []).filter((d) => !avoid.includes(d.iso)), rtn))));
+}
+function winGuest(id) {
+  const g = GU && GU[id];
+  if (!g) return '<div class="card sunk">That guest isn\'t here any more.</div>';
+  const st = guStage(g), rtn = guReturning(g);
+  let h = '<div class="card sunk gu-who"><div class="gu-st">' + GU_STAGE[st][0] + " " + esc(GU_STAGE[st][1]) + "</div>" +
+    "<b>" + esc(g.name || "(no name)") + "</b>" + (rtn ? ' <span class="chip ok">returning</span>' : "") +
+    (g.handle ? '<div><a class="link" href="https://www.instagram.com/' + encodeURIComponent(g.handle) + '/" target="_blank" rel="noopener">📸 @' + esc(g.handle) + "</a></div>" : '<div class="dim">No Instagram yet, tap ✏️ Edit</div>') +
+    '<div class="dim">' + esc(g.email || "no email") + (g.month ? " · wants " + esc(guMonthName(g.month)) : "") + "</div>" + (g.note ? '<div class="gu-note">' + esc(g.note) + "</div>" : "") +
+    '<div class="row" style="margin-top:var(--s2)">' + (g.thread ? '<button class="btn raised" data-a="guthread" data-arg="' + esc(g.thread) + '">✉️ Their email</button>' : "") + '<button class="btn raised" data-a="guedit" data-arg="' + esc(id) + '">✏️ Edit</button></div></div>';
+  if (st === "new") {
+    h += '<div class="h">Their work</div><div class="card sunk">' + (g.handle ? 'Open <a class="link" href="https://www.instagram.com/' + encodeURIComponent(g.handle) + '/" target="_blank" rel="noopener">📸 @' + esc(g.handle) + "</a> in Instagram, have a look, then come back." : "Add their Instagram with ✏️ Edit.") + "</div>" +
+      '<div class="sn-acts"><button class="btn raised main" data-a="guyes" data-arg="' + esc(id) + '"><b>✅ Approve</b></button><button class="btn raised" data-a="guno" data-arg="' + esc(id) + '">✖ Say no</button></div>';
+  }
+  if (["sent", "freed"].includes(st)) {
+    h += '<div class="h">Their days</div>' + guPicker(g);
+    const picks = guPicks(g), bad = guPickBad(g);
+    if (picks.length) {
+      const fee = picks.reduce((a, s) => a + GU_FEE[s.kind], 0);
+      h += '<div class="card sunk">' + picks.map((s) => '<div class="' + (bad.includes(s.day) ? "bad" : "") + '">' + esc(niceDay(s.day)) + ", " + GU_KIND[s.kind] + (bad.includes(s.day) ? " ✖ not free" : "") + "</div>").join("") + '<div class="dim">Slot fees £' + fee + ", deposit £" + GU_DEP + "</div></div>";
+      h += bad.length ? '<div class="sn-acts one"><button class="btn raised main" data-a="guother" data-arg="' + esc(id) + '"><b>📅 Ask for other dates</b></button></div>'
+        : '<div class="sn-acts one"><button class="btn raised main" data-a="guhold" data-arg="' + esc(id) + '"' + (guHoldBusy ? " disabled" : "") + "><b>" + (guHoldBusy ? "Checking the calendars…" : "🔒 Hold these + deposit email") + "</b></button></div>";
+    }
+    h += '<div class="row"><button class="btn raised" data-a="guresend" data-arg="' + esc(id) + '">📨 Send dates again</button><button class="btn raised" data-a="guno" data-arg="' + esc(id) + '">✖ Say no</button></div>';
+  }
+  if (["hold", "late", "booked", "done"].includes(st)) {
+    const fee = (g.slots || []).reduce((a, s) => a + GU_FEE[s.kind], 0);
+    h += '<div class="h">' + (st === "hold" || st === "late" ? "Held on both calendars" : "Booked") + '</div><div class="card sunk">' + (g.slots || []).map((s) => "<div>" + esc(niceDay(s.day)) + ", " + GU_KIND[s.kind] + "</div>").join("") +
+      '<div class="dim">Slot fees £' + fee + " · deposit £" + GU_DEP + (st === "booked" || st === "done" ? " paid" : "") + " · reference " + esc(guRef(((g.slots || [])[0] || { day: todayISO() }).day)) + "</div></div>";
+    if (st === "hold") { const left = Math.max(0, guUntil(g) - Date.now()); h += '<div class="card sunk">🔒 Held for ' + Math.floor(left / 36e5) + "h " + Math.floor(left % 36e5 / 6e4) + "m more.</div>"; }
+    if (st === "late") h += '<div class="card sunk bad">⏰ The 24 hours are up and no deposit is marked. Their dates stay held until you choose.</div>';
+    if (st === "hold" || st === "late") h += '<div class="sn-acts"><button class="btn raised main" data-a="gupaid" data-arg="' + esc(id) + '"><b>💷 Deposit in</b></button><button class="btn raised" data-a="guextend" data-arg="' + esc(id) + '">＋24 hours</button></div>' +
+      '<div class="row"><button class="btn raised" data-a="gudepagain" data-arg="' + esc(id) + '">📨 Deposit email again</button><button class="btn raised" data-a="gufree" data-arg="' + esc(id) + '">Free the dates</button></div>';
+    if (st === "booked") h += '<div class="sn-acts one"><button class="btn raised' + (g.sent && g.sent.pack ? "" : " main") + '" data-a="gupack" data-arg="' + esc(id) + '">' + (g.sent && g.sent.pack ? "📦 Info pack sent. Send again" : "<b>📦 Send the info pack</b>") + "</button></div>";
+  }
+  if (st === "no") h += '<div class="row"><button class="btn raised" data-a="guundo" data-arg="' + esc(id) + '">Undo, back to new</button></div>';
+  const sent = Object.keys(g.sent || {}).map((k) => GU_MAIL[k][1] + " " + ago(new Date(g.sent[k]).toISOString())).join(" · ");
+  if (sent) h += '<div class="sn-note">Sent: ' + esc(sent) + "</div>";
+  if (!(g.events || []).length && !["hold", "late", "booked"].includes(st)) h += '<div class="row"><span class="link" data-a="gudel" data-arg="' + esc(id) + '">Delete this guest</span></div>';
+  return h;
+}
+function guStats(list) {
+  const y = todayISO().slice(0, 4), m = todayISO().slice(0, 7), real = list.filter((g) => ["booked", "done", "hold", "late"].includes(guStage(g)));
+  const paid = list.filter((g) => ["booked", "done"].includes(guStage(g))), slots = paid.flatMap((g) => (g.slots || []).map((s) => Object.assign({ g: g }, s)));
+  const inM = (pre) => slots.filter((s) => s.day.startsWith(pre)), fees = (xs) => xs.reduce((a, s) => a + GU_FEE[s.kind], 0), who = (xs) => new Set(xs.map((s) => s.g.id)).size;
+  const months = {}; slots.forEach((s) => { const k = s.day.slice(0, 7); const o = months[k] = months[k] || { g: new Set(), fd: 0, hd: 0, fee: 0 }; o.g.add(s.g.id); o[s.kind === "fd" ? "fd" : "hd"]++; o.fee += GU_FEE[s.kind]; });
+  const asked = list.length, yes = list.filter((g) => !["new", "no"].includes(guStage(g))).length, booked = paid.length;
+  let h = '<div class="sn-tiles"><div class="card sunk sn-tile"><b>' + who(inM(m)) + '</b><span>guests this month</span></div><div class="card sunk sn-tile"><b>' + who(inM(y)) + '</b><span>this year</span></div><div class="card sunk sn-tile"><b>£' + fees(inM(y)) + "</b><span>slot fees " + y + "</span></div></div>";
+  h += drSec("This year", [drRow("Guests booked", who(inM(y))), drRow("New / returning", paid.filter((g) => (g.slots || []).some((s) => s.day.startsWith(y))).filter((g) => !guReturning(g)).length + " / " + paid.filter((g) => (g.slots || []).some((s) => s.day.startsWith(y))).filter(guReturning).length),
+    drRow("Days booked", inM(y).filter((s) => s.kind === "fd").length + " full, " + inM(y).filter((s) => s.kind !== "fd").length + " half"), drRow("Slot fees", "£" + fees(inM(y)), "£" + GU_FEE.am + " half day, £" + GU_FEE.fd + " full day"),
+    drRow("Deposits waiting", real.filter((g) => ["hold", "late"].includes(guStage(g))).length, "£" + GU_DEP * real.filter((g) => ["hold", "late"].includes(guStage(g))).length + " if they all pay"),
+    drRow("Asked → approved → booked", asked + " → " + yes + " → " + booked), drRow("Dates freed (no deposit)", list.filter((g) => g.stage === "freed").length)]);
+  const ks = Object.keys(months).sort().reverse();
+  if (ks.length) h += '<div class="h">By month</div><div class="dr-scroll"><table class="soc-tbl"><tr><th>Month</th><th>Guests</th><th>Full days</th><th>Half days</th><th>Slot fees</th></tr>' + ks.map((k) => "<tr><td>" + esc(guMonthName(k)) + "</td><td>" + months[k].g.size + "</td><td>" + months[k].fd + "</td><td>" + months[k].hd + "</td><td>£" + months[k].fee + "</td></tr>").join("") + "</table></div>";
+  return h + '<div class="sn-note">Counts guests whose deposit is in. Slot fees are what the days are worth (the deposit comes off the last day). It only knows guests booked through here.</div>';
+}
+function winGuests() {
+  if (!GU && !guBusy && !guErr) setTimeout(guLoad, 0);
+  else if (GU && !guBusy && Date.now() - (winGuests.at || 0) > 60000) { winGuests.at = Date.now(); setTimeout(guLoad, 0); }
+  const tabs = '<div class="mtabs mwrap">' + [["list", "Guests"], ["stats", "📊 Numbers"]].map((x) => '<span class="' + (guTab === x[0] ? "on" : "") + '" data-a="gutab" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>";
+  if (!GU) return tabs + '<div class="card sunk">' + (guErr ? "⚠ " + esc(guErr) : "Loading guests…") + "</div>";
+  const list = Object.values(GU).sort((a, b) => (b.made || b.at || 0) - (a.made || a.at || 0));
+  if (guTab === "stats") return tabs + guStats(list);
+  const row = (g) => { const st = guStage(g); return '<div class="li" data-a="guopen" data-arg="' + esc(g.id) + '" role="button" tabindex="0"><span class="ico">' + GU_STAGE[st][0] + '</span><span class="lab"><b>' + esc(g.name || "@" + g.handle) + "</b>" + (g.handle ? ' <span class="dim">@' + esc(g.handle) + "</span>" : "") +
+    '<div class="dim">' + esc(GU_STAGE[st][1]) + ((g.slots || []).length && !["new", "no"].includes(st) ? " · " + esc((g.slots || []).map((s) => shortDay(s.day)).join(", ")) : g.month ? " · wants " + esc(guMonthName(g.month)) : "") + '</div></span><span class="st">›</span></div>'; };
+  const groups = [["Needs you", list.filter(guNeedsYou)], ["Waiting on them", list.filter((g) => ["sent", "freed", "hold"].includes(guStage(g)))], ["Booked", list.filter((g) => guStage(g) === "booked").sort((a, b) => guLast(a) < guLast(b) ? -1 : 1)], ["Done", list.filter((g) => guStage(g) === "done")], ["Said no", list.filter((g) => guStage(g) === "no")]];
+  let h = tabs + '<div class="sn-acts"><button class="btn raised" data-a="gunew">＋ New guest</button><button class="btn raised" data-a="gufreeview">📅 Free dates</button></div>';
+  if (GUL.sheet) h += '<div class="sn-note">Guests\' live page: <a class="link" href="' + esc(GUL.sheet) + '" target="_blank" rel="noopener">Good Soup guest availability</a> · <span class="link" data-a="gucopy">Copy link</span></div>';
+  if (!list.length) h += '<div class="card sunk">No guests yet. Open a guest request in 📧 Mail → 🍲 Good Soup and tap <b>🍲 Guest request</b>, or tap ＋ New guest.</div>';
+  groups.forEach(([t, xs]) => { if (xs.length) h += '<div class="h">' + t + " (" + xs.length + ')</div><div class="lv sunk">' + xs.map(row).join("") + "</div>"; });
+  return h;
+}
+function winGuestFree() {                                      // the free dates as text, ready to paste anywhere
+  const ym = guMonth._free || todayISO().slice(0, 7), f = guFree(ym, null);
+  let h = '<div class="gu-mh"><button class="btn raised small" data-a="gumonth" data-arg="-1">‹</button><b>' + esc(guMonthName(ym)) + '</b><button class="btn raised small" data-a="gumonth" data-arg="1">›</button></div>';
+  if (!f) return h + '<div class="card sunk">Checking both studio calendars…</div>';
+  const txt = guDatesText(f.days, false), wk = guDatesText(f.days.filter((d) => d.wknd), true);
+  return h + (f.err ? '<div class="card sunk bad">⚠ ' + esc(f.err) + "</div>" : "") + '<div class="card sunk gu-txt" id="gufreetxt">' + esc(txt || "Nothing free this month.") + (wk ? "\n\nWeekends (returning guests only):\n" + esc(wk) : "") + "</div>" +
+    '<div class="sn-acts"><button class="btn raised" data-a="gucopyfree">📋 Copy</button><button class="btn raised" data-a="gufresh">↻ Check again</button></div><div class="sn-note">Morning 10am to 3pm, afternoon 4pm to 9pm. Worked out from the residents and guest calendars: 2 beds, FD or no label = a whole bed.</div>';
+}
+async function guAct(a, arg) {
+  const g = GU && GU[arg];
+  if (a === "gutab") { guTab = arg; return render(); }
+  if (a === "guopen") return open_("guest", arg);
+  if (a === "gunew") return guEdit({ id: "g-" + Date.now().toString(36), stage: "new", made: Date.now(), month: guMonthAdd(todayISO().slice(0, 7), 1) }, true);
+  if (a === "gufreeview") return open_("guestfree");
+  if (a === "gucopy" || a === "gucopyfree") { const t = a === "gucopy" ? GUL.sheet : ($("gufreetxt") || {}).innerText || ""; try { await navigator.clipboard.writeText(t); toast("Copied"); } catch (e) { toast("Couldn't copy here"); } return; }
+  if (a === "gufromthread") {
+    const have = Object.values(GU || {}).find((x) => x.thread === arg); if (have) return open_("guest", have.id);
+    return guEdit(guFromThread(arg), true);
+  }
+  if (a === "guthread") { if (mailProf !== "gs") mailSwitch("gs"); mailFresh.delete(arg); return open_("mthread", arg); }
+  if (a === "gumonth") {
+    const w = stack[stack.length - 1];
+    if (w.kind === "guestfree") guMonth._free = guMonthAdd(guMonth._free || todayISO().slice(0, 7), Number(arg));
+    else { const gg = GU[w.arg]; guMonth[w.arg] = guMonthAdd(guMonth[w.arg] || guMonthOf(gg), Number(arg)); }
+    render.noKeep = true; return render();
+  }
+  if (a === "gufresh") { Object.keys(GUFREE).forEach((k) => { GUFREE[k].at = 0; }); return render(); }
+  if (a === "gupick") {
+    const w = stack[stack.length - 1], gg = GU[w.arg], p = guPick[w.arg] = guPick[w.arg] || {};
+    const order = ["fd", "am", "pm", ""], next = order[(order.indexOf(p[arg] || "") + 1) % order.length];
+    if (next) p[arg] = next; else delete p[arg];
+    guClash[w.arg] = (guClash[w.arg] || []).filter((x) => x !== arg);
+    render.noKeep = true; return render();
+  }
+  if (!g) return;
+  if (a === "guedit") return guEdit(g, false);
+  if (a === "guyes" || a === "guresend") {
+    toast("Checking the calendars…");
+    return guFree(guMonthOf(g), g, (f) => guMail(g, "yes", GU_TEXT.yes(g, f && !f.err ? guDatesText(f.days, guReturning(g)) : ""), () => { g.stage = g.stage === "freed" ? "freed" : "sent"; guPut(g, "Dates sent"); }));
+  }
+  if (a === "guno") return guMail(g, "no", GU_TEXT.no(g), () => { g.stage = "no"; guPut(g, "Said no"); });
+  if (a === "guundo") { g.stage = "new"; guPut(g, "Back to new"); return render(); }
+  if (a === "guother") {
+    const bad = guPickBad(g), words = guWhenWords(guPicks(g).filter((s) => bad.includes(s.day)));
+    toast("Finding the nearest free days…");
+    return guNear(g, bad, (txt) => guMail(g, "other", GU_TEXT.other(g, words, txt), () => { bad.forEach((d) => delete guPick[g.id][d]); guClash[g.id] = []; guPut(g, "Other dates"); }));
+  }
+  if (a === "guhold") {
+    const slots = guPicks(g); if (!slots.length || guHoldBusy) return;
+    if (!g.handle) return toast("Add their Instagram handle first (✏️ Edit).");
+    guHoldBusy = true; render.noKeep = true; render();
+    try {
+      const s = await call("guestSave", KEY, g); if (s && s.guests) { GU = s.guests; guKeep(); }
+      const r = await call("guestHold", KEY, g.id, slots, DRY);
+      if (r && r.ok === false && r.clash) { guClash[g.id] = r.clash; Object.keys(GUFREE).forEach((k) => { GUFREE[k].at = 0; }); toast("✖ Someone took " + r.clash.map(shortDay).join(", ") + ". Nothing was held."); }
+      else if (r && r.error) toast("⚠ " + r.error);
+      else {
+        if (r.guests) { GU = r.guests; guKeep(); } else { Object.assign(g, { slots: slots, stage: "hold", holdAt: Date.now() }); guKeep(); }
+        guPick[g.id] = {}; Object.keys(GUFREE).forEach((k) => { GUFREE[k].at = 0; });
+        const gg = GU[g.id]; setTimeout(() => guMail(gg, "dep", GU_TEXT.dep(gg), () => guPut(gg, "Deposit email")), 0);
+      }
+    } catch (e) { toast(e instanceof NetErr ? "📵 Holding needs signal, so the calendars can be checked first." : "⚠ " + e.message); }
+    guHoldBusy = false; return render();
+  }
+  if (a === "gudepagain") return guMail(g, "dep", GU_TEXT.dep(g));
+  if (a === "guextend") { g.holdUntil = Math.max(guUntil(g), Date.now()) + 24 * 36e5; guPut(g, "Hold +24h"); toast("Held 24 more hours"); return render(); }
+  if (a === "gufree") return dialog("Free " + esc(guWhenWords(g.slots || [])) + " for " + esc(g.name || "@" + g.handle) + "? Their hold comes off both studio calendars.", [["Free them", async () => {
+    try { const r = await call("guestRelease", KEY, g.id, DRY); if (r && r.error) throw new Error(r.error); if (r.guests) { GU = r.guests; guKeep(); } else { g.stage = "freed"; guKeep(); } Object.keys(GUFREE).forEach((k) => { GUFREE[k].at = 0; }); toast("Dates freed"); }
+    catch (e) { toast(e instanceof NetErr ? "📵 Needs signal" : "⚠ " + e.message); }
+    render();
+  }, 1], ["Cancel"]], "📅", { title: "Are you sure?" });
+  if (a === "gupaid") {
+    try { const r = await call("guestPaid", KEY, g.id, DRY); if (r && r.error) throw new Error(r.error); if (r.guests) { GU = r.guests; guKeep(); } else { g.stage = "booked"; g.paidAt = Date.now(); guKeep(); } }
+    catch (e) { return toast(e instanceof NetErr ? "📵 Needs signal" : "⚠ " + e.message); }
+    render(); const gg = GU[g.id];
+    return guMail(gg, "pack", GU_TEXT.pack(gg));
+  }
+  if (a === "gupack") return guMail(g, "pack", GU_TEXT.pack(g));
+  if (a === "gudel") return dialog("Delete " + esc(g.name || "@" + g.handle) + "'s guest card? Their emails stay in Gmail.", [["Delete", () => { delete GU[g.id]; guKeep(); enqueue({ fn: "guestSave", args: [KEY, { id: g.id, del: true }], label: "🍲 Delete guest" }); back(); }, 1], ["Cancel"]], "🗑", { title: "Are you sure?" });
+}
+const GU_ACTS = ["gutab", "guopen", "gunew", "gufreeview", "gucopy", "gucopyfree", "gufromthread", "guthread", "gumonth", "gufresh", "gupick", "guedit", "guyes", "guresend", "guno", "guundo", "guother", "guhold", "gudepagain", "guextend", "gufree", "gupaid", "gupack", "gudel"];
+function guThreadBtn(id) {                                    // 🍲 on a Good Soup email: make (or open) their guest card
+  if (mailProf !== "gs") return "";
+  if (!GU && !guBusy) setTimeout(guLoad, 0);
+  const g = Object.values(GU || {}).find((x) => x.thread === id);
+  return '<div class="row"><button class="btn raised' + (g ? "" : " main") + '" data-a="gufromthread" data-arg="' + esc(id) + '">' + (g ? GU_STAGE[guStage(g)][0] + " Open " + esc(g.name || "their") + "'s guest card" : "🍲 Guest request") + "</button></div>";
+}
+function guRowChip(t) {
+  if (mailProf !== "gs") return "";
+  const g = Object.values(GU || {}).find((x) => x.thread === t.id);
+  if (g) return ' <span class="chip ok">' + GU_STAGE[guStage(g)][0] + " guest</span>";
+  return /guest/i.test((t.subject || "") + " " + (t.snippet || "")) ? ' <span class="chip">🍲 guest?</span>' : "";
 }
 function winDrops() {
   if (!DROPS && !drBusy && !drErr) setTimeout(drLoad, 0);
@@ -9019,6 +9341,8 @@ function winTitle(w) {
   if (w.kind === "drop") return (DROPS && DROPS[w.arg] && DROPS[w.arg].name) || "Drop";
   if (w.kind === "dropedit") return w.arg === "new" ? "New drop" : "Edit drop";
   if (w.kind === "dropplan") return "Next drop plan";
+  if (w.kind === "guest") { const g = GU && GU[w.arg]; return g ? g.name || "@" + g.handle || "Guest" : "Guest"; }
+  if (w.kind === "guestfree") return "Free dates";
   if (w.kind === "review") return "Friday review";
   if (w.kind === "statsold") return "Tracker by month";
   if (w.kind === "frcrop") return "Re-crop";
@@ -9038,6 +9362,7 @@ function badge(kind) {
   if (kind === "inbox") return waitingThreads(0).length;
   if (kind === "habits") { const v = todoView(); return v ? v.habits.filter((h) => scheduled(h, todayISO()) && !(h.log || []).includes(todayISO())).length : 0; }
   if (kind === "notes") return NQ.length;
+  if (kind === "guests") return GU ? Object.values(GU).filter(guNeedsYou).length : 0;
   if (kind === "orders") { const o = store.get("orders", null); return o ? o.count || 0 : 0; }
   if (kind === "leads") return leadTodo().length;
   if (kind === "bookings") return newClients().length;
@@ -9363,7 +9688,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, orders: winOrders, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
+    snail: winSnail, orders: winOrders, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -9971,7 +10296,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("0b24eb3f20") ? "app 0b24eb3f20" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("6fa8f9429a") ? "app 6fa8f9429a" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -10980,6 +11305,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "snmkedit" || a === "snmkspare") snMakeAct(a, arg);
   else if (a.startsWith("ord")) ordAct(a, arg);
   else if (["dropen", "drnew", "dredit", "drload", "drrefresh", "drfreeze", "drunfreeze", "dresave", "dredel", "drplanedit", "drplanbuy", "drplanadd", "drplanrm", "drplansave", "drplandrop"].includes(a)) drAct(a, arg);
+  else if (GU_ACTS.includes(a)) guAct(a, arg);
   else if (a === "snpack") snPackAct(arg);
   else if (a === "sncsvoff") { store.set("sncsv", null); store.set("sncsvoffat", Date.now()); render(); snSave({ do: "csv", csv: { off: true } }); }
   else if (["blrefresh", "bledit", "blcancel", "blreset", "blsave", "blopen", "blmark", "blspend", "bltags", "blback", "bltag1", "blkeys", "blconnect", "blpaste", "bltab", "blper"].includes(a)) blAct(a, arg);
