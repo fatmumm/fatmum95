@@ -5429,11 +5429,11 @@ function vLoad(force) {
   }).catch((e) => { vBusy = false; vErr = String(e.message || e); render(); });
 }
 
-// 🖨 14 Dec: his own gift card art (front + back, A6 at 300dpi, in cards/ next to the app), printed BLANK: he writes To / From / amount / code by hand
+// 🎴 14 Dec: his own gift card art (front + back, A6 at 300dpi, cards/ next to the app) just KEPT in the app: he prints them himself and writes everything by hand
 function vPrint() {
   const old = document.getElementById("vprint"); if (old) old.remove();
   const el = document.createElement("div"); el.id = "vprint";
-  el.innerHTML = '<div class="vp-bar"><button class="btn raised" data-a="vpgo"><b>🖨 Print</b></button><button class="btn raised" data-a="vpclose">Close</button><span>Front, then the back. A6 card, no margins. Print double-sided (flip on the short edge).</span></div>' +
+  el.innerHTML = '<div class="vp-bar"><a class="btn raised" href="cards/front.png" download="fatmum gift card front.png" target="_blank"><b>⬇ Front</b></a><a class="btn raised" href="cards/back.png" download="fatmum gift card back.png" target="_blank"><b>⬇ Back</b></a><button class="btn raised" data-a="vpclose">Close</button><span>The original files, full size (A6). Open one and save or print it from there.</span></div>' +
     '<div class="vp-card"><img src="cards/front.jpg" alt="Gift card front"></div><div class="vp-card"><img src="cards/back.jpg" alt="Gift card back"></div>';
   document.body.appendChild(el);
 }
@@ -5484,13 +5484,13 @@ function winVouchers() {
     '<label>From<input id="vfrom" class="sunk" placeholder="who bought it"></label>' +
     '<label>Note<input id="vnote" class="sunk" placeholder="optional, e.g. order 1234"></label></div>' +
     '<div class="row btns"><button class="btn raised" data-a="vmake"' + (vBusy ? " disabled" : "") + "><b>" + (vBusy ? "Working…" : "Make it") + "</b></button>" +
-    '<button class="btn raised" data-a="vreload">Refresh</button><button class="btn raised" data-a="vprint">🖨 Print a blank card</button></div>';
+    '<button class="btn raised" data-a="vreload">Refresh</button><button class="btn raised" data-a="vprint">🎴 Card files</button></div>';
   if (vMade) {
     const fo = vMade.note && /#\d+/.test(vMade.note) && ((ORD && ORD.orders) || []).find((o) => vMade.note.indexOf(o.name) >= 0);
     h += '<div class="card sunk"><b>✅ Write this on the card</b><br>' + (fo ? '<div class="row btns"><button class="btn raised" data-a="ordsend" data-arg="' + esc(fo.name) + '">📦 Mark ' + esc(fo.name) + " as sent</button></div>" : "") +
       '<span style="font-family:monospace;font-size:var(--t4);letter-spacing:.22em">' + esc(vMade.code) + "</span><br>" +
       "<small>" + vMoney(vMade.balance) + (vMade.expires ? " · until " + esc(vMade.expires) : "") + "</small>" +
-      '<div class="row btns"><button class="btn raised" data-a="vprint"><b>🖨 Print a card</b></button><button class="btn raised" data-a="vqr" data-arg="' + esc(vMade.code) + '">Copy the QR link</button></div></div>';
+      '<div class="row btns"><button class="btn raised" data-a="vprint"><b>🎴 Card files</b></button><button class="btn raised" data-a="vqr" data-arg="' + esc(vMade.code) + '">Copy the QR link</button></div></div>';
   }
   h += '<div class="h">On the go (' + live.length + ')</div><div class="lv sunk">' +
     (live.map(row).join("") || '<div class="nt-empty">None yet. Make one above.</div>') + "</div>";
@@ -10565,7 +10565,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("b502c2b24a") ? "app b502c2b24a" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("ff61206b5c") ? "app ff61206b5c" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
