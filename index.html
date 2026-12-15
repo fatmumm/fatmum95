@@ -153,6 +153,7 @@ body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 92px)}body.hasgm .mp-body{
 .rf-cell{position:relative;aspect-ratio:1;background:var(--panel2);overflow:hidden;cursor:pointer}
 .rf-cell img{width:100%;height:100%;object-fit:cover;display:block}
 .rc-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.rc-grid .rf-cell{aspect-ratio:3/2}.rc-grid img{object-fit:contain}
+.rc-by{position:absolute;left:0;bottom:0;max-width:calc(100% - 24px);min-height:28px;padding:6px var(--s2);background:var(--face);color:var(--tx);border:1px solid;border-color:var(--hl) var(--dk) var(--dk) var(--hl);font:12px Tahoma,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-find{padding:var(--s2);margin:0}.rc-find input{flex:1;min-width:120px}.rc-kinds{display:flex;flex-wrap:wrap;gap:var(--s1);padding:0 var(--s2) var(--s2)}.rc-read{padding:var(--s3);max-width:640px;font-size:var(--t3);line-height:1.5}.rc-read h3{margin:var(--s4) 0 var(--s1);font-size:var(--t3)}.rc-read h3:first-child{margin-top:0}.rc-read p{margin:0 0 var(--s2)}
 .rc-view{background:var(--panel2);text-align:center;min-height:180px}.rc-view img{max-width:100%;max-height:62vh;min-width:min(100%,360px);object-fit:contain;touch-action:pan-y pinch-zoom}.rc-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) 0 0}.rc-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s1);padding:var(--s2) 0}
 .rf-cell i{position:absolute;right:5px;bottom:3px;color:#fff;font-style:normal;text-shadow:0 0 3px #000}
@@ -3216,7 +3217,7 @@ document.addEventListener("input", (e) => {
 // ── 📻 Radio cards: his QSL and 70s CB calling cards. They have real names and addresses on, so the pictures, the list and the stories
 // all come from the home server with his key. Never put card data in this page. Fed by qslcards/upload.py on the Mac ──
 // rows: [id, name, kind 0 CB · 1 ham · 2 stations · 3 wikimedia (mostly ham), artist, [theme numbers], place, writing on the card]
-let RC = null, rcBusy = false, rcErr = "", rcN = 60, rcCur = [], rcQ = store.get("rcq", ""), rcTab = store.get("rctab", "search"), rcKind = store.get("rckind", ""), rcShuf = 0;
+let RC = null, rcBusy = false, rcErr = "", rcCur = [], rcQ = store.get("rcq", ""), rcTab = store.get("rctab", "search"), rcKind = store.get("rckind", ""), rcShuf = 0;
 let RCFAV = store.get("rcfav", {}), RCB = store.get("rcboards", {});
 const rcTop = () => { const t = stack[stack.length - 1]; return !!t && /^(qsl$|rc)/.test(t.kind); };
 const rcPost = (path, body, ms) => { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms); return fetch(serverUrl() + path, { method: "POST", body: JSON.stringify(Object.assign({ k: KEY }, body)), signal: ctl.signal }).then(async (r) => { if (!r.ok) throw new Error(r.status === 404 ? "not there yet" : "the server said no"); return r.blob(); }).finally(() => clearTimeout(t)); };
@@ -3270,7 +3271,7 @@ async function rcImg(id, s, need) {
 }
 function rcThumbs() {
   const get = (im) => rcImg(im.dataset.rc, "t", () => im.isConnected).then((u) => { if (im.isConnected) im.src = u; }).catch(() => { if (im.isConnected) im.parentElement.classList.add("rf-off"); });
-  const imgs = [...document.querySelectorAll("img[data-rc]:not([src])")];
+  const imgs = [...document.querySelectorAll("img[data-rc]:not([src]):not([data-on])")]; imgs.forEach((i) => { i.dataset.on = 1; }); rcEnd();
   if (!("IntersectionObserver" in window)) return imgs.forEach(get);
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); get(e.target); } }), { rootMargin: "300px" });
   imgs.forEach((i) => io.observe(i));
@@ -3335,11 +3336,28 @@ function rcMatch() {
   const w = rcQ.toLowerCase().split(/[\s,]+/).filter(Boolean);
   return rcMix(RC.rows.filter((r) => (rcKind === "" || (rcKind === "1" ? r[2] === 1 || r[2] === 3 : String(r[2]) === rcKind)) && w.every((x) => r[7].includes(x))));
 }
+// how far down you've scrolled is kept per window, so coming back from a card or an artist lands in the same place
+const rcHow = () => (stack[stack.length - 1] || {}).n || 60, rcHowSet = (n) => { const t = stack[stack.length - 1]; if (t) t.n = n; };
+function rcCell(r) {
+  const t = stack[stack.length - 1] || {}, by = r[3] && t.arg !== "a:" + r[3];
+  return '<div class="rf-cell" role="button" tabindex="0" aria-label="' + esc(r[1]) + '" data-a="rcopen" data-arg="' + r[0] + '"><img data-rc="' + r[0] + '" alt="" loading="lazy">' + (by ? '<span class="rc-by" role="button" tabindex="0" data-a="rcgo" data-arg="' + esc("a:" + r[3]) + '">👤 ' + esc(r[3]) + "</span>" : "") + (RCFAV[r[0]] ? "<i>★</i>" : "") + "</div>";
+}
+function rcMore() {                             // the next lot, added under the ones already there so nothing jumps
+  const g = $("rcgrid"), l = rcGrid.list, n = rcHow(), end = $("rcend"); if (!g || !l || !end) return;
+  g.insertAdjacentHTML("beforeend", l.slice(n, n + 60).map(rcCell).join("")); rcHowSet(n + 60);
+  if (l.length <= n + 60) end.remove(); rcThumbs();
+}
+function rcEnd() {                              // loads more by itself when the bottom is nearly on screen
+  const end = $("rcend"); if (!end || end.dataset.on || !("IntersectionObserver" in window)) return; end.dataset.on = 1;
+  const io = new IntersectionObserver((es) => { if (!end.isConnected) return io.disconnect(); if (es.some((e) => e.isIntersecting)) { rcMore(); io.unobserve(end); if (end.isConnected) io.observe(end); } }, { rootMargin: "900px" });
+  io.observe(end);
+}
 function rcGrid(list) {
   rcCur = list.map((r) => r[0]); setTimeout(rcThumbs, 0);
   if (!list.length) return '<div class="nt-empty">No cards here. Try a shorter word.</div>';
-  return '<div class="nt-hint">' + rcNum(list.length) + "</div>" + rcSaveRow(list) + '<div class="rf-grid rc-grid">' + list.slice(0, rcN).map((r) => '<div class="rf-cell" role="button" tabindex="0" aria-label="' + esc(r[1]) + '" data-a="rcopen" data-arg="' + r[0] + '"><img data-rc="' + r[0] + '" alt="" loading="lazy">' + (RCFAV[r[0]] ? "<i>★</i>" : "") + "</div>").join("") + "</div>" +
-    (list.length > rcN ? '<div class="row"><button class="btn raised" data-a="rcmore">Show more</button></div>' : "");
+  const n = rcHow(); rcGrid.list = list;
+  return '<div class="nt-hint">' + rcNum(list.length) + "</div>" + rcSaveRow(list) + '<div class="rf-grid rc-grid" id="rcgrid">' + list.slice(0, n).map(rcCell).join("") + "</div>" +
+    (list.length > n ? '<div class="row" id="rcend"><button class="btn raised" data-a="rcmore">Show more</button></div>' : "");
 }
 const rcSrc = (l) => '<div class="nt-c" style="margin-top:var(--s2)">Where this came from: ' + l.map((x) => /^https:\/\//.test(x[1] || "") ? '<a style="color:var(--acc)" href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + "</a>" : esc(x[0])).join(", ") + "</div>";
 const rcCount = (f) => { const c = {}; RC.rows.forEach((r) => f(r).forEach((k) => { if (k) c[k] = (c[k] || 0) + 1; })); return c; };
@@ -3378,16 +3396,16 @@ function winRcList(arg) {                       // everything by one artist, or 
 function winRcCard(id) {
   const wait = rcWaiting(); if (wait) return wait;
   const r = RC.by[id]; if (!r) return '<div class="card sunk">That card isn\'t here.</div>';
-  const i = rcCur.indexOf(id);
+  const t = stack[stack.length - 1], cur = t.l || (t.l = rcCur), i = cur.indexOf(id);
   setTimeout(() => { rcImg(id, "t").then((u) => { const im = $("rcbig"); if (im && im.dataset.id === id && !im.src) im.src = u; }).catch(() => {});
     rcImg(id, "v").then((u) => { const im = $("rcbig"); if (im && im.dataset.id === id) im.src = u; }).catch(() => { const m = $("rcmsg"); if (m) m.textContent = "The big picture isn't on this device. It needs your home server."; });
-    if (rcCur[i + 1] && !srvDown()) rcImg(rcCur[i + 1], "v").catch(() => {}); }, 0);
+    if (cur[i + 1] && !srvDown()) rcImg(cur[i + 1], "v").catch(() => {}); }, 0);
   const b = (a, ic, l, on) => '<button class="btn raised' + (on ? " main" : "") + '" style="padding:var(--s2) 0;min-width:0;line-height:1.2;font-size:var(--t1);white-space:nowrap" data-a="' + a + '" data-arg="' + id + '"><div style="font-size:var(--t4)">' + ic + "</div>" + l + "</button>";
   return '<div class="rc-view"><img id="rcbig" data-id="' + id + '" alt="' + esc(r[1]) + '"></div><div id="rcmsg" class="nt-c"></div>' +
-    (i >= 0 ? '<div class="rc-nav"><button class="btn raised" data-a="rcstep" data-arg="-1" aria-label="Card before"' + (i ? "" : " disabled") + '>‹ Before</button><span class="nt-c">' + (i + 1).toLocaleString("en-GB") + " of " + rcCur.length.toLocaleString("en-GB") + '</span><button class="btn raised" data-a="rcstep" data-arg="1" aria-label="Next card"' + (i < rcCur.length - 1 ? "" : " disabled") + ">Next ›</button></div>" : "") +
+    (r[3] ? '<div class="row"><button class="btn raised main" data-a="rcgo" data-arg="' + esc("a:" + r[3]) + '">👤 ' + esc(r[3]) + (RC.bio[r[3]] ? ": story and cards" : ": all their cards") + " ›</button></div>" : '<div class="nt-hint">👤 Artist not known. Most cards weren\'t signed.</div>') +
+    (i >= 0 ? '<div class="rc-nav"><button class="btn raised" data-a="rcstep" data-arg="-1" aria-label="Card before"' + (i ? "" : " disabled") + '>‹ Before</button><span class="nt-c">' + (i + 1).toLocaleString("en-GB") + " of " + cur.length.toLocaleString("en-GB") + '</span><button class="btn raised" data-a="rcstep" data-arg="1" aria-label="Next card"' + (i < cur.length - 1 ? "" : " disabled") + ">Next ›</button></div>" : "") +
     '<div class="rc-btns">' + b("rcfs", "⛶", "Full screen") + b("rcfav", RCFAV[id] ? "★" : "☆", "Favourite", RCFAV[id]) + b("rcboard", "📌", "Board", Object.values(RCB).some((l) => l.includes(id))) + "</div>" +
     '<div class="card"><b>' + esc(r[1]) + "</b></div>" +
-    (r[3] ? '<div class="card" data-a="rcgo" data-arg="' + esc("a:" + r[3]) + '">👤 ' + esc(r[3]) + ' <span class="nt-c">· all their cards' + (RC.bio[r[3]] ? " and their story" : "") + " ›</span></div>" : "") +
     (r[5] ? '<div class="card" data-a="rcgo" data-arg="' + esc("p:" + r[5]) + '">📍 ' + esc(r[5]) + ' <span class="nt-c">· more from here ›</span></div>' : "") +
     (r[4].length ? '<div class="rc-kinds">' + r[4].map((t) => frChip("rcgo", "t:" + RC.themes[t], RC.themes[t])).join("") + "</div>" : "");
 }
@@ -3400,15 +3418,15 @@ function winRcBoard(n) {
   const wait = rcWaiting(); if (wait) return wait; const s = new Set(RCB[n] || []);
   return '<div class="nt rf">' + rcGrid(RC.rows.filter((r) => s.has(r[0]))) + '<div class="row" style="margin-top:var(--s3)"><button class="btn raised" data-a="rcbdel" data-arg="' + esc(n) + '">🗑 Delete board</button></div></div>';
 }
-function rcStep(n) { const t = stack[stack.length - 1], id = t && rcCur[rcCur.indexOf(t.arg) + n]; if (id && t.kind === "rccard") { t.arg = id; render(); } }
+function rcStep(n) { const t = stack[stack.length - 1], l = (t && t.l) || rcCur, id = t && l[l.indexOf(t.arg) + n]; if (id && t.kind === "rccard") { t.arg = id; render(); } }
 function rcAct(a, arg) {
-  const top = stack[stack.length - 1], fresh = () => { rcN = 60; render.noKeep = true; render(); window.scrollTo(0, 0); };
+  const top = stack[stack.length - 1], fresh = () => { rcHowSet(60); render.noKeep = true; render(); window.scrollTo(0, 0); };
   if (a === "rcopen") return open_("rccard", arg);
-  if (a === "rcgo") { rcN = 60; return open_("rclist", arg); }
+  if (a === "rcgo") return open_("rclist", arg);
   if (a === "rctab") { rcTab = arg; store.set("rctab", arg); return fresh(); }
   if (a === "rckind") { rcKind = arg; store.set("rckind", arg); return fresh(); }
   if (a === "rcshuf") { rcShuf = rcShuf ? 0 : 1 + Math.floor(Math.random() * 1e9); return fresh(); }
-  if (a === "rcmore") { rcN += 120; render.noKeep = true; return render(); }
+  if (a === "rcmore") return rcMore();
   if (a === "rcretry") { rcErr = ""; rcLoad(true); return render(); }
   if (a === "rcrandom") { const l = rcCur.length ? rcCur : RC.rows.map((r) => r[0]); return open_("rccard", l[Math.floor(Math.random() * l.length)]); }
   if (a === "rcsave") {
@@ -3421,14 +3439,14 @@ function rcAct(a, arg) {
   if (a === "rcfs") return frFullscreen("c:" + arg);
   if (a === "rcfav") { if (RCFAV[arg]) delete RCFAV[arg]; else RCFAV[arg] = 1; store.set("rcfav", RCFAV); return render(); }
   if (a === "rcboard") return open_("rcbpick", arg);
-  if (a === "rcbopen") { rcN = 60; return open_("rcboard", arg); }
+  if (a === "rcbopen") return open_("rcboard", arg);
   if (a === "rcbtoggle") { const l = RCB[arg], i = l.indexOf(top.arg); if (i >= 0) l.splice(i, 1); else l.push(top.arg); store.set("rcboards", RCB); return render(); }
   if (a === "rcbmake") { const n = ($("rcbnew").value || "").trim(); if (!n) return; RCB[n] = RCB[n] || []; if (!RCB[n].includes(top.arg)) RCB[n].push(top.arg); store.set("rcboards", RCB); toast("📌 Added to " + n); render.noKeep = true; return render(); }
   if (a === "rcbdel") return ask("Delete the board " + arg + "? The cards stay in Radio cards.", () => { delete RCB[arg]; store.set("rcboards", RCB); back(); });
 }
 document.addEventListener("input", (e) => {
   if (e.target.id !== "rcq") return;
-  rcQ = e.target.value; store.set("rcq", rcQ); rcN = 60;
+  rcQ = e.target.value; store.set("rcq", rcQ); rcHowSet(60);
   clearTimeout(winQsl.t); winQsl.t = setTimeout(() => { const r = $("rcres"); if (r && RC) r.innerHTML = rcGrid(rcMatch()); }, 250);
 });
 document.addEventListener("touchstart", (e) => { const im = e.target.id === "rcbig" && e.touches.length === 1; rcStep.x = im ? e.touches[0].clientX : null; rcStep.y = im ? e.touches[0].clientY : null; }, { passive: true });
@@ -10949,7 +10967,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("d89d6e920c") ? "app d89d6e920c" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("f0f5eef7f3") ? "app f0f5eef7f3" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
