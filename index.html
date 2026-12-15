@@ -58,6 +58,7 @@ body.podfull .win{margin:0;border:0;box-shadow:none;background:none;padding:0}bo
 .hneed-h{font-weight:700;margin:var(--s3) 0 var(--s1);display:flex;justify-content:space-between;align-items:center}.hneed-h .link{font-weight:normal;font-size:13px;cursor:pointer}.hubtabs{margin:-2px 0 var(--s3)}.hubtabs .hb{background:#d00000;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:3px}
 .gu-mh{background:#000;color:#fff;font-weight:700;padding:4px 8px;font-size:13px}.gs-day{align-items:flex-start}.gs-day b{min-width:78px}.gs-ppl{display:flex;flex-wrap:wrap;gap:3px;flex:1;justify-content:flex-start!important}.gs-p{font-style:normal;font-size:12px;padding:2px 6px;border:1px solid #0005;color:#000;white-space:nowrap}.gs-p.gu{background:#ffd9b3;cursor:pointer}.gs-p.re{background:#dbe7ff}.gs-p.me{background:#eee}.gs-none{font-style:normal;font-size:12px;color:#666}.gs-day em{font-style:normal;font-size:12px;white-space:nowrap;color:#555;min-width:62px;text-align:right}.gs-day em.ok{color:#1a7f37;font-weight:700}
 .gs-glance{background:#fff;color:#000;line-height:1.5}.gs-glance div+div{margin-top:6px}.gs-chartbox{background:#fff;color:#000}.gs-chart{width:100%;height:auto;display:block}.gs-chart .gl{stroke:#0001;stroke-width:1}.gs-chart .ax{stroke:#000;stroke-width:1}.gs-chart .gt{font-size:9px;fill:#777}.gs-chart .br{fill:#2a78d6}.gs-chart .bg{fill:#e07b28}.gs-chart .bt{font-size:10px;fill:#000;text-anchor:middle;font-weight:700}.gs-chart .bx{font-size:10px;fill:#333;text-anchor:middle}.gs-chart .bx.now{font-weight:700;fill:#000}.gs-chart .bf{font-size:8px;fill:#888;text-anchor:middle}.gs-chart .sel{fill:none;stroke:#000;stroke-width:1.5;stroke-dasharray:3 2}
+.go-bar{height:14px;border:2px solid var(--sh);margin:var(--s2) 0 var(--s1);background:var(--win)}.go-bar i{display:block;height:100%;background:var(--ok)}.card.go-way{border:2px solid var(--sh);margin-bottom:var(--s3)}.go-top,.go-row,.go-foot,.go-sum{display:flex;justify-content:space-between;align-items:center;gap:var(--s2)}.go-top{margin-bottom:var(--s1)}.go-row b{font-weight:400}.go-row.up b{font-weight:700}.go-row .dim{font-weight:400}.go-note{margin:var(--s2) 0}.go-foot .btn,.go-ed{flex:none;width:auto;min-width:0;min-height:44px;padding:0 var(--s3);margin:0}.go-step{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}.go-step span{flex:1;min-width:0}.go-step .btn{flex:none;width:48px;min-width:48px;min-height:44px;margin:0;padding:0}.go-step b{min-width:58px;text-align:center;cursor:pointer;text-decoration:underline dotted}.go-sum{margin:var(--s3) 0 var(--s1);font-size:var(--t3)}
 .gs-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:6px}.gs-leg i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}.gs-leg .lg{background:#e07b28}.gs-leg .lr{background:#2a78d6}.gs-leg .dim{color:#666}.gs-sel{margin-top:8px;font-size:13px;border-top:1px solid #0002;padding-top:6px}
 .gs-tbl{overflow-x:auto;background:#fff;color:#000;border:2px solid #000}.gs-tbl table{border-collapse:collapse;width:100%;font-size:12px}.gs-tbl th,.gs-tbl td{padding:5px 6px;text-align:right;border-bottom:1px solid #0002;white-space:nowrap}.gs-tbl th:first-child,.gs-tbl td:first-child{text-align:left}.gs-tbl tr.fut td{color:#777}.gs-tbl tr.now td{background:#fff3b0}
 #vprint{position:fixed;inset:0;z-index:9999;overflow:auto;background:#555;padding:12px}#vprint .vp-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#fff;margin-bottom:12px;font-size:13px}
@@ -1159,6 +1160,7 @@ const PX = {
   dice: ["Silly", "................|................|..kkkkkkkkkkkk..|..kwwwwwwwwwwk..|..kwkkwwwwkkwk..|..kwkkwwwwkkwk..|..kwwwwwwwwwwk..|..kwwwwkkwwwwk..|..kwwwwkkwwwwk..|..kwwwwwwwwwwk..|..kwkkwwwwkkwk..|..kwkkwwwwkkwk..|..kwwwwwwwwwwk..|..kkkkkkkkkkkk..|................|................"],
   people: ["Life", "................|................|...kkk...kkk....|..khhhk.khhhk...|..khhhk.khhhk...|...kkk...kkk....|..kbbbk.krrrk...|.kbbbbbkrrrrrk..|.kbbbbbkrrrrrk..|.kbkbkbkrkrkrk..|...kbk...krk....|...kbk...krk....|...kkk...kkk....|................|................|................"],
   person: ["Life", "................|......kkkk......|.....khhhhk.....|.....khhhhk.....|.....khhhhk.....|......kkkk......|....kkbbbbkk....|...kbbbbbbbbk...|...kbkbbbbkbk...|...khkbbbbkhk...|....kkbbbbkk....|.....kbkkbk.....|.....kbkkbk.....|.....kkkkkk.....|................|................"],
+  target: ["Things", "................|.....rrrrrr.....|...rrrrrrrrrr...|..rrrwwwwwwrrr..|..rrwwwwwwwwrr..|.rrwwwrrrrwwwrr.|.rrwwrrrrrrwwrr.|.rrwwrrwwrrwwrr.|.rrwwrrwwrrwwrr.|.rrwwrrrrrrwwrr.|.rrwwwrrrrwwwrr.|..rrwwwwwwwwrr..|..rrrwwwwwwrrr..|...rrrrrrrrrr...|.....rrrrrr.....|................"],
   chart: ["Things", "................|k...............|k..........kk...|k..........kk...|k......kk..kk...|k......kk..kk...|k......kk..kk...|k..kk..kk..kk...|k..kk..kk..kk...|k..kk..kk..kk...|k..kk..kk..kk...|k..rr..GG..bb...|kkkkkkkkkkkkkkk.|................|................|................"],
   chart2: ["Things", "................|.kkkkkkkkkkkkkk.|.kwwwwwwwwwwwwk.|.kwwwwwwwwwwkwk.|.kwwwwwwwwwkwwk.|.kwwwwwkwwkwwwk.|.kwwwwkwkkwwwwk.|.kwwwkwwwwwwwwk.|.kwwkwwwwwwwwwk.|.kwkwwwwwwwwwwk.|.kwwwwwwwwwwwwk.|.kkkkkkkkkkkkkk.|................|................|................|................"],
   check: ["Computer", "................|.kkkkkkkkkkkkkk.|.kwwwwwwwwwwwwk.|.kwwwwwwwwwwGwk.|.kwwwwwwwwwGGwk.|.kwwwwwwwwGGwwk.|.kwGwwwwwGGwwwk.|.kwGGwwwGGwwwwk.|.kwwGGwGGwwwwwk.|.kwwwGGGwwwwwwk.|.kwwwwGwwwwwwwk.|.kwwwwwwwwwwwwk.|.kkkkkkkkkkkkkk.|................|................|................"],
@@ -1193,14 +1195,14 @@ function icoSave(o) {
   noteTouch(m, true);
 }
 function icoSet(group, key, v) { const o = icoPicks(); if (v) o[group][key] = v; else delete o[group][key]; icoSave(o); }
-const PX_APP = { admin: "folder", today: "sun", inbox: "mailbox", bookings: "people", cal: "calendar", todo: "check", habits: "flame", plans: "rocket", links: "link", notes: "notepad",
+const PX_APP = { admin: "folder", today: "sun", inbox: "mailbox", bookings: "people", cal: "calendar", todo: "check", habits: "flame", plans: "rocket", goals: "target", links: "link", notes: "notepad",
   ideas: "bulb", refs: "paint", fref: "search", music: "headphones", ipod: "walkman", tube: "tv", reads: "books", hooks: "hook", leads: "chart", blead: "inbox", snail: "envelope", orders: "bag", drops: "bag",
   news: "newspaper", rings: "ring", insta: "camera", practices: "help", flash: "rose", week: "map", avail: "key", stats: "chart2", takings: "moneybag", story: "megaphone",
   auto: "robot", vouchers: "ticket", settings: "gears", posting: "dish", time: "clock" };
 function appIco(kind) { const a = APPS.find((x) => x[0] === kind) || [kind, "📁"]; return icoPicks().app[kind] || (PX_APP[kind] ? "px:" + PX_APP[kind] : a[1]); }
 const appIcon = (kind, size, inline) => icoHtml(appIco(kind), size, inline);
 const PAUSED_APPS = ["rings"];   // hidden for now (10 Dec, his call). Code and saved data are kept, take it out of this list to bring it back
-const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["guests", "🍲", "Guests"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["music", "🎵", "Music"],
+const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["guests", "🍲", "Guests"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["goals", "🎯", "Goals"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["music", "🎵", "Music"],
   ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["orders", "📦", "Orders"], ["drops", "👕", "Drops"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]].filter((a) => !PAUSED_APPS.includes(a[0]));
 APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"], ["reads", "📚", "Reads"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
@@ -1211,7 +1213,7 @@ let prefs = Object.assign({}, PREF_DEFAULTS, store.get("prefs", {}));
 if (!srvOk(prefs.server) && srvOk(PREF_DEFAULTS.server)) { prefs.server = PREF_DEFAULTS.server; store.set("prefs", prefs); }   // 8 Dec: a half-typed "http" got saved
 if (!store.get("beanoff1", false)) { prefs.bean = false; prefs.bean_morning = false; store.set("prefs", prefs); store.set("beanoff1", true); }   // 3 Nov audit: Bean dismissed 18 of 25 times, off unless he turns it back on
 if (!store.get("iconsv2", 0)) {                 // home screen = the daily ones, the rest stay in the Start menu and Settings
-  const keep = ["today", "inbox", "bookings", "todo", "time", "plans", "posting", "notes", "settings"];
+  const keep = ["today", "inbox", "bookings", "todo", "time", "plans", "posting", "notes", "settings", "goals"];
   prefs.hide = APPS.map((a) => a[0]).filter((k) => !keep.includes(k)); store.set("prefs", prefs); store.set("iconsv2", 1);
 }
 if (!store.get("prhide1", 0)) { if (!prefs.hide.includes("practices")) prefs.hide.push("practices"); store.set("prefs", prefs); store.set("prhide1", 1); }   // 📏 Post politely: Start menu only
@@ -3909,7 +3911,7 @@ function guRowChip(t) {
 // Each hub is a tab strip over the SAME windows as before (so their own refreshing keeps working). Nothing removed: Start menu + ⚙️ "Old home screen" still give every icon.
 const HUBS = {
   hfm: ["💀", "Fat Mum", [["admin", "Needs you"], ["today", "Today"], ["inbox", "Inbox", "fm"], ["bookings", "Clients"], ["cal", "Calendar"], ["money", "Money"], ["posting", "Posting"], ["hmore", "More"]],
-        ["avail", "blead", "takings", "stats", "flash", "vouchers", "auto", "story", "hooks", "insta", "practices", "week"]],
+        ["avail", "blead", "takings", "goals", "stats", "flash", "vouchers", "auto", "story", "hooks", "insta", "practices", "week"]],
   hshop: ["👕", "Shop", [["orders", "Orders"], ["drops", "Drops"], ["news", "Newsletter"], ["snail", "Snail mail"], ["hmore", "More"]], ["flash", "leads", "rings"]],
   hme: ["🙂", "Me", [["todo", "To-do"], ["habits", "Habits"], ["notes", "Notes"], ["ideas", "Ideas"], ["ipod", "Music"], ["reads", "Reads"], ["hmore", "More"]], ["plans", "links", "refs", "fref", "tube", "time"]],
   hgs: ["🍲", "Good Soup", [["gsneed", "Needs you"], ["guests", "Guests"], ["gscal", "Calendar"], ["gsmoney", "Money"], ["inbox", "Mail", "gs"]], []],
@@ -4079,6 +4081,155 @@ function hubAction(a, arg) {
   if (a === "gsfresh") { gsLoad(arg, true); toast("Checking the studio calendars…"); return true; }
   if (a === "gsbar") { gsBar = gsBar === arg ? "" : arg; render(); return true; }
   return false;
+}
+// ── 🎯 Goals (15 Dec): he types an income goal, it works out the different ways to hit it. None of his figures live in this file, it's public:
+// they come with the Mac's to-do copy (goalseed, from ~/.config/fatmum/goals.json) and his own edits are kept in a hidden note so every device matches.
+// GO-PURE: only sums from here to GO-PURE-END, no drawing (tested in Node)
+const goUp = (v) => Math.max(0, Math.ceil(v - 1e-9));
+function goTax(p) {                                       // a year's income tax + Class 4 on profit, same rules as the Mac's money module
+  p = Math.max(0, p);
+  const pa = Math.max(0, 12570 - Math.max(0, p - 100000) / 2), t = Math.max(0, p - pa);
+  return Math.min(t, 37700) * 0.2 + Math.min(Math.max(0, t - 37700), 125140 - 37700) * 0.4 + Math.max(0, t - 125140) * 0.45 +
+    Math.max(0, Math.min(p, 50270) - 12570) * 0.06 + Math.max(0, p - 50270) * 0.02;
+}
+function goNeed(g) {                                      // any goal → the profit a month it takes, before tax
+  const y = (Number(g.amt) || 0) * (g.per === "year" ? 1 : 12);
+  if (g.tax !== "after") return y / 12;
+  let a = y, b = y * 2.5 + 1000;
+  for (let i = 0; i < 80; i++) { const m = (a + b) / 2; if (m - goTax(m) < y) a = m; else b = m; }
+  return b / 12;
+}
+const goMixNow = (N, X) => ({ ses: N.ses, avg: N.avg, sh: N.sh, ri: N.ri, x: Object.fromEntries((X || []).map((e) => [e.id, e.n])) });
+const goTotal = (m, N, X) => m.ses * m.avg + m.sh * N.kSh + m.ri * N.kRi + (X || []).reduce((s, e) => s + e.keep * ((m.x || {})[e.id] || 0), 0) - N.bills - N.sup;
+function goStretch(m, N) {                                // 0 = what he does now, 1 = the most he's ever done (or a first batch of rings), above 1 = past that
+  const part = (v, now, best) => v <= now ? 0 : (v - now) / Math.max(best - now, now * 0.25, 1);
+  return Math.max(part(m.ses, N.ses, N.bestSes), m.avg > N.avg && N.avg ? (m.avg / N.avg - 1) / 0.3 : 0, part(m.sh, N.sh, N.bestSh), part(m.ri, N.ri, N.bestRi));
+}
+function goWays(need, N, X) {
+  const now = goMixNow(N, X), gap = need - goTotal(now, N, X), out = [];
+  const add = (id, name, o) => { const m = Object.assign({}, now, o), total = goTotal(m, N, X); if (total + 1e-6 >= need) out.push({ id: id, name: name, mix: m, total: total, stretch: goStretch(m, N) }); };
+  const fill = (m, key, keep) => { const left = need - goTotal(Object.assign({}, now, m), N, X); m[key] = keep > 0 ? Math.max(m[key], goUp(m[key] + left / keep)) : m[key]; return m; };
+  if (gap <= 0) {
+    const min = N.avg > 0 ? goUp((need - goTotal(Object.assign({}, now, { ses: 0 }), N, X)) / N.avg) : N.ses;
+    if (min < N.ses) add("less", "You could do fewer tattoos", { ses: min });
+    return out;
+  }
+  if (N.avg > 0) add("ses", "More tattoos", { ses: goUp(N.ses + gap / N.avg) });
+  if (N.ses > 0) add("avg", "Same tattoos, higher price", { avg: goUp((N.avg + gap / N.ses) / 5) * 5 });
+  if (N.kSh > 0) add("sh", "Shirts fill the gap", fill({ sh: N.sh }, "sh", N.kSh));
+  if (N.kRi > 0) add("ri", "Rings fill the gap", fill({ ri: N.ri }, "ri", N.kRi));
+  if (N.avg > 0 && N.kSh > 0 && N.kRi > 0) {
+    add("mix", "A bit of each", fill({ ses: goUp(N.ses + gap / 3 / N.avg), ri: N.ri + Math.round(gap / 3 / N.kRi), sh: N.sh }, "sh", N.kSh));
+    const ses = Math.round(N.ses) - 2;
+    if (ses >= 0) { const g2 = need - goTotal(Object.assign({}, now, { ses: ses }), N, X); add("few", "Fewer tattoos, more shop", fill({ ses: ses, ri: N.ri + Math.round(g2 / 2 / N.kRi), sh: N.sh }, "sh", N.kSh)); }
+  }
+  return out.sort((a, b) => a.stretch - b.stretch);
+}
+// GO-PURE-END
+const GO_META = "nmeta_goals", GO_NUM0 = { ses: 0, avg: 0, sh: 0, kSh: 0, ri: 0, kRi: 0, bills: 0, sup: 0, bestSes: 0, bestSh: 0, bestRi: 0 };
+let goMix = store.get("gomix", null), goOpen = false;     // goMix = what he's playing with, this device only
+function goGet() {
+  let o = null; const m = NOTES[GO_META];
+  try { o = m && JSON.parse(((m.blocks || [])[1] || {}).text || "null"); } catch (e) {}
+  const s = o || (macSnap() || {}).goalseed; if (!s) return null;
+  return { goals: s.goals || [], sel: s.sel || ((s.goals || [])[0] || {}).id, nums: Object.assign({}, GO_NUM0, s.nums), extra: s.extra || [], plan: s.plan || null };
+}
+function goSave(o) {
+  const m = NOTES[GO_META] || { id: GO_META, kind: "note", folder: "__meta", title: "", body: "", items: [], photos: [], pinned: false, binned: false, created: Date.now(), updated: Date.now() };
+  m.folder = "__meta"; m.blocks = [{ t: "title", text: "goals" }, { t: "p", text: JSON.stringify(o) }];
+  noteTouch(m, true);
+}
+const goN = (v) => String(Math.round(v * 10) / 10), goS = (n, w) => goN(n) + " " + w + (Number(goN(n)) === 1 ? "" : "s");
+const goRead = (id) => { const v = Number(String($(id).value).replace(/[£,\s]/g, "")); return String($(id).value).trim() !== "" && isFinite(v) && v >= 0 && v <= 1e7 ? v : null; };
+const goLabel = (g) => pound(g.amt) + " a " + (g.per === "year" ? "year" : "month") + (g.tax === "after" ? " after tax" : "");
+function goMonth() {                                      // this calendar month's tattoos: done so far, and booked to come
+  const t = todayISO(), mo = t.slice(0, 7), o = { done: 0, nDone: 0, next: 0, nNext: 0 };
+  live().forEach((r) => { if (!r.deposit || !r.iso || r.iso.slice(0, 7) !== mo) return; const p = Number(r.price) || 0; if (r.iso <= t) { o.done += p; o.nDone++; } else { o.next += p; o.nNext++; } });
+  return o;
+}
+const goMixText = (m, X) => [goS(m.ses, "tattoo session") + " at " + pound(m.avg), goS(m.sh, "shirt"), goS(m.ri, "ring")].concat((X || []).map((e) => goN((m.x || {})[e.id] || 0) + " × " + e.name)).join(", ");
+function goHonest(w, N) {                                 // how each way sits next to what he's really done
+  const m = w.mix, out = [];
+  if (m.ses > N.ses) out.push("You do " + goN(N.ses) + " sessions a month now." + (N.bestSes ? " In your best year it was " + goN(N.bestSes) + "." : ""));
+  if (m.ses < N.ses) out.push("That's " + goS(N.ses - m.ses, "session") + " fewer than now.");
+  if (m.avg > N.avg) out.push("Your average session is " + pound(N.avg) + " now, so that's " + Math.round((m.avg / N.avg - 1) * 100) + "% more.");
+  if (m.sh > N.sh) out.push("You sell about " + goS(N.sh, "shirt") + " a month now." + (N.bestSh ? " A drop usually sells about " + goN(N.bestSh) + "." : ""));
+  if (m.ri > N.ri) out.push(N.ri > 0 || (RINGS.orders || []).length ? "You sell about " + goS(N.ri, "ring") + " a month now." : "No ring sold yet, so that part is a guess.");
+  return out.join(" ");
+}
+function winGoals() {
+  const G = goGet();
+  if (!G) return '<div class="card sunk">Your numbers come over from your Mac the next time it syncs. Or type them in yourself now.</div><div class="row btns"><button class="btn raised main" data-a="gostart">✎ Type them in</button></div>';
+  const N = G.nums, X = G.extra, g = G.goals.find((x) => x.id === G.sel) || G.goals[0];
+  let h = '<div class="h" style="margin-top:0">My goals</div><div class="lv sunk">' + (G.goals.map((x) => '<div class="li" data-a="gopick" data-arg="' + esc(x.id) + '" role="button" tabindex="0"><span class="ico">' + (x === g ? "◉" : "○") + '</span><span class="lab">' + (x === g ? "<b>" : "") + esc(goLabel(x)) + (x === g ? "</b>" : "") +
+    '<div class="dim">' + esc(x.name) + '</div></span><button class="btn raised small go-ed" data-a="goedit" data-arg="' + esc(x.id) + '">Edit</button></div>').join("") || '<div class="li dim">No goals yet.</div>') + '</div><div class="row btns"><button class="btn raised" data-a="goedit" data-arg="">＋ Add a goal</button></div>';
+  if (!g) return h + goNums(G);
+  const need = goNeed(g), now = goMixNow(N, X), tot = goTotal(now, N, X), gap = need - tot, pct = need > 0 ? Math.max(0, Math.min(100, Math.round(tot / need * 100))) : 100, mo = goMonth();
+  h += '<div class="h">Where you are</div><div class="card"><div>Your usual month makes about <b>' + pound(tot) + "</b> profit. " + (gap > 0.5 ? "You need <b>" + pound(gap) + " more</b>." : "<b>That already hits this goal.</b>") + '</div><div class="go-bar"><i style="width:' + pct + '%"></i></div><div class="dim">' + pct + "% of " + pound(need) + " a month" +
+    (g.tax === "after" ? ", which is what it takes before tax" : ", about " + pound((need * 12 - goTax(need * 12)) / 12) + " in your pocket after tax") + ".</div>" +
+    '<div style="margin-top:var(--s2)">' + new Date().toLocaleDateString("en-GB", { month: "long" }) + " tattoos: <b>" + pound(mo.done) + "</b> done (" + mo.nDone + ")" + (mo.nNext ? ", " + pound(mo.next) + " still booked (" + mo.nNext + ")" : ", nothing else booked yet") + '. <span class="dim">Tattoos only.</span></div>' +
+    (G.plan ? '<div style="margin-top:var(--s2)">📌 <b>Your plan:</b> ' + esc(goMixText(G.plan, X)) + ". Makes about " + pound(goTotal(G.plan, N, X)) + ' a month. <span class="link" data-a="goplan" data-arg="open">Open it</span></div>' : "") + "</div>";
+  const ways = goWays(need, N, X);
+  h += '<div class="h">Ways to get there</div>' + (ways.length ? '<div class="dim" style="margin-bottom:var(--s2)">Closest to what you already do comes first. All per month.</div>' : '<div class="card sunk">Nothing to change. Pick a bigger goal, or have a play below.</div>') + ways.map((w) => {
+    const m = w.mix, L = [], row = (k, v, was, up) => L.push('<div class="go-row' + (up ? " up" : "") + '"><span>' + k + "</span><b>" + v + (up ? ' <span class="dim">now ' + was + "</span>" : "") + "</b></div>");
+    row("Tattoo sessions", goN(m.ses), goN(N.ses), m.ses !== N.ses); row("Price a session", pound(m.avg), pound(N.avg), m.avg !== N.avg); row("Shirts", goN(m.sh), goN(N.sh), m.sh !== N.sh); row("Rings", goN(m.ri), goN(N.ri), m.ri !== N.ri);
+    X.forEach((e) => row(esc(e.name), goN(e.n), "", false));
+    return '<div class="card go-way"><div class="go-top"><b>' + w.name + '</b><span class="chip ' + (w.stretch > 1 ? "bad" : w.stretch > 0.5 ? "mid" : "ok") + '">' + (w.stretch > 1 ? "A big stretch" : w.stretch > 0.5 ? "A push" : "Within reach") + "</span></div>" + L.join("") +
+      '<div class="dim go-note">' + (m.ses !== N.ses ? "About " + goS(m.ses * 12 / 52, "session") + " a week. " : "") + goHonest(w, N) + '</div><div class="go-foot"><span>Makes ' + pound(w.total) + '</span><button class="btn raised small" data-a="gotry" data-arg="' + w.id + '">Try this</button></div></div>'; }).join("");
+  const M = goMix || Object.assign(now, { ses: Math.round(N.ses) }), T = goTotal(M, N, X), d = T - need;
+  const step = (key, lab, v, by) => '<div class="go-step"><span>' + lab + '</span><button class="btn raised" data-a="gostep" data-arg="' + key + "|" + -by + '" aria-label="Less">−</button><b data-a="gotype" data-arg="' + key + '" role="button" tabindex="0">' + v + '</b><button class="btn raised" data-a="gostep" data-arg="' + key + "|" + by + '" aria-label="More">＋</button></div>';
+  h += '<div class="h" id="gobuild">Build my own</div><div class="card">' + step("ses", "Tattoo sessions", goN(M.ses), 1) + step("avg", "Price a session", pound(M.avg), 10) + step("sh", "Shirts", goN(M.sh), 1) + step("ri", "Rings", goN(M.ri), 1) +
+    X.map((e) => step("x:" + e.id, esc(e.name), goN((M.x || {})[e.id] || 0), 1)).join("") +
+    '<div class="go-sum"><b>' + pound(T) + ' a month</b><span class="' + (d >= -0.5 ? "ok" : "bad") + '">' + (d >= -0.5 ? (d < 1 ? "✓ Right on it" : "✓ " + pound(d) + " over") : pound(-d) + " short") + '</span></div><div class="dim">Tap a number to type it in. About ' + pound((T * 12 - goTax(T * 12)) / 12) + " after tax.</div></div>" +
+    '<div class="row btns"><button class="btn raised main" style="margin-top:0" data-a="goplan" data-arg="save">📌 Make this my plan</button><button class="btn raised" data-a="goreset">↺ Back to now</button></div>';
+  return h + goNums(G);
+}
+const GO_F = [["ses", "Tattoo sessions a month now", 0], ["avg", "Average session", 1], ["sh", "Shirts sold a month now", 0], ["kSh", "What you keep from a shirt", 1], ["ri", "Rings sold a month now", 0], ["kRi", "What you keep from a ring", 1], ["bills", "Bills a month", 1], ["sup", "Ink and needles a month", 1], ["bestSes", "Sessions a month in your best year", 0], ["bestSh", "What a shirt drop usually sells", 0], ["bestRi", "Rings in a first batch", 0]];
+function goNums(G) {
+  return '<div class="h" data-a="gofold" style="cursor:pointer" role="button" tabindex="0">' + (goOpen ? "▾" : "▸") + " The numbers it uses</div>" + (!goOpen ? "" : '<div class="lv sunk">' + GO_F.map((f) => '<div class="li" data-a="gonum" data-arg="' + f[0] + '" role="button" tabindex="0"><span class="lab">' + f[1] + '</span><span class="st">' + (f[2] ? money(G.nums[f[0]]) : goN(G.nums[f[0]])) + " ✎</span></div>").join("") +
+    G.extra.map((e) => '<div class="li" data-a="goextra" data-arg="' + esc(e.id) + '" role="button" tabindex="0"><span class="lab">' + esc(e.name) + '</span><span class="st">' + goN(e.n) + " a month, keep " + money(e.keep) + " ✎</span></div>").join("") + '</div><div class="row btns"><button class="btn raised" data-a="goextra" data-arg="">＋ Something else I sell</button></div>') +
+    '<div class="dim" style="margin-top:var(--s2)">' + (G.nums.sup ? "" : "Ink and needles aren't counted until you put a figure in. ") + "Snail mail is left out because you're stopping it. Good Soup money isn't in here either. Tax is an estimate, not advice.</div>";
+}
+function goAskNum(label, v, done) {
+  dialog('<label class="field">' + esc(label) + '</label><input class="inp" id="gov" inputmode="decimal" autocomplete="off" value="' + esc(String(Math.round(v * 100) / 100)) + '">', [["Save", () => { const n = goRead("gov"); if (n == null) { $("gov").focus(); return false; } done(n); }, 1], ["Cancel"]], "", { title: "Goals" });
+  setTimeout(() => { const e = $("gov"); if (e) { e.focus(); e.select(); } }, 30);
+}
+function goGoalBox(id) {
+  const G = goGet(), o = G.goals.find((x) => x.id === id), g = o || { name: "", amt: "", per: "month", tax: "before" }, opt = (v, t, cur) => '<option value="' + v + '"' + (v === cur ? " selected" : "") + ">" + t + "</option>";
+  const b = [["Save", () => { const n = goRead("goa"); if (!n) { $("goa").focus(); return false; }
+    const G2 = goGet(), rec = { id: o ? o.id : nId("go"), name: $("gon").value.trim().slice(0, 60) || "My goal", amt: n, per: $("gop").value, tax: $("got").value };
+    if (o) G2.goals = G2.goals.map((x) => x.id === o.id ? rec : x); else { G2.goals.push(rec); G2.sel = rec.id; } goSave(G2); }, 1]];
+  if (o) b.push(["Remove", () => ask("Remove the goal “" + g.name + "”?", () => { const G2 = goGet(); G2.goals = G2.goals.filter((x) => x.id !== o.id); if (G2.sel === o.id) G2.sel = (G2.goals[0] || {}).id; goSave(G2); })]);
+  dialog('<label class="field">What I want to make (£)</label><input class="inp money" id="goa" inputmode="decimal" autocomplete="off" value="' + esc(g.amt) + '"><label class="field">Every</label><select class="inp" id="gop">' + opt("month", "Month", g.per) + opt("year", "Year", g.per) + '</select><label class="field">Is that</label><select class="inp" id="got">' + opt("before", "Profit, before tax", g.tax) + opt("after", "In my pocket, after tax", g.tax) +
+    '</select><label class="field">Name</label><input class="inp" id="gon" autocomplete="off" placeholder="e.g. Short term" value="' + esc(g.name) + '">', b.concat([["Cancel"]]), "", { title: o ? "Change goal" : "New goal" });
+}
+function goExtraBox(id) {
+  const o = goGet().extra.find((x) => x.id === id), e = o || { name: "", keep: "", n: "" };
+  const b = [["Save", () => { const k = goRead("gok"), n = goRead("goc"), nm = $("gon").value.trim().slice(0, 40); if (!nm) { $("gon").focus(); return false; } if (k == null) { $("gok").focus(); return false; } if (n == null) { $("goc").focus(); return false; }
+    const G = goGet(), rec = { id: o ? o.id : nId("gx"), name: nm, keep: k, n: n }; if (o) G.extra = G.extra.map((x) => x.id === o.id ? rec : x); else G.extra.push(rec);
+    if (!o && goMix) { goMix.x = Object.assign({}, goMix.x, { [rec.id]: n }); store.set("gomix", goMix); } goSave(G); }, 1]];
+  if (o) b.push(["Remove", () => ask("Remove “" + o.name + "”?", () => { const G = goGet(); G.extra = G.extra.filter((x) => x.id !== o.id); goSave(G); })]);
+  dialog('<label class="field">What is it?</label><input class="inp" id="gon" autocomplete="off" placeholder="e.g. Workbook" value="' + esc(e.name) + '"><label class="field">What you keep from each one (£)</label><input class="inp money" id="gok" inputmode="decimal" value="' + esc(e.keep) + '"><label class="field">How many a month now</label><input class="inp" id="goc" inputmode="decimal" value="' + esc(e.n) + '">', b.concat([["Cancel"]]), "", { title: "Something else I sell" });
+}
+function goAction(a, arg) {
+  if (a.slice(0, 2) !== "go" || !["gostart", "gopick", "goedit", "gotry", "gostep", "gotype", "goplan", "goreset", "gofold", "gonum", "goextra"].includes(a)) return false;
+  if (a === "gostart") { goOpen = true; goSave({ goals: [], nums: GO_NUM0, extra: [], plan: null }); return true; }
+  const G = goGet(); if (!G) return true;
+  const mixNow = () => goMix || Object.assign(goMixNow(G.nums, G.extra), { ses: Math.round(G.nums.ses) });
+  const val = (m, k, v) => { v = Math.round(Math.max(0, v) * 100) / 100; const c = Object.assign({}, m, { x: Object.assign({}, m.x) }); if (k.slice(0, 2) === "x:") c.x[k.slice(2)] = v; else c[k] = v; goMix = c; store.set("gomix", c); };
+  const cur = (m, k) => Number(k.slice(0, 2) === "x:" ? (m.x || {})[k.slice(2)] : m[k]) || 0;
+  const down = () => setTimeout(() => { const e = $("gobuild"); if (e) e.scrollIntoView({ block: "start" }); }, 30);
+  if (a === "gopick") { G.sel = arg; goSave(G); }
+  else if (a === "goedit") goGoalBox(arg);
+  else if (a === "goextra") goExtraBox(arg);
+  else if (a === "gofold") { goOpen = !goOpen; render(); }
+  else if (a === "gonum") { const f = GO_F.find((x) => x[0] === arg); goAskNum(f[1] + (f[2] ? " (£)" : ""), G.nums[arg], (n) => { const G2 = goGet(); G2.nums[arg] = n; goSave(G2); }); }
+  else if (a === "gostep") { const [k, by] = String(arg).split("|"), m = mixNow(); val(m, k, cur(m, k) + Number(by)); render(); }
+  else if (a === "gotype") goAskNum("How many (or £ for the price)", cur(mixNow(), arg), (n) => { val(mixNow(), arg, n); render(); });
+  else if (a === "goreset") { goMix = null; store.set("gomix", null); render(); }
+  else if (a === "gotry") { const g = G.goals.find((x) => x.id === G.sel) || G.goals[0], w = g && goWays(goNeed(g), G.nums, G.extra).find((x) => x.id === arg); if (w) { goMix = w.mix; store.set("gomix", goMix); render(); down(); } }
+  else if (a === "goplan") { if (arg === "open") { goMix = G.plan; store.set("gomix", goMix); render(); down(); } else { G.plan = mixNow(); goSave(G); toast("That's your plan now ✓ It shows under Where you are."); } }
+  return true;
 }
 function winDrops() {
   if (!DROPS && !drBusy && !drErr) setTimeout(drLoad, 0);
@@ -9625,7 +9776,7 @@ function badge(kind) {
 const MF_ICONS = { orders: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4", news: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4", todo: "M4 4h16v16H4zM8 12l3 3 5-6", bookings: "M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 20c0-4 3-6 7-6s7 2 7 6z", inbox: "M3 6h18v12H3zM3 6l9 7 9-7",
   cal: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h2M12 13h2M16 13h2M8 16h2M12 16h2", notes: "M6 3h9l4 4v14H6zM9 10h7M9 13h7M9 16h5", today: "M5 4h14v17H5zM9 4v2h6V4M8 11h8M8 15h6",
   ipod: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", tube: "M3 6h18v12H3zM10 9l5 3-5 3z", settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2",
-  plans: "M4 20L20 4M20 4h-7M20 4v7", habits: "M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-5 1-8z", admin: "M3 6h7l2 2h9v11H3z", links: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
+  plans: "M4 20L20 4M20 4h-7M20 4v7", goals: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", habits: "M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-5 1-8z", admin: "M3 6h7l2 2h9v11H3z", links: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
   ideas: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z", refs: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6", flashrefs: "M10 10m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l6 6" };
 const MF_SUB = { today: "today", inbox: "need a reply", todo: "due today", admin: "to sort", bookings: "new", habits: "left today", notes: "notes", leads: "to do", posting: "to post" };
 const MF_LINE = {                              // more MF line icons, same 24px stroke style as MF_ICONS. Picks are "mf:<id>"
@@ -9942,7 +10093,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, orders: winOrders, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
+    snail: winSnail, orders: winOrders, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -10569,7 +10720,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("ba1612abf3") ? "app ba1612abf3" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("48c56c434c") ? "app 48c56c434c" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -11392,6 +11543,7 @@ document.addEventListener("click", async (e) => {
   }
   if (paAction(a, arg)) return;
   if (hubAction(a, arg)) return;
+  if (goAction(a, arg)) return;
   if (a === "wxre") { wxLoad(true); return; }
   if (a === "menu") { menuOpen = !menuOpen; render(); }
   else if (a === "reload") { load(true); }
