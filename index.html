@@ -1218,6 +1218,7 @@ if (!store.get("prhide1", 0)) { if (!prefs.hide.includes("practices")) prefs.hid
 if (!store.get("musicone1", 0)) { if (!prefs.hide.includes("music")) prefs.hide = prefs.hide.filter((k) => k !== "ipod"); store.set("prefs", prefs); store.set("musicone1", 1); }   // 8 Dec: the old 🎵 Music is now inside 🎧 Music
 if (!store.get("readshide1", 0)) { if (!prefs.hide.includes("reads")) prefs.hide.push("reads"); store.set("prefs", prefs); store.set("readshide1", 1); }   // 📚 Reads: Start menu, tick it onto the home screen in Settings
 if (!store.get("instahide1", 0)) { if (!prefs.hide.includes("insta")) prefs.hide.push("insta"); store.set("prefs", prefs); store.set("instahide1", 1); }   // 📸 Insta week lives in the Start menu, not on the home screen
+if (!store.get("oldhome1", 0)) { prefs.classic = true; store.set("prefs", prefs); store.set("oldhome1", 1); }   // 15 Dec: he liked the old home screen more than the big apps with tabs. Back once on every device, ⚙️ Settings still has both
 let seenSeeded = store.get("seenclients1", 0);
 if (!store.get("redbadges1", false)) { Object.keys(prefs).forEach((k) => { if (k.indexOf("badge_") === 0 && prefs[k] !== "off") prefs[k] = "red"; }); store.set("prefs", prefs); store.set("redbadges1", true); }   // 5 Nov: he wants every badge red
 const pref = (k) => prefs[k];
@@ -3803,7 +3804,7 @@ function winGuests() {
   const row = (g) => { const st = guStage(g); return '<div class="li" data-a="guopen" data-arg="' + esc(g.id) + '" role="button" tabindex="0"><span class="ico">' + GU_STAGE[st][0] + '</span><span class="lab"><b>' + esc(g.name || "@" + g.handle) + "</b>" + (g.handle ? ' <span class="dim">@' + esc(g.handle) + "</span>" : "") +
     '<div class="dim">' + esc(GU_STAGE[st][1]) + ((g.slots || []).length && !["new", "no"].includes(st) ? " · " + esc((g.slots || []).map((s) => shortDay(s.day)).join(", ")) : g.month ? " · wants " + esc(guMonthName(g.month)) : "") + '</div></span><span class="st">›</span></div>'; };
   const groups = [["Needs you", list.filter(guNeedsYou)], ["Waiting on them", list.filter((g) => ["sent", "freed", "hold"].includes(guStage(g)))], ["Booked", list.filter((g) => guStage(g) === "booked").sort((a, b) => guLast(a) < guLast(b) ? -1 : 1)], ["Done", list.filter((g) => guStage(g) === "done")], ["Said no", list.filter((g) => guStage(g) === "no")]];
-  let h = tabs + '<div class="sn-acts"><button class="btn raised" data-a="gunew">＋ New guest</button><button class="btn raised" data-a="gufreeview">📅 Free dates</button></div>';
+  let h = tabs + '<div class="sn-acts"><button class="btn raised" data-a="gunew">＋ New guest</button><button class="btn raised" data-a="gufreeview">📅 Free dates</button><button class="btn raised" data-a="open" data-arg="gscal">🗓 Calendar</button><button class="btn raised" data-a="open" data-arg="gsmoney">💷 Money</button></div>';
   if (GUL.sheet) h += '<div class="sn-note">Guests\' live page: <a class="link" href="' + esc(GUL.sheet) + '" target="_blank" rel="noopener">Good Soup guest availability</a> · <span class="link" data-a="gucopy">Copy link</span></div>';
   if (!list.length) h += '<div class="card sunk">No guests yet. Open a guest request in 📧 Mail → 🍲 Good Soup and tap <b>🍲 Guest request</b>, or tap ＋ New guest.</div>';
   groups.forEach(([t, xs]) => { if (xs.length) h += '<div class="h">' + t + " (" + xs.length + ')</div><div class="lv sunk">' + xs.map(row).join("") + "</div>"; });
@@ -9566,6 +9567,8 @@ function useFeedback(type) {                   // 🙄 / 💡: one box, optional
 
 function winTitle(w) {
   if (w.hub && HUBS[w.hub]) return HUBS[w.hub][0] + " " + HUBS[w.hub][1];
+  if (w.kind === "gscal") return "Good Soup calendar";
+  if (w.kind === "gsmoney") return "Good Soup money";
   if (w.kind === "eis") return "Choose my 3";
   if (w.kind === "news") return "Newsletter";
   if (w.kind === "papp") return paLabel(w.arg);
@@ -10566,7 +10569,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("464e30ffee") ? "app 464e30ffee" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("ba1612abf3") ? "app ba1612abf3" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
