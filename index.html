@@ -153,7 +153,6 @@ body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 92px)}body.hasgm .mp-body{
 .rf-cell{position:relative;aspect-ratio:1;background:var(--panel2);overflow:hidden;cursor:pointer}
 .rf-cell img{width:100%;height:100%;object-fit:cover;display:block}
 .rc-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.rc-grid .rf-cell{aspect-ratio:3/2}.rc-grid img{object-fit:contain}
-.rc-by{position:absolute;left:0;bottom:0;max-width:calc(100% - 24px);min-height:28px;padding:6px var(--s2);background:var(--face);color:var(--tx);border:1px solid;border-color:var(--hl) var(--dk) var(--dk) var(--hl);font:12px Tahoma,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-find{padding:var(--s2);margin:0}.rc-find input{flex:1;min-width:120px}.rc-kinds{display:flex;flex-wrap:wrap;gap:var(--s1);padding:0 var(--s2) var(--s2)}.rc-read{padding:var(--s3);max-width:640px;font-size:var(--t3);line-height:1.5}.rc-read h3{margin:var(--s4) 0 var(--s1);font-size:var(--t3)}.rc-read h3:first-child{margin-top:0}.rc-read p{margin:0 0 var(--s2)}
 .rc-view{background:var(--panel2);text-align:center;min-height:180px}.rc-view img{max-width:100%;max-height:62vh;min-width:min(100%,360px);object-fit:contain;touch-action:pan-y pinch-zoom}.rc-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) 0 0}.rc-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s1);padding:var(--s2) 0}
 .rf-cell i{position:absolute;right:5px;bottom:3px;color:#fff;font-style:normal;text-shadow:0 0 3px #000}
@@ -3226,12 +3225,12 @@ async function rcOpenList(blob) {
   d.by = {}; d.rows.forEach((r) => { d.by[r[0]] = r; r[7] = [r[1], r[3], r[4].map((i) => d.themes[i]).join(" "), r[5], r[6]].join(" ").toLowerCase(); });
   return d;
 }
-async function rcLoad(force) {                  // the list is kept on this device, and checked again every few hours or when he asks
+async function rcLoad(force) {                  // the list is kept on this device, and checked again every 15 min it's open, or when he asks
   if (rcBusy) return; rcBusy = true; rcErr = "";
   try {
     let rec = null;
     if (!RC) { rec = await idbDo("readonly", (st) => st.get("cardlist"), "refs"); if (rec) { RC = await rcOpenList(rec.blob); RC.v = rec.v; RC.at = rec.at; if (rcTop()) render(); } }
-    if (RC && !force && Date.now() - RC.at < 3 * 3600e3) return;
+    if (RC && !force && Date.now() - RC.at < 15 * 60e3) return;
     if (!serverUrl()) throw new Error("Add your home server in Settings first.");
     const j = await nsrv("/refs/cards/index", {}, 12000);
     if (j.v && (!RC || RC.v !== j.v)) {
@@ -3339,8 +3338,7 @@ function rcMatch() {
 // how far down you've scrolled is kept per window, so coming back from a card or an artist lands in the same place
 const rcHow = () => (stack[stack.length - 1] || {}).n || 60, rcHowSet = (n) => { const t = stack[stack.length - 1]; if (t) t.n = n; };
 function rcCell(r) {
-  const t = stack[stack.length - 1] || {}, by = r[3] && t.arg !== "a:" + r[3];
-  return '<div class="rf-cell" role="button" tabindex="0" aria-label="' + esc(r[1]) + '" data-a="rcopen" data-arg="' + r[0] + '"><img data-rc="' + r[0] + '" alt="" loading="lazy">' + (by ? '<span class="rc-by" role="button" tabindex="0" data-a="rcgo" data-arg="' + esc("a:" + r[3]) + '">👤 ' + esc(r[3]) + "</span>" : "") + (RCFAV[r[0]] ? "<i>★</i>" : "") + "</div>";
+  return '<div class="rf-cell" role="button" tabindex="0" aria-label="' + esc(r[1]) + '" data-a="rcopen" data-arg="' + r[0] + '"><img data-rc="' + r[0] + '" alt="" loading="lazy">' + (RCFAV[r[0]] ? "<i>★</i>" : "") + "</div>";
 }
 function rcMore() {                             // the next lot, added under the ones already there so nothing jumps
   const g = $("rcgrid"), l = rcGrid.list, n = rcHow(), end = $("rcend"); if (!g || !l || !end) return;
@@ -3363,7 +3361,7 @@ const rcSrc = (l) => '<div class="nt-c" style="margin-top:var(--s2)">Where this 
 const rcCount = (f) => { const c = {}; RC.rows.forEach((r) => f(r).forEach((k) => { if (k) c[k] = (c[k] || 0) + 1; })); return c; };
 const rcNames = (k) => rcCount(k === "a" ? (r) => [r[3]] : k === "p" ? (r) => [r[5]] : (r) => r[4].map((i) => RC.themes[i]));
 function rcWaiting() {                          // anything to say instead of cards?
-  if (RC && RC.rows.length) { if (!rcBusy && Date.now() - RC.at > 3 * 3600e3 && Date.now() - (rcWaiting.at || 0) > 60000) { rcWaiting.at = Date.now(); setTimeout(rcLoad, 0); } return ""; }
+  if (RC && RC.rows.length) { if (!rcBusy && Date.now() - RC.at > 15 * 60e3 && Date.now() - (rcWaiting.at || 0) > 60000) { rcWaiting.at = Date.now(); setTimeout(rcLoad, 0); } return ""; }
   if (!RC && !rcBusy && !rcErr) setTimeout(rcLoad, 0);
   if (rcErr) return '<div class="card sunk">⚠ ' + esc(rcErr) + ' The cards live there. Ones you have opened before still work offline.</div><div class="row"><button class="btn raised" data-a="rcretry">Try again</button></div>';
   return RC && !rcBusy ? '<div class="card sunk">No cards on the server yet. They arrive here as the Mac sends them.</div><div class="row"><button class="btn raised" data-a="rcretry">Check again</button></div>' : '<div class="nt-empty">Loading…</div>';
@@ -10967,7 +10965,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("f0f5eef7f3") ? "app f0f5eef7f3" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("01f60f9a4b") ? "app 01f60f9a4b" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
