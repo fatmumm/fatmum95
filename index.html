@@ -145,6 +145,7 @@ body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 92px)}body.hasgm .mp-body{
 .tv-info{padding:12px 2px 0}.tv-info b{display:block;font-size:17px}.tv-info span{color:var(--mdim);font-size:13px}
 .tv .mp-btns{justify-content:flex-start}
 .tv-text{color:var(--mtx);font-size:15px;line-height:1.55;padding:4px 2px 30px;-webkit-user-select:text;user-select:text}
+.mv-r .tv-th{width:128px;flex:none}.mv-r.on b{color:var(--mtx);font-weight:800}.mv-r.off{opacity:.55}.mv-r .mp-prog{margin:6px 0 0}.mv-r b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mv-bad{font-style:normal;color:var(--bad)}#mvnote{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:7;max-width:440px;margin:0 auto;padding:10px 14px;border-radius:10px;background:var(--mtx);color:var(--mbg);font-size:14px;text-align:center;pointer-events:none}
 .tv-new{display:flex;gap:8px;align-items:center}.tv-new .mp-search{margin:4px 0}.tv-new .mp-btn{flex:none}
 .tv-job{background:var(--mcard);border-radius:10px;padding:10px 12px;margin:10px 0}.tv-job b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tv-job span{font-size:12px;color:var(--mdim)}.tv-job .mp-prog{margin:8px 0 4px}.tv-job .mp-prog i{transition:width .5s}
 .tv-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px}.tv-chips::-webkit-scrollbar{display:none}.tv-chips span{flex:none;padding:6px 12px;border-radius:16px;background:var(--mcard);color:var(--mdim);font-size:13px;cursor:pointer;white-space:nowrap}.tv-chips span.on{background:var(--mpri);color:var(--mprit)}
@@ -1199,7 +1200,7 @@ function icoSave(o) {
 }
 function icoSet(group, key, v) { const o = icoPicks(); if (v) o[group][key] = v; else delete o[group][key]; icoSave(o); }
 const PX_APP = { admin: "folder", today: "sun", inbox: "mailbox", bookings: "people", cal: "calendar", todo: "check", habits: "flame", plans: "rocket", goals: "target", links: "link", notes: "notepad",
-  ideas: "bulb", refs: "paint", fref: "search", qsl: "radio", music: "headphones", ipod: "walkman", tube: "tv", reads: "books", hooks: "hook", leads: "chart", blead: "inbox", snail: "envelope", orders: "bag", drops: "bag",
+  ideas: "bulb", refs: "paint", fref: "search", qsl: "radio", music: "headphones", ipod: "walkman", tube: "tv", mv: "film", reads: "books", hooks: "hook", leads: "chart", blead: "inbox", snail: "envelope", orders: "bag", drops: "bag",
   news: "newspaper", rings: "ring", insta: "camera", practices: "help", flash: "rose", week: "map", avail: "key", stats: "chart2", takings: "moneybag", story: "megaphone",
   auto: "robot", vouchers: "ticket", settings: "gears", posting: "dish", time: "clock" };
 function appIco(kind) { const a = APPS.find((x) => x[0] === kind) || [kind, "📁"]; return icoPicks().app[kind] || (PX_APP[kind] ? "px:" + PX_APP[kind] : a[1]); }
@@ -1208,7 +1209,7 @@ const PAUSED_APPS = ["rings"];   // hidden for now (10 Dec, his call). Code and 
 const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["guests", "🍲", "Guests"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["goals", "🎯", "Goals"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["qsl", "📻", "Radio cards"], ["music", "🎵", "Music"],
   ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["orders", "📦", "Orders"], ["drops", "👕", "Drops"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]].filter((a) => !PAUSED_APPS.includes(a[0]));
-APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"], ["reads", "📚", "Reads"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
+APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"], ["mv", "🎬", "Music videos"], ["reads", "📚", "Reads"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
 
 // ── ⚙️ Settings: looks + feel, saved on this phone ──
 const PREF_DEFAULTS = { hwidget: true, tstrip: true, server: "https://maxs-macbook-pro.tail8ab373.ts.net:8446", badge_admin: "red", badge_today: "red", badge_inbox: "red", badge_todo: "red", badge_bookings: "red", hide: [], bean: false, bean_morning: false, text: "normal" };
@@ -1664,6 +1665,7 @@ window.fmShellBack = () => {                    // the Android back button: clos
   if (menuOpen) { menuOpen = false; render(); return true; }
   if (stack.length && stack[stack.length - 1].kind === "ipod" && podBack()) return true;
   if (stack.length && stack[stack.length - 1].kind === "tube" && tvBack()) return true;
+  if (stack.length && stack[stack.length - 1].kind === "mv") { if (mvSheet) { mvSheet = ""; mvDraw(); return true; } mvLeave(); }
   if (stack.length) { back(); return true; }
   return false;
 };
@@ -4161,10 +4163,10 @@ const HUBS = {
   hfm: ["💀", "Fat Mum", [["admin", "Needs you"], ["today", "Today"], ["inbox", "Inbox", "fm"], ["bookings", "Clients"], ["cal", "Calendar"], ["money", "Money"], ["posting", "Posting"], ["hmore", "More"]],
         ["avail", "blead", "takings", "goals", "stats", "flash", "vouchers", "auto", "story", "hooks", "insta", "practices", "week"]],
   hshop: ["👕", "Shop", [["orders", "Orders"], ["drops", "Drops"], ["news", "Newsletter"], ["snail", "Snail mail"], ["hmore", "More"]], ["flash", "leads", "rings"]],
-  hme: ["🙂", "Me", [["todo", "To-do"], ["habits", "Habits"], ["notes", "Notes"], ["ideas", "Ideas"], ["ipod", "Music"], ["reads", "Reads"], ["hmore", "More"]], ["plans", "links", "refs", "fref", "qsl", "tube", "time"]],
+  hme: ["🙂", "Me", [["todo", "To-do"], ["habits", "Habits"], ["notes", "Notes"], ["ideas", "Ideas"], ["ipod", "Music"], ["reads", "Reads"], ["hmore", "More"]], ["plans", "links", "refs", "fref", "qsl", "tube", "mv", "time"]],
   hgs: ["🍲", "Good Soup", [["gsneed", "Needs you"], ["guests", "Guests"], ["gscal", "Calendar"], ["gsmoney", "Money"], ["inbox", "Mail", "gs"]], []],
 };
-const HUB_JUMP = ["ipod", "reads", "news", "tube"];             // these fill the whole screen, so they open on top (← comes back)
+const HUB_JUMP = ["ipod", "reads", "news", "tube", "mv"];             // these fill the whole screen, so they open on top (← comes back)
 const hubTabs = (h) => HUBS[h][2].map((t) => ({ id: t[0] + (t[2] ? ":" + t[2] : ""), kind: t[0], label: t[1], prof: t[2] || "" }));
 const hubMore = (h) => HUBS[h][3].filter((k) => !PAUSED_APPS.includes(k));
 const pound = (n) => "£" + Math.round(Number(n) || 0).toLocaleString("en-GB");
@@ -8534,8 +8536,9 @@ function webPlayer() {                                      // iPhone, Mac, brow
   };
   if ("mediaSession" in navigator) {
     const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
-    h("play", () => api.cmd("toggle")); h("pause", () => api.cmd("toggle")); h("previoustrack", () => api.cmd("prev")); h("nexttrack", () => api.cmd("next"));
-    h("seekto", (d) => { au.currentTime = d.seekTime; tell(); });
+    const keys = () => { h("play", () => api.cmd("toggle")); h("pause", () => api.cmd("toggle")); h("previoustrack", () => api.cmd("prev")); h("nexttrack", () => api.cmd("next"));
+    h("seekto", (d) => { au.currentTime = d.seekTime; tell(); }); };
+    keys(); window.fmMusicKeys = () => { keys(); if (cur()) meta(cur()); else try { navigator.mediaSession.metadata = null; } catch (e) {} };   // 🎬 Music videos borrows them
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden && lg) store.set("weblg", lg); });
   window.addEventListener("pagehide", () => { if (lg) store.set("weblg", lg); });
@@ -8556,7 +8559,7 @@ function podSavedFor(path) { return ((podSaved || podSavedList()).albums || []).
 const ART_KEY = (k) => "https://fm.local/art/" + encodeURI(k);
 let artIdx = new Set(store.get("artidx", [])), artUrls = {}, artJob = null;
 const artKeep = () => { clearTimeout(artKeep.t); artKeep.t = setTimeout(() => store.set("artidx", [...artIdx]), 400); };
-const artRedraw = () => { clearTimeout(artRedraw.t); artRedraw.t = setTimeout(() => { podRender(); tvRender(); const w = stack[stack.length - 1]; if (w && w.kind === "settings") render(); }, 150); };
+const artRedraw = () => { clearTimeout(artRedraw.t); artRedraw.t = setTimeout(() => { podRender(); tvRender(); mvDraw(); const w = stack[stack.length - 1]; if (w && w.kind === "settings") render(); }, 150); };
 function artSettings() {                                    // ⚙️ Settings: save album covers + video pictures for offline (a once-in-a-while job)
   const row = (kind, ico, what) => {
     let r;
@@ -9595,6 +9598,230 @@ function tvSheetHtml() {
   }
   return '<div class="mp-shade" data-a="tvsheetx"></div><div class="mp-sheet">' + body + '<div class="mp-sho dim" data-a="tvsheetx">Cancel</div></div>';
 }
+// ── 🎬 Music videos (16 Dec): paste a link, the home server downloads it in good quality, and they play back to back ──
+// The window's frame never changes, so a background refresh can't restart the video. mvDraw() only redraws the list,
+// and one <video> plays everything by swapping its source: that's what lets an iPhone go on to the next one by itself.
+let mvList = store.get("mvlist", []), mvDl = store.get("mvdl", []), mvNow = "", mvOrd = [], mvShuf = store.get("mvshuf", false), mvRep = store.get("mvrep", false);
+let mvSheet = "", mvAdding = false, mvErr = "", mvPollT = null, mvBlob = "", mvTok = 0, mvBad = {}, mvSaveQ = [], mvSave = null, mvPosAt = 0;
+const mvOpen = () => stack.length > 0 && stack[stack.length - 1].kind === "mv" && !!$("mvbox");
+const mvHas = (id) => mvDl.find((d) => d.id === id);
+const mvAll = () => mvList.concat(mvDl.filter((d) => !mvList.some((x) => x.id === d.id)).map((d) => Object.assign({}, d, { state: "ready", only: true })));   // removed on another device but still saved on this one
+const mvGet = (id) => mvAll().find((x) => x.id === id);
+const mvName = (x) => (x && x.title) || "this video";
+const mvCan = (x) => !!mvHas(x.id) || (x.state === "ready" && !!x.path && !srvDown());   // no signal: only the saved ones
+const mvMB = (b) => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(b / 1e6)) + " MB";
+function mvSay(m) {                                              // a small note that goes by itself: a pop-up box would cover the video
+  const el = $("mvnote"); if (!el || !mvOpen()) return m.indexOf("⚠") === 0 ? toast(m) : undefined;
+  el.textContent = m; el.hidden = false; clearTimeout(mvSay.t); mvSay.t = setTimeout(() => { const x = $("mvnote"); if (x) x.hidden = true; }, 5000);
+}
+function winMv() {
+  return '<div class="mp tv"><div class="mp-top"><span class="mp-x" data-a="mvclose" aria-label="Close">✕</span><div class="mp-tabs"><span class="on">' + icoHtml("px:film", 18, 1) + ' Music videos</span></div></div><div class="mp-body" id="mvscr">' +
+    '<div id="mvplay" hidden><video id="mvvid" class="tv-vid" controls playsinline preload="metadata"></video><div class="tv-info"><b id="mvt"></b><span id="mvs"></span></div><div class="mp-btns" id="mvbtns"></div></div>' +
+    '<div class="tv-new"><input id="mvlink" class="mp-search" placeholder="Paste a YouTube link" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><span class="mp-btn pri" data-a="mvadd">Download</span></div>' +
+    '<div id="mvbox"></div></div><div id="mvsheet"></div><div id="mvnote" role="status" hidden></div></div>';
+}
+function mvAfter() {                                             // after every render: wire the player once, then fill the list in
+  const el = $("mvvid"); if (!el) return;
+  if (!el.dataset.ready) {
+    el.dataset.ready = "1"; mvNow = "";
+    el.addEventListener("ended", () => { const p = store.get("mvpos", {}); delete p[mvNow]; store.set("mvpos", p); mvNext(1, true); });
+    el.addEventListener("error", () => { if (el.getAttribute("src")) mvFail(); });
+    el.addEventListener("playing", () => { delete mvBad[mvNow]; });
+    el.addEventListener("timeupdate", () => {                    // long mixes remember where he was
+      if (Date.now() - mvPosAt < 5000 || !(el.duration > 900)) return; mvPosAt = Date.now();
+      const p = store.get("mvpos", {}); p[mvNow] = Math.floor(el.currentTime); store.set("mvpos", p);
+    });
+    mvLoad();
+  }
+  mvDraw();
+}
+function mvSet(id, html) { const el = $(id); if (el && el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } }
+function mvDraw() {
+  if (!mvOpen()) return;
+  const all = mvAll(), can = all.filter(mvCan), unsaved = all.filter((x) => x.state === "ready" && x.path && !mvHas(x.id));
+  const line = (x) => {
+    const s = mvSave && mvSave.id === x.id ? "Saving " + mvSave.pct + "%" : mvSaveQ.includes(x.id) ? "Waiting to save" : "";
+    if (x.state === "failed") return '<em class="mv-bad">' + esc(x.err || "It didn't download.") + "</em>";
+    if (x.state !== "ready") return x.state === "working" ? "Downloading " + (x.pct || 0) + "%" : "Waiting its turn";
+    return [esc(x.channel || ""), s || (mvHas(x.id) ? "✓ Saved here" : "")].filter(Boolean).join(" · ");
+  };
+  let h = "";
+  if (!serverUrl()) h += '<div class="mp-msg">Add the home server in ⚙️ Settings first.</div>';
+  if (all.length) h += '<div class="mp-btns" style="justify-content:flex-start">' + (mvNow ? "" : '<span class="mp-btn pri" data-a="mvall">▶ Play all</span><span class="mp-btn" data-a="mvshufall">🔀 Shuffle</span>') +
+    (mvSave || mvSaveQ.length ? '<span class="mp-btn" data-a="mvstop">Stop saving</span>' : unsaved.length ? '<span class="mp-btn" data-a="mvsaveall">⬇ Save all here · ' + mvMB(unsaved.reduce((n, x) => n + (x.size || 0), 0)) + "</span>" : "") + "</div>";
+  h += all.map((x) => '<div class="mp-row mv-r' + (x.id === mvNow ? " on" : "") + (mvCan(x) ? "" : " off") + '"><div class="tv-th" data-a="mvplay" data-arg="' + esc(x.id) + '"><img loading="lazy" src="' + esc(tvPic("mv", x)) + '" alt="">' + (x.dur ? "<em>" + tvDur(x.dur) + "</em>" : "") + '</div><div data-a="mvplay" data-arg="' + esc(x.id) + '"><b>' + (x.id === mvNow ? "▶ " : "") + esc(x.title || "Looking it up…") + "</b><span>" + line(x) + "</span>" +
+    (x.state === "working" ? '<div class="mp-prog"><i style="width:' + (x.pct || 0) + '%"></i></div>' : mvSave && mvSave.id === x.id ? '<div class="mp-prog"><i style="width:' + mvSave.pct + '%"></i></div>' : "") + '</div><span class="mp-more" data-a="mvmore" data-arg="' + esc(x.id) + '" aria-label="More">⋯</span></div>').join("");
+  if (!all.length) h += '<div class="mp-msg">' + (mvErr ? "⚠ Couldn't reach the home server. Try again when it's on." : "Paste a link above. Your videos stay here until you remove them.") + "</div>";
+  else {
+    const tot = mvDl.reduce((n, d) => n + (d.bytes || 0), 0);
+    h += '<div class="mp-msg dim">' + all.length + (all.length === 1 ? " video" : " videos") + (mvDl.length ? " · " + mvDl.length + " saved here, " + mvMB(tot) : "") + (srvDown() || mvErr ? " · No home server, so only saved ones play." : "") + "</div>";
+    if (!can.length && all.every((x) => x.state === "ready")) h += '<div class="mp-msg dim">Nothing is saved on this device yet.</div>';
+  }
+  mvSet("mvbox", h);
+  const now = mvNow && mvGet(mvNow);
+  if ($("mvplay")) $("mvplay").hidden = !now;
+  if (now) {
+    $("mvt").textContent = now.title || ""; $("mvs").textContent = now.channel || "";
+    mvSet("mvbtns", '<span class="mp-btn" data-a="mvprev" aria-label="Previous">⏮</span><span class="mp-btn pri" data-a="mvnext">Next ⏭</span><span class="mp-btn' + (mvShuf ? " on" : "") + '" data-a="mvshuf">🔀 Shuffle</span><span class="mp-btn' + (mvRep ? " on" : "") + '" data-a="mvrep">🔁 Repeat</span><span class="mp-btn" data-a="mvfull">Full screen</span>');
+  }
+  const sx = mvSheet && mvGet(mvSheet); let sh = "";
+  if (sx) {
+    const i = mvList.findIndex((x) => x.id === sx.id), o = (a, t, c) => '<div class="mp-sho' + (c || "") + '" data-a="' + a + '" data-arg="' + esc(sx.id) + '">' + t + "</div>";
+    sh = '<div class="mp-shade" data-a="mvsheetx"></div><div class="mp-sheet"><div class="mp-shh">' + esc(sx.title || "Video") + "</div>" +
+      (i > 0 ? o("mvup", "Move up") : "") + (i >= 0 && i < mvList.length - 1 ? o("mvdown", "Move down") : "") +
+      (sx.state === "failed" ? o("mvretry", "Try again") : "") +
+      (mvHas(sx.id) ? (sx.only ? "" : o("mvunsave", "Remove from this device only")) : sx.state === "ready" ? o("mvsave", "⬇ Save on this device" + (sx.size ? " <small>" + mvMB(sx.size) + "</small>" : "")) : "") +
+      o("mvyt", "Open on YouTube ↗") + o("mvdel", "Remove from Music videos", " bad") + '<div class="mp-sho dim" data-a="mvsheetx">Done</div></div>';
+  }
+  mvSet("mvsheet", sh);
+}
+async function mvCall(act, body) {
+  const r = await tvm("clips/" + act, body || {}, 20000);
+  if (Array.isArray(r.clips)) { mvList = r.clips; store.set("mvlist", mvList); mvErr = ""; }
+  return r;
+}
+async function mvLoad() {                                        // the list from the server, every 3s while something is downloading
+  clearTimeout(mvPollT);
+  try { await mvCall("list"); } catch (e) { mvErr = "1"; }
+  mvDraw();
+  if (mvOpen() && mvList.some((x) => x.state === "working" || x.state === "queued")) mvPollT = setTimeout(mvLoad, mvErr ? 15000 : 3000);
+}
+async function mvAdd() {
+  const el = $("mvlink"), url = ((el && el.value) || "").trim(); if (!url) return mvSay("Paste a YouTube link first.");
+  if (mvAdding) return; mvAdding = true;
+  try { const r = await mvCall("add", { url: url }); if ($("mvlink")) $("mvlink").value = ""; mvSay(r.had ? "That one's already in your list." : "On its way. It downloads on the home server, so you can close this."); }
+  catch (e) { mvSay("⚠ " + (e instanceof TypeError || e.name === "AbortError" ? "Couldn't reach the home server." : e.message)); }
+  mvAdding = false; mvLoad();
+}
+function mvMix(first) {                                          // a fresh shuffle, starting with `first`
+  mvOrd = mvAll().map((x) => x.id).filter((id) => id !== first);
+  for (let k = mvOrd.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [mvOrd[k], mvOrd[j]] = [mvOrd[j], mvOrd[k]]; }
+  if (first) mvOrd.unshift(first);
+}
+function mvSeq() {                                               // the order right now: his list, or the shuffle kept up to date
+  const ids = mvAll().map((x) => x.id); if (!mvShuf) return ids;
+  mvOrd = mvOrd.filter((id) => ids.includes(id)).concat(ids.filter((id) => !mvOrd.includes(id))); return mvOrd;
+}
+function mvNext(dir, auto) {
+  const el = $("mvvid");
+  if (dir < 0 && el && el.currentTime > 4) { el.currentTime = 0; return; }
+  const ok = (id) => { const x = mvGet(id); return x && mvCan(x) && !mvBad[id]; };
+  let seq = mvSeq(); const i = seq.indexOf(mvNow);
+  let nx = dir > 0 ? seq.slice(i + 1).find(ok) : seq.slice(0, Math.max(0, i)).reverse().find(ok);
+  if (!nx && dir > 0 && mvRep) {                                 // round again
+    if (mvShuf) { const last = mvNow; mvMix(""); if (mvOrd.length > 1 && mvOrd[0] === last) mvOrd.push(mvOrd.shift()); seq = mvOrd; }
+    nx = seq.find(ok);
+  }
+  if (nx) return mvPlay(nx);
+  if (dir > 0) { if (el && document.fullscreenElement === el) document.exitFullscreen().catch(() => {}); mvSay(auto ? "That's all of them." : "That's the last one."); }
+}
+async function mvPlay(id, tapped) {
+  const x = mvGet(id), el = $("mvvid"); if (!x || !el) return;
+  if (!mvCan(x)) return mvSay(x.state === "failed" ? "⚠ This one didn't download. Tap ⋯ to try again." : x.state !== "ready" ? "Still downloading on the home server." : "No home server right now, and this one isn't saved here.");
+  const tok = ++mvTok; mvNow = id; if (tapped) mvBad = {}; mvDraw();
+  if (tapped) { const b = $("mvscr"); if (b) b.scrollTop = 0; }
+  let src = "", blob = "";
+  if (mvHas(id)) {
+    try { const r = await (await caches.open("fm-video")).match(VKEY("mv", id)); if (r) src = blob = URL.createObjectURL(await r.blob()); } catch (e) {}
+    if (!src) { mvDl = mvDl.filter((d) => d.id !== id); store.set("mvdl", mvDl); }   // the phone cleared it: back to streaming
+  }
+  if (tok !== mvTok || !$("mvvid")) { if (blob) URL.revokeObjectURL(blob); return; }   // he picked another one meanwhile
+  if (!src) src = x.path ? podServer(x.path) : "";
+  if (!src) return mvFail();
+  if (MPN) { try { MP.state().playing && MP.cmd("toggle"); } catch (e) {} } else if (podSt && podSt.playing) MP.cmd("toggle");   // pause the music
+  const old = mvBlob; mvBlob = blob;
+  el.poster = tvPic("mv", x); el.src = src; if (old) URL.revokeObjectURL(old);
+  const at = tapped ? store.get("mvpos", {})[id] || 0 : 0;
+  if (at > 30) el.addEventListener("loadedmetadata", () => { if (tok === mvTok && at < el.duration - 20) { el.currentTime = at; mvSay("Carrying on from " + tvDur(at) + "."); } }, { once: true });
+  el.play().catch(() => {});
+  mvKeys(x); mvDraw();
+}
+function mvFail() {                                              // one that won't play never stops the rest
+  const x = mvGet(mvNow); if (!x) return;
+  mvBad[mvNow] = 1; mvSay("⚠ Couldn't play " + mvName(x) + ".");
+  mvNext(1, true);
+}
+function mvKeys(x) {                                             // the buttons on the lock screen, headphones and keyboard
+  if (!("mediaSession" in navigator)) return;
+  const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} }, el = $("mvvid");
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title: x.title || "", artist: x.channel || "", album: "Music videos", artwork: [{ src: tvThumb(x.id), sizes: "320x180", type: "image/jpeg" }] }); } catch (e) {}
+  h("play", () => el.play().catch(() => {})); h("pause", () => el.pause()); h("previoustrack", () => mvNext(-1)); h("nexttrack", () => mvNext(1)); h("seekto", (d) => { el.currentTime = d.seekTime; });
+}
+function mvLeave() {                                             // closing the window stops the video and gives the buttons back to Music
+  const el = $("mvvid"); mvTok++; clearTimeout(mvPollT); mvSheet = "";
+  if (el) { el.pause(); el.removeAttribute("src"); el.load(); }
+  if (mvBlob) { URL.revokeObjectURL(mvBlob); mvBlob = ""; }
+  if (mvNow && window.fmMusicKeys) window.fmMusicKeys();
+  mvNow = "";
+}
+async function mvSaver() {                                       // saves one at a time, straight to storage, so a big one can't fill the memory
+  if (mvSave) return;
+  while (mvSaveQ.length) {
+    const x = mvGet(mvSaveQ.shift()); if (!x || !x.path || mvHas(x.id)) continue;
+    const job = mvSave = { id: x.id, pct: 0, ac: new AbortController() }; mvDraw();
+    const key = VKEY("mv", x.id); let c = null, stall = null;
+    const live = () => { clearTimeout(stall); stall = setTimeout(() => job.ac.abort(), 45000); };
+    try {
+      if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate().catch(() => null); if (e && e.quota && x.size && e.quota - e.usage < x.size + 3e8) throw new Error("there isn't enough space on this device"); }
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      c = await caches.open("fm-video"); live();
+      const r = await fetch(podServer(x.path), { signal: job.ac.signal }); if (!r.ok) throw new Error("the server said " + r.status);
+      const total = Number(r.headers.get("Content-Length")) || x.size || 0; let got = 0, shown = 0;
+      const tick = (n) => { live(); got += n; job.pct = total ? Math.min(99, Math.floor(got / total * 100)) : 0; if (Date.now() - shown > 700) { shown = Date.now(); mvDraw(); } };
+      const hd = { headers: { "Content-Type": "video/mp4" } };
+      if (r.body && await webCanStream(c)) await c.put(key, new Response(r.body.pipeThrough(new TransformStream({ transform(ch, ctl) { tick(ch.byteLength); ctl.enqueue(ch); } })), hd));
+      else { const b = await r.blob(); got = b.size; await c.put(key, new Response(b, hd)); }
+      if (!got || (total && got < total)) throw new Error("it cut off partway");
+      if (!mvGet(x.id)) { await c.delete(key); throw new Error("it was removed"); }
+      mvDl = mvDl.filter((d) => d.id !== x.id).concat([{ id: x.id, title: x.title, channel: x.channel, dur: x.dur, size: x.size, bytes: got, at: Date.now() }]); store.set("mvdl", mvDl);
+      try { await artFetch(await caches.open("fm-art"), "v/mv/" + x.id, tvThumb(x.id)); } catch (e) {}   // its picture too
+    } catch (e) {
+      try { if (c && !mvHas(x.id)) await c.delete(key); } catch (z) {}   // never keep half a video
+      if (!job.stop) mvSay("⚠ Couldn't save " + mvName(x) + ": " + (e.name === "QuotaExceededError" ? "there isn't enough space on this device" : e.name === "AbortError" ? "it stalled" : e instanceof TypeError ? "no signal or the server didn't answer" : e.message) + ".");
+      if (e.name === "QuotaExceededError" || /enough space/.test(e.message || "")) mvSaveQ = [];
+    }
+    clearTimeout(stall); mvSave = null; if (!mvSaveQ.length && mvHas(x.id)) mvSay("✓ Saved. Plays with no signal."); mvDraw();
+  }
+}
+async function mvUnsave(id) {
+  try { await (await caches.open("fm-video")).delete(VKEY("mv", id)); } catch (e) {}
+  mvDl = mvDl.filter((d) => d.id !== id); store.set("mvdl", mvDl);
+}
+async function mvAct(a, arg) {
+  if (a === "mvclose") { mvLeave(); return back(); }
+  if (a === "mvadd") return mvAdd();
+  if (a === "mvplay") return mvPlay(arg, true);
+  if (a === "mvall" || a === "mvshufall") {
+    mvShuf = a === "mvshufall"; store.set("mvshuf", mvShuf); mvBad = {}; if (mvShuf) mvMix("");
+    const id = mvSeq().find((i) => mvCan(mvGet(i))); if (!id) return mvSay(mvAll().some((x) => x.state === "working" || x.state === "queued") ? "Still downloading. Give it a minute." : "Nothing can play right now.");
+    await mvPlay(id); const b = $("mvscr"); if (b) b.scrollTop = 0; return;
+  }
+  if (a === "mvnext" || a === "mvprev") return mvNext(a === "mvnext" ? 1 : -1);
+  if (a === "mvshuf") { mvShuf = !mvShuf; store.set("mvshuf", mvShuf); if (mvShuf) mvMix(mvNow); return mvDraw(); }
+  if (a === "mvrep") { mvRep = !mvRep; store.set("mvrep", mvRep); return mvDraw(); }
+  if (a === "mvfull") { const el = $("mvvid"), go = el && (el.requestFullscreen || el.webkitRequestFullscreen || el.webkitEnterFullscreen); if (go) try { const r = go.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {} return; }
+  if (a === "mvmore") { mvSheet = arg; return mvDraw(); }
+  if (a === "mvsheetx") { mvSheet = ""; return mvDraw(); }
+  if (a === "mvup" || a === "mvdown") { const i = mvList.findIndex((x) => x.id === arg); if (i < 0) return; try { await mvCall("move", { id: arg, to: i + (a === "mvup" ? -1 : 1) }); } catch (e) { mvSay("⚠ Couldn't reach the home server."); } return mvDraw(); }
+  if (a === "mvsave" || a === "mvsaveall") {
+    mvSheet = ""; (a === "mvsave" ? [arg] : mvAll().filter((x) => x.state === "ready" && x.path && !mvHas(x.id)).map((x) => x.id)).forEach((id) => { if (!mvSaveQ.includes(id) && !(mvSave && mvSave.id === id)) mvSaveQ.push(id); });
+    if (!MPN) mvSay("Saving. Keep the app open until it's done."); mvDraw(); return mvSaver();
+  }
+  if (a === "mvstop") { mvSaveQ = []; if (mvSave) { mvSave.stop = true; mvSave.ac.abort(); } return mvDraw(); }
+  if (a === "mvyt") { mvSheet = ""; mvDraw(); return window.open("https://www.youtube.com/watch?v=" + arg, "_blank"); }
+  if (a === "mvunsave") { mvSheet = ""; mvDraw(); return ask("Remove " + mvName(mvGet(arg)) + " from this device? It stays in your list.", async () => { await mvUnsave(arg); mvDraw(); }); }
+  if (a === "mvretry") { mvSheet = ""; try { await mvCall("retry", { id: arg }); } catch (e) { mvSay("⚠ Couldn't reach the home server."); } return mvLoad(); }
+  if (a === "mvdel") {
+    const x = mvGet(arg); mvSheet = ""; mvDraw(); if (!x) return;
+    return ask("Remove " + mvName(x) + " from Music videos? It's deleted from the home server" + (mvHas(arg) ? " and this device" : "") + ".", async () => {
+      if (!x.only) { try { await mvCall("remove", { id: arg }); } catch (e) { if (!/isn't in the list/.test(e.message || "")) return mvSay("⚠ Couldn't reach the home server, so nothing was removed."); await mvLoad(); } }
+      mvSaveQ = mvSaveQ.filter((i) => i !== arg); if (mvSave && mvSave.id === arg) { mvSave.stop = true; mvSave.ac.abort(); }
+      if (mvNow === arg) { mvLeave(); }
+      await mvUnsave(arg); mvDraw();
+    });
+  }
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && e.target.id === "mvlink") mvAdd(); });
 // ── 📰 Newsletter: the old builder inside the app. Drafts live in the office (Drive) with a copy here, photos go to Shopify Files ──
 let NWS = store.get("nws", {}), NWSQ = store.get("nwsq", []), NWSDEL = store.get("nwsdel", []), nwsHtml = {}, nwsBusy = false, nwsErr = "";
 let NWSST = store.get("nwsst", null), nwsStErr = "";   // 📊 Shopify Email numbers per campaign, kept for offline
@@ -9970,6 +10197,7 @@ function winTitle(w) {
   if (w.kind === "gsmoney") return "Good Soup money";
   if (w.kind === "eis") return "Choose my 3";
   if (w.kind === "news") return "Newsletter";
+  if (w.kind === "mv") return "Music videos";
   if (w.kind === "papp") return paLabel(w.arg);
   if (w.kind === "icons") return "Icons";
   if (w.kind === "iconpick") return "Pick an icon";
@@ -10027,7 +10255,7 @@ function badge(kind) {
 
 const MF_ICONS = { orders: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4", news: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4", todo: "M4 4h16v16H4zM8 12l3 3 5-6", bookings: "M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 20c0-4 3-6 7-6s7 2 7 6z", inbox: "M3 6h18v12H3zM3 6l9 7 9-7",
   cal: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h2M12 13h2M16 13h2M8 16h2M12 16h2", notes: "M6 3h9l4 4v14H6zM9 10h7M9 13h7M9 16h5", today: "M5 4h14v17H5zM9 4v2h6V4M8 11h8M8 15h6",
-  ipod: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", tube: "M3 6h18v12H3zM10 9l5 3-5 3z", settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2",
+  ipod: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", tube: "M3 6h18v12H3zM10 9l5 3-5 3z", mv: "M3 5h18v14H3zM7 5v14M17 5v14M3 9.7h4M3 14.3h4M17 9.7h4M17 14.3h4", settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2",
   plans: "M4 20L20 4M20 4h-7M20 4v7", goals: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", habits: "M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-5 1-8z", admin: "M3 6h7l2 2h9v11H3z", links: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
   ideas: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z", refs: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6", flashrefs: "M10 10m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l6 6" };
 const MF_SUB = { today: "today", inbox: "need a reply", todo: "due today", admin: "to sort", bookings: "new", habits: "left today", notes: "notes", leads: "to do", posting: "to post" };
@@ -10297,7 +10525,7 @@ function glanceHtml() {
     "</div>";
 }
 function render() {
-  const topK = stack.length ? stack[stack.length - 1].kind : "", podOn = topK === "ipod" || topK === "tube" || topK === "news";   // the player and videos fill the whole screen
+  const topK = stack.length ? stack[stack.length - 1].kind : "", podOn = topK === "ipod" || topK === "tube" || topK === "mv" || topK === "news";   // the player and videos fill the whole screen
   if (podOn !== document.body.classList.contains("podfull")) { document.body.classList.toggle("podfull", podOn); if (topK === "ipod") { podLibTried = 0; setTimeout(() => podLoadLib(true), 0); setTimeout(playsSync, 400); } if (topK === "tube") setTimeout(() => { tvLoadChannels(); tvLoadLib(); }, 0); }
   $("clock").textContent = pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()) + paBattery();
   setStatus((DRY ? "TEST · " : "") + (D && D.now ? "updated " + ago(D.now) : ""));
@@ -10321,6 +10549,7 @@ function render() {
     useScan();
     if (w.kind === "ipod") podAfter();
     if (w.kind === "tube") tvAfter();
+    if (w.kind === "mv") mvAfter();
     if (w.kind === "news") nwsAfter();
   }
   drawCharts(); gmini();
@@ -10345,7 +10574,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, orders: winOrders, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, qsl: winQsl, rccard: winRcCard, rclist: winRcList, rcbpick: winRcPick, rcboard: winRcBoard, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
+    snail: winSnail, orders: winOrders, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, mv: winMv, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, qsl: winQsl, rccard: winRcCard, rclist: winRcList, rcbpick: winRcPick, rcboard: winRcBoard, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -10972,7 +11201,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("50c0c607da") ? "app 50c0c607da" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("13dc4fec9f") ? "app 13dc4fec9f" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -11878,6 +12107,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "embre" || a === "emsend") emAct(a, arg);
   else if (a.startsWith("pod")) podAct(a, arg);
   else if (a.startsWith("tv")) tvAct(a, arg);
+  else if (a.startsWith("mv")) mvAct(a, arg);
   else if (a.startsWith("rx")) rxAct(a, arg);
   else if (a.startsWith("soc")) socAct(a, arg, t);
   else if (["hooktab", "hknew", "hkcopy", "hktpl", "hksave", "hookuse", "hkopen", "hkc", "hkdup", "hkbin", "csbook", "csmode", "hkins"].includes(a)) hookAct(a, arg);
