@@ -170,6 +170,12 @@ body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 92px)}body.hasgm .mp-body{
 .ig-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1);margin:0 0 var(--s2)}
 .ig-tabs .nt-btn{height:auto;min-height:34px;padding:4px 6px;font-size:12px;line-height:1.15;text-align:center;white-space:normal;min-width:0}
 .ig-tabs .ig-wide{grid-column:1/-1}
+.li.po-r{align-items:flex-start}.po-r .lab{white-space:normal;min-width:0;overflow-wrap:anywhere}.po-n,.po-g{font-size:var(--t2);margin-top:2px}.po .ok{color:var(--ok)}.po .bad{color:var(--bad)}.po-r:hover .ok,.po-r:hover .bad,.po-r:active .ok,.po-r:active .bad{color:inherit}
+.po-d{padding:var(--s2) var(--s3) var(--s3);border-bottom:1px solid var(--line);font-size:var(--t2);line-height:1.45;overflow-wrap:anywhere}.po-d .h{margin:var(--s3) 0 var(--s1)}.po-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:var(--s2);margin-top:var(--s2)}.po-grid b{display:block;font-size:var(--t3)}.po-grid span{color:var(--dim);font-size:var(--t1)}
+.po-chips{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s1) 0}.po-chips .nt-btn{height:34px;text-decoration:none}.po-act{margin-top:var(--s3)}.po-fold{cursor:pointer;min-height:34px;display:flex;align-items:center;gap:6px}.po-note{margin:var(--s3) 0;line-height:1.45}
+.li.po-w{display:block}.po .nt-hint .link{display:inline;min-height:0;padding:0}.po-wh{display:flex;justify-content:space-between;gap:var(--s2);align-items:baseline}.po-bar{height:10px;margin:var(--s1) 0;background:var(--line)}.po-bar i{display:block;height:100%;background:var(--acc)}
+.po-ch{display:flex;gap:2px;align-items:flex-end}.po-c{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:92px;cursor:pointer;border-bottom:1px solid var(--sh)}.po-c em{font-style:normal;font-size:11px;line-height:16px;white-space:nowrap;color:var(--dim)}.po-c i{width:74%;max-width:34px;background:var(--acc);opacity:.6;border-radius:3px 3px 0 0}.po-c.on i{opacity:1}.po-c.on em{color:var(--tx);font-weight:700}.po-c.now i{background:repeating-linear-gradient(45deg,var(--acc) 0 3px,transparent 3px 6px)}
+.po-ax .po-c{min-height:44px;border:0;justify-content:flex-start;font-size:11px;line-height:14px;color:var(--dim)}.po-ax .po-c.on{color:var(--tx);font-weight:700}.po-cw{margin-bottom:var(--s3)}
 .rf-chips{position:sticky;top:0;z-index:4}.rf-dim{opacity:.55}.rf-add{margin-left:auto}
 .rf-off{background:var(--panel2)}.rf-off:after{content:"📵";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.45}
 .rf-view{margin:-8px;background:var(--win);padding:var(--s2)}
@@ -525,7 +531,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
 const GS_FNS = ["gsList", "gsThread", "gsSend", "gsAct"];   // 🍲 these go to the Good Soup Studio mail door, never the office
-const OFFICE_ONLY = ["studioDoor", "guestFree", "guestsList", "guestSave", "guestHold", "guestRelease", "guestPaid", "guestAdopt", "gsCal", "gsMoney", "ordersGet", "ordersSend", "ordersMail", "mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "glanceGet"];   // these live only in the office script
+const OFFICE_ONLY = ["studioDoor", "guestFree", "guestsList", "guestSave", "guestHold", "guestRelease", "guestPaid", "guestAdopt", "gsCal", "gsMoney", "ordersGet", "ordersSend", "ordersMail", "mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "postsGet", "postsMark", "glanceGet"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (GS_FNS.includes(fn)) {                                   // 🍲 studio mail: its own door + its own key, the phone key never goes there
@@ -1201,13 +1207,13 @@ function icoSave(o) {
 function icoSet(group, key, v) { const o = icoPicks(); if (v) o[group][key] = v; else delete o[group][key]; icoSave(o); }
 const PX_APP = { admin: "folder", today: "sun", inbox: "mailbox", bookings: "people", cal: "calendar", todo: "check", habits: "flame", plans: "rocket", goals: "target", links: "link", notes: "notepad",
   ideas: "bulb", refs: "paint", fref: "search", qsl: "radio", music: "headphones", ipod: "walkman", tube: "tv", mv: "film", reads: "books", hooks: "hook", leads: "chart", blead: "inbox", snail: "envelope", orders: "bag", drops: "bag",
-  news: "newspaper", rings: "ring", insta: "camera", practices: "help", flash: "rose", week: "map", avail: "key", stats: "chart2", takings: "moneybag", story: "megaphone",
+  news: "newspaper", rings: "ring", insta: "camera", posts: "eye", practices: "help", flash: "rose", week: "map", avail: "key", stats: "chart2", takings: "moneybag", story: "megaphone",
   auto: "robot", vouchers: "ticket", settings: "gears", posting: "dish", time: "clock" };
 function appIco(kind) { const a = APPS.find((x) => x[0] === kind) || [kind, "📁"]; return icoPicks().app[kind] || (PX_APP[kind] ? "px:" + PX_APP[kind] : a[1]); }
 const appIcon = (kind, size, inline) => icoHtml(appIco(kind), size, inline);
 const PAUSED_APPS = ["rings"];   // hidden for now (10 Dec, his call). Code and saved data are kept, take it out of this list to bring it back
 const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["guests", "🍲", "Guests"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["goals", "🎯", "Goals"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["qsl", "📻", "Radio cards"], ["music", "🎵", "Music"],
-  ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["orders", "📦", "Orders"], ["drops", "👕", "Drops"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
+  ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["orders", "📦", "Orders"], ["drops", "👕", "Drops"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["posts", "📣", "Posts"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]].filter((a) => !PAUSED_APPS.includes(a[0]));
 APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"], ["mv", "🎬", "Music videos"], ["reads", "📚", "Reads"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
 
@@ -4161,8 +4167,8 @@ function guRowChip(t) {
 // Each hub is a tab strip over the SAME windows as before (so their own refreshing keeps working). Nothing removed: Start menu + ⚙️ "Old home screen" still give every icon.
 const HUBS = {
   hfm: ["💀", "Fat Mum", [["admin", "Needs you"], ["today", "Today"], ["inbox", "Inbox", "fm"], ["bookings", "Clients"], ["cal", "Calendar"], ["money", "Money"], ["posting", "Posting"], ["hmore", "More"]],
-        ["avail", "blead", "takings", "goals", "stats", "flash", "vouchers", "auto", "story", "hooks", "insta", "practices", "week"]],
-  hshop: ["👕", "Shop", [["orders", "Orders"], ["drops", "Drops"], ["news", "Newsletter"], ["snail", "Snail mail"], ["hmore", "More"]], ["flash", "leads", "rings"]],
+        ["avail", "blead", "takings", "goals", "stats", "flash", "vouchers", "auto", "story", "hooks", "posts", "insta", "practices", "week"]],
+  hshop: ["👕", "Shop", [["orders", "Orders"], ["drops", "Drops"], ["news", "Newsletter"], ["snail", "Snail mail"], ["hmore", "More"]], ["posts", "flash", "leads", "rings"]],
   hme: ["🙂", "Me", [["todo", "To-do"], ["habits", "Habits"], ["notes", "Notes"], ["ideas", "Ideas"], ["ipod", "Music"], ["reads", "Reads"], ["hmore", "More"]], ["plans", "links", "refs", "fref", "qsl", "tube", "mv", "time"]],
   hgs: ["🍲", "Good Soup", [["gsneed", "Needs you"], ["guests", "Guests"], ["gscal", "Calendar"], ["gsmoney", "Money"], ["inbox", "Mail", "gs"]], []],
 };
@@ -7020,6 +7026,213 @@ function weekStats(start) {                    // Monday-based week starting `st
   return { money, requests: rows().filter((r) => r.submitted && inWeek(r.submitted.slice(0, 10))).length, deposits: rows().filter((r) => inWeek(r.depIso)).length,
     tattoos: live().filter((r) => inWeek(r.iso) && r.iso <= todayISO() && (r.deposit || r.paid)).length, todos, habits: due ? Math.round(kept / due * 100) : null, hooksUsed };
 }
+// ── 📣 Posts: every post Muse has logged, its numbers, and what the business did after it. Nothing for Aron to type ──
+// Office postsGet gives the list + booking requests, orders, Instagram site visits and newsletters (times and amounts, no names).
+let PO = store.get("mposts", null), poBusy = false, poErr = "", poErrAt = 0, poOpen = "", poMore = 20, poStories = false, poHidden = false, poWk = "", poDim = store.get("podim", "subject"), poMemo = null;
+let poTab = ["posts", "works", "biz"].includes(store.get("potab", "")) ? store.get("potab", "") : "posts";
+const PO_EARLY = 4, PO_WIN = 72 * 36e5, PO_WEEKS = 8;                // posts a group needs, how long after a post something can count, full weeks before comparing
+const PO_SUBS = [["shirts", "Shirts", /t-?shirts?\b|better together|screen ?print/i], ["snail", "Snail mail", /snail|envelope|\bclub\b|postcard/i], ["rings", "Rings", /\brings?\b|jewell?ery|signet/i], ["flash", "Flash", /\bflash\b/i],
+  ["sketchbook", "Sketchbook", /sketch ?book|diary|fountain pen|copic|journal/i], ["tattoos", "Tattoos", /tattoos?\b/i], ["tips", "Art tips", /\btips?\b|how to|style|voice|learn|blueprint|practi[cs]e/i],
+  ["opinion", "Opinion", /\bAI\b|social media|screen time|offline|opinion/i], ["studio", "Studio", /studio|good soup/i], ["life", "Life", /birthday|turned \d|guinness|camp|holiday|book\b/i], ["other", "Other", /./]];
+const poSubName = (k) => (PO_SUBS.find((s) => s[0] === k) || [0, k ? k.charAt(0).toUpperCase() + k.slice(1) : "Other"])[1];
+function poSub(p) {
+  if (p.mine) return p.mine;
+  const s = String(p.subject || "").toLowerCase().trim(); if (PO_SUBS.some((x) => x[0] === s)) return s;
+  const hit = PO_SUBS.find((x) => x[2].test((p.topic || "") + " " + (p.hook || ""))); return hit ? hit[0] : "other";
+}
+const poGroup = (p) => p.type === "story" ? "story" : p.type === "reel" ? "reel" : "post";
+const poTypeName = (p) => ({ reel: "Reel", carousel: "Carousel", photo: "Photo", story: "Story" })[p.type] || "Post";
+function poTime(p) {                             // Instagram's own code holds the exact moment it went up. Midday on its date if that ever looks wrong
+  const noon = Date.parse(p.date + "T12:00");
+  try {
+    let n = 0n;
+    if (/^s\d+$/.test(p.id)) n = BigInt(p.id.slice(1));
+    else for (const c of p.id.slice(0, 11)) { const i = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_".indexOf(c); if (i < 0) return noon; n = n * 64n + BigInt(i); }
+    const t = Number(n >> 23n) + 1314220021721; return Math.abs(t - noon) < 1.6 * 864e5 ? t : noon;
+  } catch (e) { return noon; }
+}
+const poN = (p, k) => p.n && p.n[k] != null && isFinite(p.n[k]) ? Number(p.n[k]) : null;
+const poFmt = (v) => v == null ? "–" : v >= 1e6 ? (v / 1e6).toFixed(1) + "m" : v >= 1e4 ? Math.round(v / 1e3) + "k" : v >= 1e3 ? (v / 1e3).toFixed(1).replace(/\.0$/, "") + "k" : String(Math.round(v * 10) / 10);
+const poX = (x) => x == null ? "" : (x >= 10 ? Math.round(x) : x.toFixed(1).replace(/\.0$/, "")) + "x";
+const poMonday = (t) => { const d = isoOf(new Date(t)); return addDays(d, -dow(d)); };
+// where a booking or order came from: {k: "ig" | "ad" | "mail" | "other", c: tracked campaign}
+function poBookSrc(b) {
+  const s = String(b.src || "").toLowerCase();
+  if (/^nl-|shopify_email|^email/.test(s)) return { k: "mail" };
+  if (/^(meta|fb|facebook|ig-ad|fb-ad|an|msg)/.test(s) || /^(ig|instagram)-\d{9,}/.test(s) || (!/^(ig|instagram)/.test(s) && b.found === "Instagram ad")) return { k: "ad" };
+  if (/^(ig|instagram|story|bio)/.test(s)) return { k: "ig", c: s.replace(/^(ig|instagram)-?/, "") };
+  return { k: b.found === "Instagram" ? "ig" : "other" };
+}
+function poOrderSrc(o) {                         // the last thing they came through gets it, so a newsletter's sale isn't put down to a reel
+  const is = (v) => !v ? "" : v.ad ? "ad" : /shopify_email|^email/.test(v.s) || /^email$/i.test(v.v) ? "mail" : /^(ig|instagram)$/.test(v.s) || /instagram/i.test(v.v) ? "ig" : "";
+  const l = is(o.l), f = is(o.f), k = l || (!o.l || /^direct$/i.test(o.l.v || "") ? f : "") || "other";
+  return { k: f === "ad" && k !== "mail" ? "ad" : k, c: k === "ig" ? String((is(o.l) === "ig" ? o.l : o.f || {}).c || "").toLowerCase() : "" };
+}
+function poCalc() {
+  if (!PO) return null; if (poMemo && poMemo.src === PO) return poMemo;
+  const all = (PO.posts || []).map((p) => Object.assign({}, p, { t: poTime(p), g: poGroup(p), s: poSub(p), got: { books: [], orders: [], visits: 0, vex: 0 } })).sort((a, b) => b.t - a.t);
+  const since = PO.since || "9999", live = all.filter((p) => !p.hide), feed = live.filter((p) => p.g !== "story"), now = Date.now();
+  // his usual = the middle post of the same kind, from the time we know about every post (before that we only have his best ones)
+  const cnt = live.filter((p) => p.date >= since && now - p.t > 2 * 864e5);
+  live.forEach((p) => {
+    p.full = p.date >= since; p.young = now - p.t < 2 * 864e5; p.x = {};
+    if (!p.full) return;
+    let pool = cnt.filter((q) => q.g === p.g && q.id !== p.id && Math.abs(q.t - p.t) < 120 * 864e5);
+    ["views", "saves", "shares", "follows"].forEach((k) => { const v = poN(p, k), a = pool.map((q) => poN(q, k)).filter((n) => n != null), m = a.length >= PO_EARLY - 1 ? median(a) : null; if (v != null && m) p.x[k] = v / m; });
+    const xs = Object.values(p.x).map((x) => Math.min(x, 8)); p.score = p.x.views != null && xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+  });
+  // a tracked link names the day (and a word) of its post
+  const tracked = (c) => {
+    const m = /^(20\d{2})-?(\d{2})-?(\d{2})(?:-(.+))?$/.exec(c || ""); if (!m) return null;
+    const day = live.filter((p) => p.date === m[1] + "-" + m[2] + "-" + m[3]), w = (m[4] || "").split(/[^a-z0-9]+/).filter((x) => x.length > 2).map((x) => x.replace(/s$/, ""));
+    const hit = day.filter((p) => w.some((x) => ((p.topic || "") + " " + (p.hook || "")).toLowerCase().includes(x)));
+    return hit.length === 1 ? hit[0] : !hit.length && day.length === 1 ? day[0] : null;
+  };
+  // no tracked link: the nearest reel or carousel in the 72 hours before, or a story if there wasn't one
+  const near = (t) => { const ok = (p) => p.full && p.t <= t && t - p.t <= PO_WIN; return feed.find(ok) || live.find(ok) || null; };
+  const give = (list, src, key) => (list || []).forEach((x) => { const s = src(x); x.k = s.k; if (s.k !== "ig") return; const a = tracked(s.c), p = a || near(x.t); if (p) p.got[key].push(Object.assign({}, x, { exact: !!a })); });
+  const books = PO.books ? PO.books.filter((b) => b.src !== "test").map((b) => Object.assign({}, b)) : null, orders = PO.orders ? PO.orders.map((o) => Object.assign({}, o)) : null;
+  if (books) books.forEach((b) => { const r = b.id && rows().find((x) => x.id === b.id); b.dep = !!(r && (r.deposit || r.paid)); });
+  give(books, poBookSrc, "books"); give(orders, poOrderSrc, "orders");
+  (PO.visits || []).forEach((v) => {
+    const a = tracked(v.c); if (a) { a.got.visits += v.n; a.got.vex += v.n; return; }
+    const p = feed.find((q) => q.full && q.date <= v.d && q.date >= addDays(v.d, -2)); if (p) p.got.visits += v.n;
+  });
+  return (poMemo = { src: PO, all: all, live: live, feed: feed, books: books, orders: orders, since: since, hidden: all.filter((p) => p.hide) });
+}
+async function poLoad(fresh) {
+  if (poBusy) return; poBusy = true; poErr = ""; const was = poTop(); if (was) render();
+  try { const r = await call("postsGet", KEY, !!fresh); if (r && r.error) throw new Error(r.error); PO = r; store.set("mposts", r); }
+  catch (e) { poErr = e instanceof NetErr ? "📵 No signal. Showing what this device saw last." : "⚠ " + e.message; }
+  if (poErr) poErrAt = Date.now(); poBusy = false; if (poTop()) render();
+}
+const poTop = () => stack.length > 0 && stack[stack.length - 1].kind === "posts";
+const poWhen = (p) => { const d = new Date(p.t); return shortDay(isoOf(d)) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + (isoOf(d).slice(0, 4) !== todayISO().slice(0, 4) ? " " + isoOf(d).slice(0, 4) : ""); };
+const poPl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+function poGot(p) {                              // "📅 1 booking request · 🛍 £34" with how sure we are
+  const g = p.got, out = [], sure = (l) => l.every((x) => x.exact) ? " ✓ tracked" : l.some((x) => x.exact) ? " part tracked" : " likely";
+  if (g.books.length) { const d = g.books.filter((b) => b.dep).length; out.push("📅 " + poPl(g.books.length, "booking request") + (d ? " (" + poPl(d, "deposit") + " paid)" : "") + sure(g.books)); }
+  if (g.orders.length) out.push("🛍 " + poPl(g.orders.length, "order") + " " + pound(g.orders.reduce((a, o) => a + o.amt, 0)) + sure(g.orders));
+  if (g.visits) out.push("🔗 " + poPl(g.visits, "site visit") + (g.vex === g.visits ? " ✓ tracked" : " likely"));
+  return out;
+}
+function poRow(p) {
+  const on = poOpen === p.id, v = poN(p, "views"), x = p.x && p.x.views, got = poGot(p);
+  let h = '<div class="li po-r' + (on ? " on" : "") + '" data-a="poopen" data-arg="' + esc(p.id) + '" role="button" tabindex="0" aria-expanded="' + on + '"><span class="lab"><b>' + esc(p.topic || poTypeName(p)) + '</b><div class="dim">' + esc(poTypeName(p) + " · " + poSubName(p.s) + " · " + poWhen(p)) + "</div>" +
+    '<div class="po-n">' + (v == null ? "No views sent yet" : poFmt(v) + " views") + (p.young && p.full ? ' <span class="dim">still new</span>' : x ? ' <b class="' + (x >= 1.2 ? "ok" : x < .8 ? "bad" : "") + '">' + poX(x) + " your usual</b>" : "") + "</div>" +
+    got.map((t) => '<div class="po-g">' + t + "</div>").join("") + '</span><span class="st">' + (on ? "▾" : "›") + "</span></div>";
+  if (!on) return h;
+  const n = [["Views", "views"], ["Reach", "reach"], ["Saves", "saves"], ["Shares", "shares"], ["New followers", "follows"], ["Likes", "likes"], ["Comments", "comments"], ["Watched", "avg_watch_s"], ["Past 3 seconds", "past_3s"]].filter((y) => poN(p, y[1]) != null);
+  const age = (d) => Math.round((Date.parse(d + "T12:00") - Date.parse(p.date + "T12:00")) / 864e5), gr = (p.h || []).filter((z) => z[1] != null);
+  const pick = [0, 1, 3, 7, 14, 30].map((d) => gr.find((z) => age(z[0]) === d)).filter(Boolean), last = gr[gr.length - 1]; if (last && !pick.includes(last)) pick.push(last);
+  h += '<div class="po-d">' + (p.hook ? '<div>“' + esc(p.hook) + "”</div>" : "") + '<div class="po-grid">' + n.map((y) => "<div><b>" + (y[1] === "avg_watch_s" ? poN(p, y[1]) + "s" : poFmt(poN(p, y[1]))) + "</b><span>" + y[0] + (!p.young && p.x && p.x[y[1]] ? " · " + poX(p.x[y[1]]) : "") + "</span></div>").join("") + "</div>" +
+    (p.full ? "" : '<div class="dim">From before Muse logged every post, so there\'s no fair "usual" for it yet.</div>') +
+    (pick.length > 1 ? '<div class="h">How it grew</div><div>' + pick.map((z) => (age(z[0]) ? "day " + age(z[0]) : "same day") + " <b>" + poFmt(z[1]) + "</b>").join(" → ") + "</div>" : "") +
+    (p.got.books.length + p.got.orders.length ? '<div class="h">What came in after</div>' + p.got.books.map((b) => ({ t: b.t, w: "📅 Booking request" + (b.dep ? ", deposit paid" : ""), e: b.exact })).concat(p.got.orders.map((o) => ({ t: o.t, w: "🛍 " + (o.club ? "Snail mail sign-up " : "Order ") + pound(o.amt), e: o.exact }))).sort((a, b) => a.t - b.t).map((y) => "<div>" + y.w + ' <span class="dim">' + esc(poWhen(y)) + " · " + (y.e ? "✓ tracked" : "likely") + "</span></div>").join("") : "") +
+    '<div class="h">What it\'s about</div><div class="po-chips">' + PO_SUBS.map((s) => '<span class="nt-btn' + (p.s === s[0] ? " on" : "") + '" data-a="posub" data-arg="' + esc(p.id) + "|" + s[0] + '">' + s[1] + "</span>").join("") + "</div>" +
+    '<div class="po-chips po-act"><a class="nt-btn" href="' + esc(/^https:\/\/www\.instagram\.com\/|^https:\/\/instagram\.com\//.test(p.link) ? p.link : "#") + '" target="_blank" rel="noopener">Open the post ↗</a><span class="nt-btn" data-a="pohide" data-arg="' + esc(p.id) + '">' + (p.hide ? "Show it again" : "Hide this post") + "</span></div></div>";
+  return h;
+}
+function winPosts() {
+  if (!poBusy && (!poErr || Date.now() - poErrAt > 6e4) && (!PO || Date.now() - PO.at > 6e5)) setTimeout(poLoad, 0);
+  if (!PO) return '<div class="card sunk">' + (poErr ? esc(poErr) + '<br><br><button class="btn raised" data-a="porefresh">Try again</button>' : "Loading your posts…") + "</div>";
+  const c = poCalc(), last = c.all.map((p) => Date.parse(p.upd || 0)).reduce((a, b) => Math.max(a, b || 0), 0), old = Date.now() - last > 2 * 864e5;
+  let h = '<div class="ig-tabs">' + [["posts", "Posts"], ["works", "What works"], ["biz", "Business"]].map(([k, l]) => '<span class="nt-btn' + (poTab === k ? " on" : "") + '" data-a="potab" data-arg="' + k + '">' + l + "</span>").join("") + "</div>" +
+    '<div class="nt-hint" style="text-align:center">' + (poErr ? esc(poErr) : !c.all.length ? "Nothing from Muse yet" : (old ? "⚠ Nothing from Muse since " : "Muse updated this ") + esc(new Date(last).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))) +
+    (poBusy ? " · checking…" : ' · <a class="link" data-a="porefresh">Refresh</a>') + "</div>";
+  if ((PO.warn || []).length && !poErr) h += '<div class="card sunk">⚠ Couldn\'t get ' + (PO.warn.map((w) => ({ books: "bookings", orders: "shop orders", visits: "site visits", mails: "newsletter dates" })[w.split(":")[0]] || "something").join(", ")) + " this time, so those are missing below. Refresh to try again.</div>";
+  return '<div class="po">' + h + (poTab === "works" ? poWorks(c) : poTab === "biz" ? poBiz(c) : poList(c)) + "</div>";
+}
+function poList(c) {
+  if (!c.all.length) return '<div class="card sunk">Posts show up here by themselves once Muse sends them.</div>';
+  const st = c.live.filter((p) => p.g === "story"), list = c.feed.slice(0, poMore);
+  let h = '<div class="h">Reels and carousels (' + c.feed.length + ')</div><div class="lv sunk">' + (list.map(poRow).join("") || '<div class="li dim">None yet.</div>') + "</div>";
+  if (c.feed.length > poMore) h += '<div class="row"><button class="btn raised" data-a="pomore">Show more</button></div>';
+  h += '<div class="h po-fold" data-a="postories" role="button" tabindex="0" aria-expanded="' + poStories + '">' + (poStories ? "▾" : "▸") + " Stories (" + st.length + ")</div>" + (poStories ? '<div class="lv sunk">' + (st.slice(0, 60).map(poRow).join("") || '<div class="li dim">None yet.</div>') + "</div>" : "");
+  if (c.hidden.length) h += '<div class="h po-fold" data-a="pohid" role="button" tabindex="0" aria-expanded="' + poHidden + '">' + (poHidden ? "▾" : "▸") + " Hidden (" + c.hidden.length + ")</div>" + (poHidden ? '<div class="lv sunk">' + c.hidden.map((p) => poRow(Object.assign({ x: {} }, p))).join("") + "</div>" : "");
+  return h + '<div class="dim po-note">"Your usual" is the middle one of your other posts of the same kind. "✓ tracked" means they used that post\'s own link. "Likely" means they came from Instagram within 3 days and this was the nearest post before it.</div>';
+}
+const PO_DIMS = [["subject", "Subject"], ["type", "Kind"], ["day", "Day"], ["time", "Time"], ["length", "Length"]];
+function poBucket(p, dim) {
+  const d = new Date(p.t);
+  if (dim === "type") return poTypeName(p) + "s";
+  if (dim === "day") return ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][(d.getDay() + 6) % 7];
+  if (dim === "time") return d.getHours() < 12 ? "Morning, before 12" : d.getHours() < 17 ? "Afternoon, 12 to 5" : "Evening, after 5";
+  if (dim === "length") { const s = p.length_s, n = p.slides; return p.type === "reel" ? (!s ? "" : s < 15 ? "Reels under 15s" : s < 30 ? "Reels 15 to 30s" : s < 60 ? "Reels 30 to 60s" : "Reels over 1 min") : p.type === "carousel" ? (!n ? "" : n <= 5 ? "Carousels up to 5 slides" : "Carousels 6+ slides") : ""; }
+  return poSubName(p.s);
+}
+function poGroups(c, dim) {                      // grown-up posts only, from the time we know about all of them
+  const m = {};
+  c.feed.filter((p) => p.full && !p.young).forEach((p) => { const k = poBucket(p, dim); if (!k) return; const g = m[k] || (m[k] = { k: k, n: 0, xs: [], books: 0, orders: 0, amt: 0 }); g.n++; if (p.score != null) g.xs.push(p.score); g.books += p.got.books.length; g.orders += p.got.orders.length; g.amt += p.got.orders.reduce((a, o) => a + o.amt, 0); });
+  return Object.values(m).map((g) => Object.assign(g, { early: g.n < PO_EARLY, ig: g.xs.length ? median(g.xs) : null, biz: (g.books + g.orders) / g.n }));
+}
+function poWorks(c) {
+  const gs = poGroups(c, poDim), n = c.feed.filter((p) => p.full && !p.young).length;
+  let h = '<div class="po-chips">' + PO_DIMS.map(([k, l]) => '<span class="nt-btn' + (poDim === k ? " on" : "") + '" data-a="podim" data-arg="' + k + '">' + l + "</span>").join("") + "</div>";
+  if (!gs.length) return h + '<div class="card sunk">' + (poDim === "length" ? "Muse hasn't sent lengths yet. They come with its new instructions." : "Not enough posts yet.") + "</div>";
+  const list = (val, txt) => { const top = Math.max.apply(null, gs.filter((g) => !g.early).map((g) => val(g) || 0).concat([.01]));
+    return '<div class="lv sunk">' + gs.slice().sort((a, b) => a.early - b.early || (val(b) || 0) - (val(a) || 0) || b.n - a.n).map((g) => '<div class="li po-w"><div class="po-wh"><b>' + esc(g.k) + '</b><span class="dim">' + poPl(g.n, "post") + "</span></div>" +
+      (g.early ? '<div class="dim">Too early to say' + (txt(g, 1) ? " · " + txt(g, 1) : "") + "</div>" : '<div class="po-bar"><i style="width:' + Math.max(1, Math.round((val(g) || 0) / top * 100)) + '%"></i></div><div class="po-g">' + txt(g) + "</div>") + "</div>").join("") + "</div>"; };
+  h += '<div class="h">On Instagram</div>' + list((g) => g.ig, (g, e) => g.ig == null ? (e ? "" : "No fair numbers yet") : poX(g.ig) + " your usual" + (e ? " so far" : " for views, saves, shares and follows"));
+  h += '<div class="h">Bookings and sales</div>' + (c.books || c.orders ? list((g) => g.biz, (g, e) => g.books || g.orders ? [g.books ? poPl(g.books, "booking request") : "", g.orders ? poPl(g.orders, "order") + " " + pound(g.amt) : ""].filter(Boolean).join(", ") + (e ? "" : " from " + poPl(g.n, "post")) : e ? "" : "Nothing traced yet") : '<div class="card sunk">No booking or shop numbers this time.</div>');
+  const tot = gs.reduce((a, g) => a + g.books + g.orders, 0);
+  return h + '<div class="dim po-note">Based on ' + poPl(n, "post") + " since " + esc(shortDay(c.since)) + ". A group needs " + PO_EARLY + " posts before it's ranked." + (tot < 10 ? " Only " + tot + (tot === 1 ? " booking or sale" : " bookings and sales") + " can be traced to posts so far, so treat the second list as a hint, not proof." : "") + "</div>";
+}
+function poWeeks(c) {
+  const mon0 = poMonday(Date.now()), out = [], firstB = c.books && c.books.length ? poMonday(Math.min.apply(null, c.books.map((b) => b.t))) : "9999";
+  for (let i = 25; i >= 0; i--) {
+    const m = addDays(mon0, -7 * i), inW = (t) => poMonday(t) === m, ps = c.live.filter((p) => poMonday(p.t) === m), known = m >= c.since;
+    const bs = c.books && m >= firstB ? c.books.filter((b) => inW(b.t)) : null, os = c.orders ? c.orders.filter((o) => inW(o.t)) : null;
+    out.push({ m: m, now: i === 0, known: known, feed: ps.filter((p) => p.g !== "story").length, st: ps.filter((p) => p.g === "story").length, views: known ? ps.reduce((a, p) => a + (poN(p, "views") || 0), 0) : null,
+      books: bs ? bs.length : null, bk: bs || [], amt: os ? os.reduce((a, o) => a + o.amt, 0) : null, os: os || [], mails: (PO.mails || []).filter((x) => inW(x.t)), drops: (PO.drops || []).filter((x) => inW(x.at)) });
+  }
+  return out;
+}
+function poBars(title, ws, val, fmt) {           // one measure, one scale. Tap a week for its details
+  const top = Math.max.apply(null, ws.map((w) => val(w) || 0).concat([1])), hi = ws.filter((w) => val(w)).reduce((a, w) => !a || val(w) > val(a) ? w : a, null);
+  return '<div class="h">' + title + '</div><div class="po-ch">' + ws.map((w) => { const v = val(w), lab = w.m === poWk || w === hi;
+    return '<div class="po-c' + (w.m === poWk ? " on" : "") + (w.now ? " now" : "") + '" data-a="powk" data-arg="' + w.m + '" role="button" tabindex="0" aria-label="Week of ' + esc(shortDay(w.m)) + ": " + (v == null ? "not known" : esc(fmt(v))) + '"><em>' + (v == null ? "?" : lab ? fmt(v) : "") + '</em><i style="height:' + (v ? Math.max(3, Math.round(v / top * 70)) : 0) + 'px"></i></div>'; }).join("") + "</div>";
+}
+function poVerdict(c, all) {
+  const ws = all.filter((w) => w.known && !w.now && w.books != null);
+  if (ws.length < PO_WEEKS) return "Too early to compare busy and quiet weeks. There " + (ws.length === 1 ? "is 1 full week" : "are " + ws.length + " full weeks") + " of posts so far and it needs " + PO_WEEKS + ". Muse sending your past posts would fill this in straight away.";
+  const s = ws.slice().sort((a, b) => b.views - a.views), k = Math.floor(s.length / 2), hi = s.slice(0, k), lo = s.slice(-k), av = (a, f) => a.reduce((x, w) => x + f(w), 0) / a.length, r1 = (x) => (Math.round(x * 10) / 10).toString();
+  const b1 = av(hi, (w) => w.books), b0 = av(lo, (w) => w.books), clean = (a) => a.filter((w) => !w.mails.length && !w.drops.length && w.amt != null), ch = clean(hi), cl = clean(lo);
+  return "In your " + k + " biggest weeks for views you got " + r1(b1) + " booking requests a week. In the " + k + " quietest, " + r1(b0) + "." + (Math.abs(b1 - b0) < 1 ? " That's close enough to be luck." : "") +
+    (ch.length >= 3 && cl.length >= 3 ? " Shop sales, leaving out newsletter and launch weeks: " + pound(av(ch, (w) => w.amt)) + " against " + pound(av(cl, (w) => w.amt)) + " a week." : " There aren't enough weeks without a newsletter or launch to compare shop sales fairly.");
+}
+function poBiz(c) {
+  const all = poWeeks(c), ws = all.slice(-12); if (!ws.some((w) => w.m === poWk)) poWk = (ws.slice().reverse().find((w) => w.known && !w.now) || ws[11]).m;
+  const w = ws.find((x) => x.m === poWk), igB = w.bk.filter((b) => b.k === "ig").length, by = (k) => w.os.filter((o) => o.k === k).reduce((a, o) => a + o.amt, 0);
+  return '<div class="card sunk">' + esc(poVerdict(c, all)) + "</div>" + '<div class="po-cw">' +
+    poBars("Views on that week's posts", ws, (x) => x.views, poFmt) + (c.books ? poBars("Booking requests", ws, (x) => x.books, String) : "") + (c.orders ? poBars("Shop sales", ws, (x) => x.amt, pound) : "") +
+    '<div class="po-ch po-ax">' + ws.map((x) => '<div class="po-c' + (x.m === poWk ? " on" : "") + '" data-a="powk" data-arg="' + x.m + '"><span>' + Number(x.m.slice(8)) + "</span><span>" + (x.m === ws[0].m || Number(x.m.slice(8)) <= 7 ? MON[Number(x.m.slice(5, 7)) - 1] : "") + "</span><span>" + (x.mails.length ? "✉️" : "") + (x.drops.length ? "👕" : "") + "</span></div>").join("") + "</div></div>" +
+    '<div class="card sunk"><b>Week of ' + esc(shortDay(w.m)) + (w.now ? ", so far" : "") + "</b>" +
+    "<div>📣 " + (w.known ? poPl(w.feed, "reel or carousel").replace("reel or carousels", "reels and carousels") + ", " + (w.st === 1 ? "1 story" : w.st + " stories") + ", " + poFmt(w.views) + " views" : "Muse hasn't sent every post from this week") + "</div>" +
+    (w.books != null ? "<div>📅 " + poPl(w.books, "booking request") + (w.books ? ", " + igB + " from Instagram" : "") + "</div>" : "") +
+    (w.amt != null ? "<div>🛍 " + pound(w.amt) + " in the shop" + (w.amt ? ' <span class="dim">(' + [["ig", "Instagram"], ["mail", "email"], ["ad", "the ad"], ["other", "other"]].filter((k) => by(k[0])).map((k) => pound(by(k[0])) + " " + k[1]).join(", ") + ")</span>" : "") + "</div>" : "") +
+    w.mails.map((m) => "<div>✉️ Newsletter to " + m.n.toLocaleString("en-GB") + ": " + esc(m.s) + "</div>").join("") + w.drops.map((d) => "<div>👕 " + esc(d.name) + " launched</div>").join("") + "</div>" +
+    '<div class="dim po-note">✉️ = newsletter, 👕 = shirt launch. Tap a week to see it. Monthly snail mail repeats and tattoo money aren\'t in shop sales. Good weeks can line up with posts by chance, so look for the same thing happening again and again.</div>';
+}
+async function poMark(id, m) {
+  const p = (PO.posts || []).find((x) => x.id === id); if (!p) return; const was = { hide: p.hide, mine: p.mine };
+  if ("hide" in m) p.hide = m.hide || undefined; if ("mine" in m) p.mine = m.mine; poMemo = null; store.set("mposts", PO); render();
+  try { const r = await call("postsMark", KEY, id, m); if (r && r.error) throw new Error(r.error); }
+  catch (e) { Object.assign(p, was); poMemo = null; store.set("mposts", PO); if (poTop()) render(); toast(e instanceof NetErr ? "📵 That needs signal, so it wasn't saved." : "⚠ " + e.message); }
+}
+function poAct(a, arg) {
+  if (a === "potab") { poTab = arg; store.set("potab", arg); render(); return window.scrollTo(0, 0); }
+  if (a === "poopen") { poOpen = poOpen === arg ? "" : arg; return render(); }
+  if (a === "pomore") { poMore += 20; return render(); }
+  if (a === "postories") { poStories = !poStories; return render(); }
+  if (a === "pohid") { poHidden = !poHidden; return render(); }
+  if (a === "podim") { poDim = arg; store.set("podim", arg); return render(); }
+  if (a === "powk") { poWk = arg; return render(); }
+  if (a === "porefresh") { poErr = ""; return poLoad(true); }
+  if (a === "posub") { const [id, s] = String(arg).split("|"); return poMark(id, { mine: s }); }
+  if (a === "pohide") { const p = (PO.posts || []).find((x) => x.id === arg); return p && poMark(arg, { hide: !p.hide }); }
+}
+
 // ── 📸 Insta week: the weekly report Meta Muse (his Instagram assistant) writes. News only: no badge, no to-dos ──
 let instaWeek = "";
 function winInsta() {
@@ -10253,7 +10466,7 @@ function badge(kind) {
   return 0;
 }
 
-const MF_ICONS = { orders: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4", news: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4", todo: "M4 4h16v16H4zM8 12l3 3 5-6", bookings: "M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 20c0-4 3-6 7-6s7 2 7 6z", inbox: "M3 6h18v12H3zM3 6l9 7 9-7",
+const MF_ICONS = { posts: "M3 10v4h4l8 5V5l-8 5zM18 9a4 4 0 0 1 0 6", orders: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4", news: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4", todo: "M4 4h16v16H4zM8 12l3 3 5-6", bookings: "M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 20c0-4 3-6 7-6s7 2 7 6z", inbox: "M3 6h18v12H3zM3 6l9 7 9-7",
   cal: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h2M12 13h2M16 13h2M8 16h2M12 16h2", notes: "M6 3h9l4 4v14H6zM9 10h7M9 13h7M9 16h5", today: "M5 4h14v17H5zM9 4v2h6V4M8 11h8M8 15h6",
   ipod: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", tube: "M3 6h18v12H3zM10 9l5 3-5 3z", mv: "M3 5h18v14H3zM7 5v14M17 5v14M3 9.7h4M3 14.3h4M17 9.7h4M17 14.3h4", settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2",
   plans: "M4 20L20 4M20 4h-7M20 4v7", goals: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", habits: "M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-5 1-8z", admin: "M3 6h7l2 2h9v11H3z", links: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
@@ -10574,7 +10787,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, orders: winOrders, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, mv: winMv, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, qsl: winQsl, rccard: winRcCard, rclist: winRcList, rcbpick: winRcPick, rcboard: winRcBoard, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
+    snail: winSnail, orders: winOrders, posts: winPosts, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, mv: winMv, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, qsl: winQsl, rccard: winRcCard, rclist: winRcList, rcbpick: winRcPick, rcboard: winRcBoard, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -11201,7 +11414,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("13dc4fec9f") ? "app 13dc4fec9f" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("57f6cb4a76") ? "app 57f6cb4a76" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -12108,6 +12321,7 @@ document.addEventListener("click", async (e) => {
   else if (a.startsWith("pod")) podAct(a, arg);
   else if (a.startsWith("tv")) tvAct(a, arg);
   else if (a.startsWith("mv")) mvAct(a, arg);
+  else if (/^po(tab|open|more|stories|hid|hide|dim|wk|refresh|sub)$/.test(a)) poAct(a, arg);
   else if (a.startsWith("rx")) rxAct(a, arg);
   else if (a.startsWith("soc")) socAct(a, arg, t);
   else if (["hooktab", "hknew", "hkcopy", "hktpl", "hksave", "hookuse", "hkopen", "hkc", "hkdup", "hkbin", "csbook", "csmode", "hkins"].includes(a)) hookAct(a, arg);
