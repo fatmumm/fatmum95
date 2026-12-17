@@ -531,7 +531,7 @@ const on = (k) => k === "auto_confirm" ? !(O() && O().snapshot && O().snapshot.a
 // ── talking to the sheet script ──
 class NetErr extends Error {}               // "no signal": try again later. Anything else is a real answer.
 const GS_FNS = ["gsList", "gsThread", "gsSend", "gsAct"];   // 🍲 these go to the Good Soup Studio mail door, never the office
-const OFFICE_ONLY = ["studioDoor", "guestFree", "guestsList", "guestSave", "guestHold", "guestRelease", "guestPaid", "guestAdopt", "gsCal", "gsMoney", "ordersGet", "ordersSend", "ordersMail", "mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "postsGet", "postsMark", "glanceGet"];   // these live only in the office script
+const OFFICE_ONLY = ["clientAdd", "studioDoor", "guestFree", "guestsList", "guestSave", "guestHold", "guestRelease", "guestPaid", "guestAdopt", "gsCal", "gsMoney", "ordersGet", "ordersSend", "ordersMail", "mailList", "mailThread", "mailSend", "mailAct", "calEvents", "calSave", "calDel", "deskInbox", "deskThread", "deskReply", "deskSlot", "deskDone", "timeSync", "appRestore", "reviewGet", "deskAct", "funnelGet", "dirNow", "funnelCopySave", "funnelMark", "funnelSpendSave", "funnelTagsSave", "funnelShopifyBackfill", "funnelTagPerson", "funnelShopKeys", "snailGet", "snailSave", "nlList", "nlStats", "nlAsk", "roboAsk", "mailBrief", "nlSave", "nlDel", "nlFiles", "nlProducts", "nlUpload", "dropsList", "dropSave", "dropStats", "postsGet", "postsMark", "glanceGet"];   // these live only in the office script
 function call(fn, ...args) { return callOp(null, fn, ...args); }
 function callOp(op, fn, ...args) {
   if (GS_FNS.includes(fn)) {                                   // 🍲 studio mail: its own door + its own key, the phone key never goes there
@@ -591,6 +591,7 @@ async function pump() {
       outbox.shift(); saveBox();
       store.set("lastWrite", Date.now()); pokeServer();          // the home server's copy is now behind: refresh it
       if ((it.fn === "deskAct" || it.fn === "deskSlot") && res && res.row) { const i = D.rows.findIndex((r) => r.id === res.row.id); if (i >= 0) D.rows[i] = res.row; }
+      if (it.fn === "clientAdd") { const r = byId(it.client); if (r) r.local = Date.now(); }
       if (it.fn === "deskHooks") { const op = pendingHooks.find((x) => x.opid === it.hook); if (op) { op.sent = Date.now(); store.set("hookq", pendingHooks); } }
       if (it.fn === "deskTodo") { const c = pendingTodo.find((x) => x.id === it.todo); if (c) { c.sent = true; store.set("todoq", pendingTodo); } }
       if (it.fn === "deskSetting" && D.office && !DRY) { D.office.settings[it.args[1]] = it.args[2]; }
@@ -669,7 +670,8 @@ async function syncOnce(force) {
         if (r.ok && r.result && (r.result.rows || []).length) { store.set("api_old", API); API = d.moveTo; store.set("api", API); setStatus("⚡ faster sync switched on"); }
       } catch (e) {}
     }
-    D = Object.assign({}, D || {}, { rows: d.rows, now: d.now });
+    const fresh = rows().filter((x) => x.local && !d.rows.some((y) => y.id === x.id) && (Date.now() - x.local < 3 * 60000 || outbox.concat(failed).some((i) => i.client === x.id)));   // added by hand, not in the sheet's copy yet
+    D = Object.assign({}, D || {}, { rows: d.rows.concat(fresh), now: d.now });
     if (d.office && (!D.office || (d.office.at || "") >= (D.office.at || ""))) D.office = d.office;
     if (d.office && !d.stale) {                    // the office now holds every hook op sent before this sync
       pendingHooks = pendingHooks.filter((x) => !x.sent || x.sent > Date.parse(d.office.at || 0)); store.set("hookq", pendingHooks);
@@ -708,7 +710,7 @@ function newClients() {
     return [];
   }
   const seen = seenClients();
-  return live().filter((r) => stage(r) !== "done" && seen.indexOf(r.id) < 0);
+  return live().filter((r) => stage(r) !== "done" && seen.indexOf(r.id) < 0 && !byHand(r));
 }
 const sheetBroken = () => rows().some((r) => /^#[A-Z]/.test(String(r.id || "")));   // the Read tab's formula is showing an error, so the bookings are missing
 function markClientsSeen() {
@@ -999,7 +1001,71 @@ function startDir(r) {                            // 29 Nov: directions now, e.g
 function startLate(r) {
   dialog("Running late to " + esc(r.first) + " by:", [5, 10, 15, 30].map((n) => [n + "m", () => { setTimeout(() => startMail(r, "late", { minutes: n }), 0); }]).concat([["✕"]]), "⏰");
 }
-function startDoc(r, kind, total) {
+// ── ＋ New client: someone who never filled in the form (17 Dec). Types the email and amount, sees the invoice, sends it ──
+function byHand(r) { return /added by hand/.test(r.notes || ""); }
+let ncDraft = null;
+function emailFix(e) {                          // "sam@gmial.com" → "sam@gmail.com". Only a suggestion, he taps it
+  const m = String(e || "").trim().toLowerCase().match(/^([^\s@]+)@([^\s@]+)$/); if (!m) return "";
+  const good = ["gmail.com", "hotmail.com", "hotmail.co.uk", "outlook.com", "icloud.com", "yahoo.com", "yahoo.co.uk", "googlemail.com", "live.co.uk", "live.com", "me.com", "mac.com", "gmx.de", "gmx.net", "web.de", "proton.me", "protonmail.com"];
+  if (good.includes(m[2]) || /^(mail|email|ymail)\.com$/.test(m[2])) return "";
+  const dist = (a, b) => { const d = [...Array(a.length + 1)].map((_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); } return d[a.length][b.length]; };
+  const best = good.filter((g) => g.length > 6).map((g) => [dist(m[2], g), g]).sort((a, b) => a[0] - b[0])[0];
+  return best[0] > 0 && best[0] <= (best[1].length > 8 ? 2 : 1) ? m[1] + "@" + best[1] : "";
+}
+function clock12(v) { const m = String(v || "").match(/^(\d{1,2}):(\d{2})/); if (!m) return ""; const h = Number(m[1]); return (h % 12 || 12) + (m[2] === "00" ? "" : ":" + m[2]) + (h < 12 ? "am" : "pm"); }
+function startNewClient() {
+  const now = new Date(), hm = String(now.getHours()).padStart(2, "0") + ":" + (now.getMinutes() < 30 ? "00" : "30");
+  const d = ncDraft = ncDraft && ncDraft.iso >= todayISO() ? ncDraft : { first: "", last: "", email: "", total: "", what: "", iso: todayISO(), time: hm };
+  const f = (id, label, k, more) => '<label class="field" for="' + id + '">' + label + '</label><input class="inp" id="' + id + '" value="' + esc(d[k]) + '" autocomplete="off" ' + (more || "") + ">";
+  const two = (a, b) => '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 var(--s2)"><div>' + a + "</div><div>" + b + "</div></div>";
+  const read = () => { [["first", "ncf"], ["last", "ncl"], ["email", "nce"], ["total", "nct"], ["what", "ncw"], ["iso", "ncd"], ["time", "nch"]].forEach(([k, i]) => { d[k] = $(i).value.trim(); }); };
+  const check = () => {                         // what's wrong, or the finished client
+    read();
+    const total = Math.round(Number(d.total.replace(/[£,\s]/g, "")) * 100) / 100, email = d.email.toLowerCase(), time = clock12(d.time);
+    const bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? ["nce", "That email doesn't look right."] : !d.first ? ["ncf", "Type their first name. It goes on the invoice."] :
+      !(total > 0 && total <= 10000) ? ["nct", "Type how much they owe you."] : !d.iso || daysBetween(d.iso, todayISO()) > 30 || daysBetween(todayISO(), d.iso) > 260 ? ["ncd", "Pick the date of the tattoo."] : !time ? ["nch", "Pick a time."] : null;
+    if (bad) { $("ncerr").textContent = "⚠ " + bad[1]; $(bad[0]).focus(); return null; }
+    return { first: d.first, last: d.last, email: email, total: total, what: d.what, iso: d.iso, time: time };
+  };
+  const go = (send) => {
+    const c = check(); if (!c) return false;
+    const twin = live().find((r) => (r.email || "").toLowerCase() === c.email && r.iso === c.iso && !r.paid);
+    const next = () => send ? ncInvoice(c) : (ncSave(c), toast(navigator.onLine ? c.first + " is in Clients ✓" : c.first + " is saved on your phone 📤 They go in the sheet when you're back online."));
+    if (!twin) { setTimeout(next, 0); return; }
+    setTimeout(() => dialog("<b>" + esc(twin.name) + "</b> is already in Clients for " + esc(shortDay(twin.iso)) + ", with " + esc(money(owed(twin))) + " to pay.", [["Open them", () => { ncDraft = null; open_("client", twin.id); }, 1], ["Add again", () => { setTimeout(next, 0); }], ["Cancel"]], "👤", { title: "Already in Clients" }), 0);
+  };
+  dialog(f("nce", "Their email", "email", 'type="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"') + '<div id="nchint" style="font-size:var(--t2);margin-top:var(--s1)"></div>' +
+    two(f("ncf", "First name", "first", 'autocapitalize="words"'), f("ncl", "Last name", "last", 'autocapitalize="words" placeholder="optional"')) +
+    f("nct", "They owe you (£)", "total", 'inputmode="decimal"') + '<div class="dim" style="margin-top:var(--s1)">Exactly what they pay now. If they paid a deposit, take it off first.</div>' +
+    f("ncw", "What\'s the tattoo? It goes on the invoice", "what", 'placeholder="optional"') +
+    two(f("ncd", "Date", "iso", 'type="date"'), f("nch", "Time", "time", 'type="time"')) + '<div id="ncerr" role="alert" style="margin-top:var(--s2);font-weight:600"></div>',
+    [["Next: see the invoice", () => go(true), 1], ["Just save them", () => go(false)], ["Cancel", () => { ncDraft = null; }]], null, { title: "New client" });
+  const hint = () => {
+    read(); const e = d.email.toLowerCase(), was = e.includes("@") && rows().filter((r) => (r.email || "").toLowerCase() === e).pop(), fix = emailFix(e), h = $("nchint"); h.textContent = "";
+    if (was) { if (!d.first) { $("ncf").value = titleCase(was.first); $("ncl").value = String(was.name || "").split(" ").slice(1).join(" "); read(); } h.textContent = "✓ You know them: " + was.name; }
+    else if (fix) { const b = document.createElement("button"); b.className = "btn raised"; b.textContent = "Did you mean " + fix + "?"; b.onclick = () => { $("nce").value = fix; hint(); }; h.appendChild(b); }
+  };
+  $("nce").oninput = hint; hint();
+  ["ncf", "ncl", "nct", "ncw", "ncd", "nch"].forEach((i) => { $(i).oninput = () => { read(); $("ncerr").textContent = ""; }; });
+  $("nce").focus();
+}
+function ncRow(c) {                             // the same shape the office sends, so every other screen works on it straight away
+  const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", id = "h" + Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => a[n % a.length]).join("");
+  return { id: id, name: (c.first + " " + c.last).trim(), first: c.first.split(" ")[0], email: c.email, status: "Confirmed", cancelled: false, slot: shortDay(c.iso) + " — " + c.time, iso: c.iso, time: c.time,
+    halves: /am$/.test(c.time) ? ["am"] : ["pm"], tbc: false, ticket: false, pkg: "Tattoo", pkgFull: "Tattoo — £" + c.total, price: c.total, deposit: false, depIso: "", invIso: "", holdIso: "", owed: c.total,
+    flash: "", design: c.what, timing: "", found: "", notes: "added by hand (phone), total £" + c.total, photos: [], paid: null, depInv: "", inv: "", rec: "", depRec: "", confirmed: false, booked: false, late: false, reminder: false,
+    aftercare: false, chasedDep: false, chasedRest: false, healing: false, healedAsk: false, reviewAsk: false, test: false, submitted: new Date().toISOString().slice(0, 16), local: Date.now() };
+}
+function ncSave(c, row) {
+  const r = row || ncRow(c);
+  ncDraft = null;
+  D.rows = rows().concat([r]); save();
+  enqueue({ fn: "clientAdd", args: [KEY, { id: r.id, first: c.first, last: c.last, email: c.email, total: c.total, what: c.what, iso: c.iso, time: c.time }, DRY], client: r.id, label: "New client · " + r.first });
+  render();
+}
+function ncInvoice(c) { const r = ncRow(c); startDoc(r, "balance", c.total, () => ncSave(c, r)); }   // nobody is added until he taps Send
+function startDoc(r, kind, total, before) {
   if (kind === "balance" && total == null) {      // the price can change on the day, so check it first
     const dep = r.deposit ? DEPOSIT : 0;
     dialog('<label class="field">The whole tattoo price for ' + esc(r.first) + ' (£)</label><input class="inp money" id="tot" inputmode="decimal" value="' + (r.price || "") + '">' +
@@ -1017,10 +1083,11 @@ function startDoc(r, kind, total) {
   const no = kind === "receipt" ? r.rec : r.inv;
   const tk = kind === "receipt" ? "receipt" : "balance";
   let m = fill(tk, r, { number: no || "{number}", amount: money(kind === "receipt" && r.paid ? r.paid.amt : owed(r)) });
+  if (kind === "balance" && byHand(r) && !r.deposit) m = { subject: m.subject, body: m.body.replace(/(invoice) for the rest\b/gi, "$1") };   // no deposit, so there is no "rest"
   const withCare = kind === "balance" && !no && on("auto_aftercare") && !r.aftercare;   // after the session: aftercare rides along with the invoice, one email
   if (withCare) { const am = fill("aftercare", r); m = { subject: m.subject, body: m.body.replace(/\n+\s*(?:(?:best|thanks|cheers|love|danke)[^\n]{0,12}\n+\s*)?aron( x+)?\s*$/i, "") + "\n\n" + am.body.replace(/^\s*(Hi|Hey|Hello)[^\n]*\n+/, "") }; }
   confirmMails((no ? "Send " + no + " again?" : "Send it?"), "", [{ label: withCare ? "Invoice + aftercare" : undefined, to: r.email, mail: m,
-    attach: (no || (kind === "receipt" ? "R-(next number)" : "FM-(next number)")) + ".pdf" }], (ms) => act(r.id, kind, kind === "balance" ? { mail: ms[0], total: r.price, aftercare: withCare } : { mail: ms[0] }));
+    attach: (no || (kind === "receipt" ? "R-(next number)" : "FM-(next number)")) + ".pdf" }], (ms) => { if (before) before(); act(r.id, kind, kind === "balance" ? { mail: ms[0], total: r.price, aftercare: withCare } : { mail: ms[0] }); });
 }
 function startPrice(r) {
   const dep = r.deposit ? DEPOSIT : 0;
@@ -1973,7 +2040,7 @@ function emReadyCards() {
     else if (s === "book") m = ["📅 Send " + first + " the calendar invite", "book"];
     else if (s === "remind") m = ["⏰ Send " + first + " the reminder", "remind"];
     else if (s === "aftercare") m = ["🩹 Send " + first + " aftercare", "aftercare"];
-    else if (["due", "booked", "ticket"].includes(s) && r.iso && r.iso <= t && !r.paid && owed(r) > 0 && !r.inv) m = ["🧾 Send " + first + " the invoice for the rest " + money(owed(r)), "balinv"];
+    else if (["due", "booked", "ticket"].includes(s) && r.iso && r.iso <= t && !r.paid && owed(r) > 0 && !r.inv) m = ["🧾 Send " + first + (byHand(r) && !r.deposit ? " the invoice " : " the invoice for the rest ") + money(owed(r)), "balinv"];
     if (m) out.push('<div class="emc"><div class="emc-h"><b>' + m[0] + '</b><span class="dim">' + esc(r.iso ? shortDay(r.iso) : r.slot || "") + (r.pkg ? " · " + esc(r.pkg) : "") + '</span></div><div class="emc-b"><button class="btn raised" data-a="step" data-id="' + esc(r.id) + '" data-arg="' + m[1] + '">Do it</button><span class="link" data-a="client" data-id="' + esc(r.id) + '">Open client page ›</span></div></div>');
   });
   return out;
@@ -10805,7 +10872,8 @@ function clientRow(r, showDay) {
 function winToday() {
   const t = todayISO(), list = live().filter((r) => r.iso === t).sort((a, b) => a.halves[0] < b.halves[0] ? -1 : 1);
   const tom = live().filter((r) => r.iso === addDays(t, 1));
-  let h = list.length ? '<div class="lv sunk">' + list.map((r) => clientRow(r, false)).join("") + "</div>" : '<div class="card sunk">No clients today. Have a cuppa ☕</div>';
+  let h = '<button class="btn raised wide" data-a="newclient" style="margin-bottom:var(--s3)">＋ New client</button>';
+  h += list.length ? '<div class="lv sunk">' + list.map((r) => clientRow(r, false)).join("") + "</div>" : '<div class="card sunk">No clients today. Have a cuppa ☕</div>';
   if (tom.length) h += '<div class="h">Tomorrow</div><div class="lv sunk">' + tom.map((r) => clientRow(r, false)).join("") + "</div>";
   const v = todoView();
   if (v) {
@@ -10823,7 +10891,7 @@ function winBookings() {
   const q = clientQ.trim().toLowerCase();
   const all = rows().filter((r) => !r.cancelled && (q ? (r.name + " " + r.email).toLowerCase().includes(q) : (stage(r) !== "done" || (r.iso && daysBetween(r.iso, todayISO()) <= 14))));
   const search = '<input class="inp" id="cq" placeholder="🔎 Search name or email" value="' + esc(clientQ) + '" autocomplete="off" autocapitalize="off" style="margin-bottom:var(--s3)">';
-  return search + STAGES.map(([s, label]) => {
+  return '<button class="btn raised wide" data-a="newclient" style="margin-bottom:var(--s3)">＋ New client</button>' + search + STAGES.map(([s, label]) => {
     const g = all.filter((r) => stage(r) === s).sort((a, b) => (a.iso || "9") < (b.iso || "9") ? -1 : 1);
     if (!g.length) return "";
     return '<div class="lv sunk" style="margin-bottom:var(--s3)"><div class="grp">' + esc(label) + " (" + g.length + ")</div>" + g.map((r) => clientRow(r, true)).join("") + "</div>";
@@ -10872,7 +10940,7 @@ function winClient(id) {
     aftercare: ["Send aftercare", "aftercare"], ticket: [r.deposit ? "Take payment" : "Deposit paid", r.deposit ? "pay" : "dep"], tbc: ["📅 Pick their date", "slot"] };
   if (s === "new" && r.tbc) MAIN.new = ["📅 Pick their date", "slot"];   // a new request with no date: sort the date first
   if (MAIN[s] && MAIN[s][1] === "pay" && r.email && r.iso && r.iso <= t && !r.paid && owed(r) > 0)   // after the session: ask for the rest first, then mark it paid
-    MAIN[s] = r.inv ? ["💷 Payment received " + money(owed(r)), "pay"] : ["🧾 Send invoice for the rest " + money(owed(r)), "balinv"];
+    MAIN[s] = r.inv ? ["💷 Payment received " + money(owed(r)), "pay"] : [(byHand(r) && !r.deposit ? "🧾 Send invoice " : "🧾 Send invoice for the rest ") + money(owed(r)), "balinv"];
   if (MAIN[s] && !(s !== "new" && !r.email && ["remind", "aftercare"].includes(s))) h += '<button class="btn raised main" data-a="step" data-id="' + esc(r.id) + '" data-arg="' + MAIN[s][1] + '">' + esc(MAIN[s][0]) + "</button>";
   if (r.paid && r.email && !r.rec) h += '<button class="btn raised wide" data-a="doc" data-id="' + esc(r.id) + '" data-arg="receipt">Send receipt</button>';
   h += '<div class="h">Everything for ' + esc(r.first) + "</div>";
@@ -10887,7 +10955,7 @@ function winClient(id) {
     if (!r.paid) L.push(li("💷", "Take payment", money(owed(r)), "step", r.id, "pay"));
     if (r.email) {
       L.push(li("💷", "Change price", r.price ? money(r.price) : "not set", "price", r.id));
-      if (!r.paid && owed(r) > 0) L.push(li("🧾", "Invoice for the rest", r.inv ? "✓ " + r.inv : "send " + money(owed(r)), "doc", r.id, "balance"));
+      if (!r.paid && owed(r) > 0) L.push(li("🧾", byHand(r) && !r.deposit ? "Invoice" : "Invoice for the rest", r.inv ? "✓ " + r.inv : "send " + money(owed(r)), "doc", r.id, "balance"));
       if (!r.paid && r.iso && r.iso < t) L.push(li("🔔", "Chase the rest", r.chasedRest ? "✓ chased · again" : "email", "mail", r.id, "chase_balance"));
       if (r.paid) L.push(li("🧾", "Receipt", r.rec ? "✓ " + r.rec + " · again" : "send", "doc", r.id, "receipt"));
       L.push(li("⏰", "Running late", r.late ? "✓ sent · again" : "tell them", "late", r.id));
@@ -11414,7 +11482,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("57f6cb4a76") ? "app 57f6cb4a76" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("c24e7aca07") ? "app c24e7aca07" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -12253,6 +12321,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "admhide") { const h = admHid(); h[arg] = Date.now(); store.set("admhide", h); render(); }
   else if (!D) return;
   else if (a === "client") open_("client", id);
+  else if (a === "newclient") startNewClient();
   else if (a === "photo") open_("photo", id + "|" + arg);
   else if (a === "step" || a === "quick") {
     const k = arg;
