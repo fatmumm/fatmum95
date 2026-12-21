@@ -71,6 +71,7 @@ body,button,input,select{font-variant-ligatures:none}
 .fit .row .btn{margin-top:0;align-self:stretch}.fit .row .btn.small{align-self:center}
 @media(max-height:650px){.fit-tabs i{display:none}.fit-tabs .btn{min-height:40px}.fit-name{font-size:var(--t4);margin:2px 0}.fit-big{margin:var(--s2) 0;min-height:52px!important}.fit-prog{margin-bottom:4px}.fit-prog button{min-height:34px}.fit-step{margin:4px 0}.fit-val{width:104px;font-size:var(--t3)}.fit-step .btn{width:52px}.fit-rest{padding:4px var(--s2)}}
 body.hasgm .fit-tabs{bottom:calc(var(--tbh,0px) + 84px)}
+.lv-card{background:var(--win);color:var(--tx);border:3px solid var(--tx);padding:var(--s3);margin-bottom:var(--s3);cursor:pointer;line-height:1.45}.lv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2)}.lv-n{font-size:34px;font-weight:700;line-height:1;letter-spacing:.02em}.lv-name{font-size:var(--t3)}.lv-nx{text-align:center;font-size:var(--t1);border:2px solid var(--tx);padding:2px 10px;flex:none}.lv-nx b{display:block;font-size:var(--t4);line-height:1.1}.lv-bar{height:34px;border:3px solid var(--tx);margin:var(--s2) 0;background:var(--panel2);padding:2px}.lv-bar i{display:block;height:100%;min-width:4px;background:repeating-linear-gradient(90deg,var(--ok) 0 14px,transparent 14px 17px)}.lv-go{font-size:var(--t4)}.lv-list .li{align-items:center}.lv-list .now{background:var(--sel);color:var(--seltx)}.lv-list .now .dim{color:inherit;opacity:.9}.lv-list .btn{flex:none;margin:0;width:auto}.lv-no{flex:none;width:30px;text-align:center}.lv-up{text-align:center;background:#ffd633;color:#000;border:4px solid #000;padding:var(--s3);animation:fitup .5s steps(4)}.lv-up b{display:block;font-size:72px;line-height:1}@media(prefers-reduced-motion:reduce){.lv-up{animation:none}}
 .gg-tabs{display:flex;gap:var(--s2);margin:var(--s2) 0}.gg-tabs .btn{flex:1;min-height:44px;margin:0;min-width:0}.gg-tabs .btn:last-child{flex:none;width:48px}.gg-tabs .btn.on{background:var(--sel);color:var(--seltx);font-weight:700}.gg-warn{margin-bottom:var(--s2)}.gg-nav .btn{flex:none;width:48px;min-width:48px;min-height:40px;margin:0;padding:0;font-size:20px}.gg-nav .btn:disabled{opacity:.35}.gg-nav span{font-size:var(--t3)}.gg-open{margin-bottom:var(--s2)}.gg-open>div:first-child{cursor:pointer}
 .gg-cal{gap:3px}.gg-d{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:1px;border:1px solid #777;border-radius:0;background:#fff;color:#000;font:inherit;cursor:pointer;overflow:hidden}.gg-d b{font-size:var(--t2);font-weight:400}.gg-d span{font-size:10px;line-height:1.2;white-space:nowrap;letter-spacing:-.3px}.gg-d.fut{background:none;border-style:dashed;color:inherit;opacity:.5}.gg-d.today{border:3px solid #000}.gg-d.pick{outline:3px solid #d00000;outline-offset:-1px}.gg-d.s1,.gg-key .s1,.gg-mini .s1{background:#d3f0d3}.gg-d.s2,.gg-key .s2,.gg-mini .s2{background:#8fd694}.gg-d.s3,.gg-key .s3,.gg-mini .s3{background:#45ad57}
 .gg-d.c1,.gg-key .c1,.gg-m.c1,.gg-hit.c1{background:#ffd633;color:#000}.gg-d.c2,.gg-key .c2,.gg-m.c2,.gg-hit.c2{background:#6cc0ff;color:#000}.gg-d.c3,.gg-key .c3,.gg-m.c3,.gg-hit.c3{background:#ff9ad5;color:#000}.gg-d.c4,.gg-key .c4,.gg-m.c4,.gg-hit.c4{background:#ffa04d;color:#000}.gg-d[class*=" c"] b{font-weight:700}
@@ -4517,6 +4518,17 @@ function goProj(rows, shop, today, from, to) {            // what's still to com
   const left = start > to ? 0 : Math.round((Date.parse(to + "T12:00:00Z") - Date.parse(start + "T12:00:00Z")) / 864e5) + 1, sum = (l) => l.reduce((a, x) => a + x.amt, 0);
   return { booked: booked, undone: undone, bookedAmt: sum(booked), undoneAmt: sum(undone), usual: usual, left: left, shopAmt: usual / 7 * left };
 }
+// levels: his average month over the last 3 months, against the money each level needs
+function goAvgMonth(days, to) {                           // → { avg, n: days counted }. The app's records start on GG_FROM, so until there are 3 months it uses the days there are
+  const D = (s) => Date.parse(s + "T12:00:00Z"), first = GG_FROM + "-01", from = new Date(D(to) - 90 * 864e5).toISOString().slice(0, 10), a = from < first ? first : from;
+  const n = Math.round((D(to) - D(a)) / 864e5) + 1; if (n < 1) return { avg: 0, n: 0 };
+  const sum = Object.keys(days).filter((d) => d >= a && d <= to).reduce((s, d) => s + days[d].tot, 0); return { avg: Math.max(0, n >= 91 ? sum / 3 : sum / n * 365.25 / 12), n: n };
+}
+function goLevel(days, today, levels) {
+  const L = (levels || []).slice().sort((a, b) => a.n - b.n), now = goAvgMonth(days, today), old = goAvgMonth(days, new Date(Date.parse(today + "T12:00:00Z") - 30 * 864e5).toISOString().slice(0, 10));
+  const avg = Math.round(now.avg * 100) / 100, at = L.filter((l) => avg + 0.005 >= l.need).pop() || null, next = L.find((l) => avg + 0.005 < l.need) || null, lo = at ? at.need : 0;
+  return { avg: avg, n: now.n, was: old.n >= 30 ? old.avg : null, lv: at ? at.n : 0, at: at, next: next, left: next ? next.need - avg : 0, f: next ? Math.max(0, Math.min(1, (avg - lo) / (next.need - lo))) : 1 };
+}
 // GO-PURE-END
 const GO_META = "nmeta_goals", GO_NUM0 = { ses: 0, avg: 0, sh: 0, kSh: 0, ri: 0, kRi: 0, bills: 0, sup: 0, bestSes: 0, bestSh: 0, bestRi: 0 };
 let goMix = store.get("gomix", null), goOpen = false;     // goMix = what he's playing with, this device only
@@ -5075,7 +5087,56 @@ function ggTick(G, y) { setTimeout(() => { if (!ggTop()) return; ggStamp(G); if 
 const ggAll = () => goDays(rows(), Object.values(GM).flatMap((x) => x.rows || []), todayISO(), DEPOSIT);
 const ggShade = (v) => v >= 150 ? 3 : v >= 50 ? 2 : v > 0 ? 1 : 0;
 const ggChip = (a, v, t, on) => '<button class="btn raised small' + (on ? " on" : "") + '" data-a="' + a + '" data-arg="' + v + '" aria-pressed="' + !!on + '">' + t + "</button>";
-const MONEY_DAYS = false;   // 21 Dec: turn on once moneyDays is in the live office. Shows the month grid in Goals and shop + projected income in How I'm doing
+const MONEY_DAYS = false;   // turn on once moneyDays is in the live office (also shows the 🎮 levels). Shows the month grid in Goals and shop + projected income in How I'm doing
+// ── 🎮 Level up: his 10 income levels. The figures come with his goals (goals.json), his own edits and the best level so far sit in a hidden note, never in this page ──
+const LV_META = "nmeta_levels"; let lvOpen = false, lvPopped = 0;
+function lvNote() { const m = NOTES[LV_META]; let o = null; try { o = m && JSON.parse(((m.blocks || [])[1] || {}).text || "null"); } catch (e) {} return o || { need: {}, best: 0 }; }
+function lvSave(o) {
+  const m = NOTES[LV_META] || { id: LV_META, kind: "note", folder: "__meta", title: "", body: "", items: [], photos: [], pinned: false, binned: false, created: Date.now(), updated: Date.now() };
+  m.folder = "__meta"; m.blocks = [{ t: "title", text: "levels" }, { t: "p", text: JSON.stringify(o) }]; noteTouch(m, false);
+}
+function lvList() { const l = ((macSnap() || {}).goalseed || {}).levels || store.get("lvseed", []), n = lvNote().need || {}; if (l.length && ((macSnap() || {}).goalseed || {}).levels) store.set("lvseed", l); return l.map((x) => Object.assign({}, x, { need: Number(n[x.n]) || x.need })); }
+const lvYears = () => [...new Set([todayISO(), addDays(todayISO(), -121)].map((d) => d < GG_FROM + "-01" ? GG_FROM.slice(0, 4) : d.slice(0, 4)))];   // both years while the 3 months cross new year
+const lvReady = () => lvYears().every((y) => GM[y]);
+function lvTick() {                                       // keep the shop money fresh, and say well done once per level
+  setTimeout(() => {
+    if (!MONEY_DAYS || !ggTop()) return;
+    if (!ggBusy && Date.now() - ggErrAt > 60000) { const y = lvYears().find((v) => !GM[v] || Date.now() - GM[v].at > GG_KEEP); if (y) return ggLoad(y); }
+    const L = lvList(); if (!L.length || !lvReady() || ggBusy || !(nState.last && Date.now() - nState.last < 9e5)) return;   // half loaded money or old notes can't set it off
+    const v = goLevel(ggAll().days, todayISO(), L), o = lvNote(), first = !NOTES[LV_META]; if (v.lv <= (o.best || 0) && !first) return;
+    if ($("dlg").firstElementChild || lvPopped >= v.lv && !first) return;
+    lvPopped = v.lv; lvSave(Object.assign({}, o, { best: Math.max(o.best || 0, v.lv), on: todayISO() })); if (first) return render();
+    fitBeep([523, 659, 784, 1047, 1319]); try { navigator.vibrate && navigator.vibrate([100, 60, 100, 60, 300]); } catch (e) {}
+    dialog('<div class="lv-up"><div>LEVEL UP!</div><b>' + v.lv + "</b><div>" + esc(v.at.name || "") + '</div></div><div style="text-align:center;margin-top:var(--s2)">You\'re averaging <b>' + pound(v.avg) + " a month</b>." + (v.next ? " Next stop " + pound(v.next.need) + "." : " That's the top. Go and enjoy it.") + "</div>", [["Get in", null, 1]], "", { title: "Level up" });
+  }, 0);
+}
+function lvWays(v, G) {                                   // the gap in things he can picture
+  const from = addDays(todayISO(), -90), paid = rows().filter((r) => r.paid && !r.test && !r.cancelled && ggIso(r) >= from && Number(r.price) > 0), avg = paid.length ? paid.reduce((a, r) => a + Number(r.price), 0) / paid.length : Number((G && G.nums.avg) || 0), L = [];
+  if (avg > 0) L.push(goS(Math.ceil(v.left / avg), "tattoo") + " at your usual " + pound(avg)); L.push(goS(Math.ceil(v.left / 25), "shirt") + " at £25"); return "That's about " + L.join(", or ") + ", more each month.";
+}
+const lvBar = (v) => '<div class="lv-bar" role="img" aria-label="' + Math.round(v.f * 100) + '% of the way"><i style="width:' + Math.round(v.f * 100) + '%"></i></div>';
+function lvHtml(G) {
+  if (!MONEY_DAYS) return ""; const L = lvList(); if (!L.length) return ""; lvTick();
+  if (!lvReady()) return '<div class="lv-card"><b>🎮 Your level</b><div class="dim">' + (ggErr ? esc(ggErr) : "Getting your shop sales, then I can work it out.") + "</div></div>";
+  const A = ggAll(), v = goLevel(A.days, todayISO(), L), best = Math.max(lvNote().best || 0, v.lv), from = addDays(todayISO(), -90), open = A.open.filter((o) => o.iso >= from), d = v.was == null ? 0 : Math.round(v.avg - v.was);
+  return '<div class="lv-card" data-a="lvopen" role="button" tabindex="0" aria-expanded="' + lvOpen + '"><div class="lv-top"><div><span class="lv-n">LEVEL ' + v.lv + '</span><div class="lv-name">' + esc(v.at ? v.at.name || "" : "Warming up") + "</div></div>" + (v.next ? '<div class="lv-nx">Next<b>' + v.next.n + "</b></div>" : "<div class=\"lv-nx\">Top<b>★</b></div>") + "</div>" + lvBar(v) +
+    (v.next ? '<div class="lv-go"><b>' + pound(Math.ceil(v.left - 0.005)) + " a month to go</b></div>" : '<div class="lv-go"><b>That\'s every level done.</b></div>') + "<div>Averaging <b>" + pound(v.avg) + " a month</b>" + (v.was == null ? "" : d > 0 ? ", ▲ " + pound(d) + " on 30 days ago" : d < 0 ? ", ▼ " + pound(-d) + " on 30 days ago" : ", same as 30 days ago") + ".</div>" + (v.next ? '<div class="dim">' + lvWays(v, G) + "</div>" : "") +
+    (best > v.lv ? '<div class="dim">🏆 Best so far: level ' + best + "</div>" : "") + (open.length ? '<div class="dim">' + (open.length === 1 ? "1 tattoo isn't" : open.length + " tattoos aren't") + " ticked as paid (" + pound(open.reduce((a, o) => a + o.amt, 0)) + "), so " + (open.length === 1 ? "it isn't" : "they aren't") + " in this yet.</div>" : "") + (ggErr ? '<div class="dim">' + esc(ggErr) + "</div>" : "") + '<div class="link">' + (lvOpen ? "▾ Hide the levels" : "▸ See all 10 levels") + "</div></div>" + (lvOpen ? lvAll(L, v, best) : "");
+}
+function lvAll(L, v, best) {
+  const n = (x) => String(x).replace(".5", "½");
+  return '<div class="lv sunk lv-list">' + L.slice().sort((a, b) => b.n - a.n).map((l) => '<div class="li' + (l.n === v.lv ? " now" : "") + '"><b class="lv-no">' + (l.n <= v.lv ? "✓" : l.n <= best ? "🏆" : l.n) + '</b><span class="lab"><b>' + l.n + ". " + esc(l.name || "") + "</b>" + (l.n === v.lv ? " (you're here)" : "") + '<div class="dim">' + (l.mo ? l.mo + " tattoos a month" : n(l.wk) + " tattoos a week") + " at " + pound(l.price) + ", " + l.sh + " shirts every other month" + (l.po ? ", " + goS(l.po, "portrait") : "") + (l.ri ? ", " + goS(l.ri, "ring") : "") + " a month" + (l.plan && l.plan !== l.need ? ". Your plan said " + pound(l.plan) : "") + '</div></span><button class="btn raised small" data-a="lvedit" data-arg="' + l.n + '" aria-label="Change level ' + l.n + '">' + pound(l.need) + "</button></div>").join("") + '</div><div class="dim" style="margin:var(--s2) 0 var(--s3)">Tap an amount to change it. ' + (v.n < 91 ? "Averaged over the " + v.n + " days since the app started counting on 1 October. From January it's your last 3 months." : "Averaged over your last 3 months.") + " All money in, before costs.</div>";
+}
+const lvLine = () => { if (!MONEY_DAYS || !lvList().length || !lvReady()) return ""; const v = goLevel(ggAll().days, todayISO(), lvList()); return '<div class="lv-card" data-a="open" data-arg="goals" role="button" tabindex="0"><div class="go-row"><b>🎮 LEVEL ' + v.lv + "</b><span>" + (v.next ? pound(Math.ceil(v.left - 0.005)) + " a month to level " + v.next.n : "Top level") + " ›</span></div>" + lvBar(v) + "</div>"; };
+function lvAction(a, arg) {
+  if (a === "lvopen") { lvOpen = !lvOpen; render(); return true; }
+  if (a !== "lvedit") return false;
+  const L = lvList().sort((x, y) => x.n - y.n), i = L.findIndex((l) => l.n === Number(arg)), l = L[i]; if (!l) return true;
+  dialog('<label class="field">Level ' + l.n + ', money in a month (£)</label><input class="inp" id="lvv" inputmode="decimal" value="' + l.need + '"><div class="bad" id="lve"></div>', [["Save", () => {
+    const n = Math.round(Number(String($("lvv").value).replace(/[£,\s]/g, "")) || 0), lo = i ? L[i - 1].need : 0, hi = i < L.length - 1 ? L[i + 1].need : 1e6;
+    if (!(n > lo && n < hi)) { $("lve").textContent = "It needs to be between " + pound(lo) + " and " + (hi < 1e6 ? pound(hi) : "a million") + ", so the levels keep going up."; return false; }
+    const o = lvNote(); o.need = Object.assign({}, o.need, { [l.n]: n }); if (lvReady()) o.best = Math.max(o.best || 0, goLevel(ggAll().days, todayISO(), L.map((x) => x.n === l.n ? Object.assign({}, x, { need: n }) : x)).lv); lvSave(o); setTimeout(render, 0); }, 1], ["Cancel"]], "", { title: "Level " + l.n }); setTimeout(() => { const e = $("lvv"); if (e) { e.focus(); e.select(); } }, 30); return true;
+}
 function goGrid(G) {
   if (!MONEY_DAYS) return "";
   const now = todayISO().slice(0, 7), mo = ggMonth(), y = mo.slice(0, 4), A = ggAll();
@@ -5147,7 +5208,7 @@ function winGoals() {
   const G = goGet();
   if (!G) return '<div class="card sunk">Your numbers come over from your Mac the next time it syncs. Or type them in yourself now.</div><div class="row btns"><button class="btn raised main" data-a="gostart">✎ Type them in</button></div>';
   const N = G.nums, X = G.extra, g = G.goals.find((x) => x.id === G.sel) || G.goals[0];
-  let h = '<div class="h" style="margin-top:0">My goals</div><div class="lv sunk">' + (G.goals.map((x) => '<div class="li" data-a="gopick" data-arg="' + esc(x.id) + '" role="button" tabindex="0"><span class="ico">' + (x === g ? "◉" : "○") + '</span><span class="lab">' + (x === g ? "<b>" : "") + esc(goLabel(x)) + (x === g ? "</b>" : "") +
+  let h = lvHtml(G) + '<div class="h" style="margin-top:0">My goals</div><div class="lv sunk">' + (G.goals.map((x) => '<div class="li" data-a="gopick" data-arg="' + esc(x.id) + '" role="button" tabindex="0"><span class="ico">' + (x === g ? "◉" : "○") + '</span><span class="lab">' + (x === g ? "<b>" : "") + esc(goLabel(x)) + (x === g ? "</b>" : "") +
     '<div class="dim">' + esc(x.name) + '</div></span><button class="btn raised small go-ed" data-a="goedit" data-arg="' + esc(x.id) + '">Edit</button></div>').join("") || '<div class="li dim">No goals yet.</div>') + '</div><div class="row btns"><button class="btn raised" data-a="goedit" data-arg="">＋ Add a goal</button></div>';
   h += goGrid(G);
   if (!g) return h + goNums(G);
@@ -9506,7 +9567,7 @@ function podSavedFor(path) { return ((podSaved || podSavedList()).albums || []).
 const ART_KEY = (k) => "https://fm.local/art/" + encodeURI(k);
 let artIdx = new Set(store.get("artidx", [])), artUrls = {}, artJob = null;
 const artKeep = () => { clearTimeout(artKeep.t); artKeep.t = setTimeout(() => store.set("artidx", [...artIdx]), 400); };
-const artRedraw = () => { clearTimeout(artRedraw.t); artRedraw.t = setTimeout(() => { podRender(); tvRender(); mvDraw(); const w = stack[stack.length - 1]; if (w && w.kind === "settings") render(); }, 150); };
+const artRedraw = () => { clearTimeout(artRedraw.t); artRedraw.t = setTimeout(() => { if (scrBusy()) return artRedraw(); podRender(true); tvRender(); mvDraw(); const w = stack[stack.length - 1]; if (w && w.kind === "settings") render(); }, 150); };
 function artSettings() {                                    // ⚙️ Settings: save album covers + video pictures for offline (a once-in-a-while job)
   const row = (kind, ico, what) => {
     let r;
@@ -9579,7 +9640,7 @@ function webCover(path, srv) {                             // the cover saved on
       try { const f = await fetch(podServer(srv)); if (f.ok) { const b = await f.blob(); if (b.size) { await c.put(MKEY(path + "/cover"), new Response(b, { headers: { "Content-Type": b.type || "image/jpeg" } })); r = await c.match(MKEY(path + "/cover")); } } } catch (e) {}
     }
     const b = r && await r.blob();
-    if (b && b.size) { webCovers[path] = URL.createObjectURL(b); podRender(); } else if (!srv) delete webCovers[path];   // try again once a server link is known
+    if (b && b.size) { webCovers[path] = URL.createObjectURL(b); podRender(true); } else if (!srv) delete webCovers[path];   // try again once a server link is known
   }).catch(() => {});
   return "";
 }
@@ -9659,8 +9720,8 @@ async function podLoadLib(force) {                         // one try at a time,
   if (!force && Date.now() - podLibTried < 30000) return;
   podLibTried = Date.now(); podBusy = "lib"; webSavedRebuild();
   try { const r = await nsrv("/musicrecs/lib/albums", {}, 15000); podAlb = r.albums; store.set("podalb", podAlb); } catch (e) {}
-  podBusy = ""; setTimeout(podRender, 0); setTimeout(dlAllResume, 1500);
-  nsrv("/musicrecs/hearts", {}).then((r) => { podHearts = r.songs; store.set("podhearts", podHearts); podRender(); }, () => {});
+  podBusy = ""; setTimeout(() => podRender(true), 0); setTimeout(dlAllResume, 1500);
+  nsrv("/musicrecs/hearts", {}).then((r) => { podHearts = r.songs; store.set("podhearts", podHearts); podRender(true); }, () => {});
   podLoadPl();
 }
 function podLoadPl() { return nsrv("/musicrecs/playlists", {}).then((r) => { const fresh = podPl.filter((p) => String(p.id).indexOf("tmp-") === 0 && Date.now() - Number(String(p.id).slice(4)) < 120000 && !r.playlists.some((x) => x.name === p.name)); podPl = r.playlists.concat(fresh); store.set("podpl", podPl); podRender(); }, () => {}); }   // a new one stays until the server has it
@@ -9702,14 +9763,30 @@ function podPlay(q, i, shuffle) {
   podFeel();
 }
 function podFeel() { if (MPN && typeof FMShell.haptic === "function") { try { FMShell.haptic(store.get("podtick", "3")); } catch (e) {} } }
-function podGo(s) { podNav.push(s); podRender(); const b = $("podscr"); if (b) b.scrollTop = 0; }
+function podGo(s) { podNav.push(s); podRender(); }
 function podBack() {
   if (podSheet) { podSheet = null; podRender(); return true; }
   if (podNowOpen) { podNowOpen = false; podRender(); return true; }
   if (podNav.length > 1) { podNav.pop(); podRender(); return true; }
   return false;
 }
-function podRender() { const top = stack[stack.length - 1]; if (top && top.kind === "ipod") { render.noKeep = true; render(); } }
+// 21 Dec: covers loading or a song changing rebuilt the screen and threw him back to the top. Now every screen in Music and Videos keeps its place, and nothing redraws under a finger
+const SCR = { ipod: () => ["podscr", podNav], tube: () => ["tvscr", tvNav] }; let scrOn = null, scrTouch = false, scrAt = 0;
+document.addEventListener("touchstart", () => { scrTouch = true; }, { passive: true, capture: true });
+["touchend", "touchcancel"].forEach((ev) => document.addEventListener(ev, (e) => { scrTouch = !!(e.touches && e.touches.length); }, { passive: true, capture: true }));
+document.addEventListener("scroll", (e) => { if (scrOn && e.target && e.target.id === scrOn.id && Math.abs(e.target.scrollTop - (scrOn.s.y || 0)) > 1) scrAt = Date.now(); }, { passive: true, capture: true });
+const scrBusy = () => scrTouch || Date.now() - scrAt < 250;   // a finger is down, or it's still gliding
+function scrSave() { const b = scrOn && $(scrOn.id); if (b) { scrOn.s.y = b.scrollTop; const t = document.querySelector(".mp-tabs"); scrOn.x = t ? t.scrollLeft : 0; } }
+function scrBack(kind) {
+  const f = SCR[kind]; if (!f) { scrOn = null; return; } const [id, nav] = f(), s = nav[nav.length - 1], b = $(id), same = scrOn && scrOn.id === id && scrOn.tab === nav[0].t, x = same ? scrOn.x || 0 : 0;
+  scrOn = { id: id, s: s, tab: nav[0].t, x: x }; if (b && Math.abs(b.scrollTop - (s.y || 0)) > 1) b.scrollTop = s.y || 0;
+  const t = document.querySelector(".mp-tabs"); if (t && same && Math.abs(t.scrollLeft - x) > 1) t.scrollLeft = x;
+}
+function podRender(bg) {                                   // bg = nothing he did, so it can wait for his finger
+  const top = stack[stack.length - 1]; if (!top || top.kind !== "ipod") return; clearTimeout(podRender.t);
+  if (bg === true && scrBusy()) { podRender.t = setTimeout(() => podRender(true), 200); return; }
+  const k = podNav[podNav.length - 1], sh = podSheet ? podSheet.kind : ""; render.noKeep = !(podRender.k === k && podRender.sh === sh); podRender.k = k; podRender.sh = sh; render();
+}
 function podAfter() {
   const nw = $("podnow");                                   // keep your place in the album list when the player redraws
   if (nw) { nw.scrollTop = podNowScroll; nw.onscroll = () => { podNowScroll = nw.scrollTop; }; } else podNowScroll = 0;
@@ -9951,9 +10028,9 @@ window.fmShellMusic = (json) => {                         // the player changed 
   if (same && $("podfill")) {                              // just the clock moved: no full redraw
     $("podfill").style.width = (n.dur ? Math.min(100, (n.pos / n.dur) * 100) : 0) + "%";
     $("podpos").textContent = podTime(n.pos); $("podleft").textContent = "-" + podTime((n.dur || 0) - (n.pos || 0));
-  } else if (!same) podRender();
+  } else if (!same) podRender(true);
 };
-window.fmShellMusicSaved = () => { podSavedList(); podRender(); };
+window.fmShellMusicSaved = () => { podSavedList(); podRender(true); };
 window.fmShellNowPlaying = () => { if (!stack.length || stack[stack.length - 1].kind !== "ipod") open_("ipod"); podNowOpen = true; podRender(); };
 document.addEventListener("click", (e) => {               // tap the progress bar to jump
   const bar = e.target.closest && e.target.closest("#podprog");
@@ -9988,7 +10065,7 @@ async function podAct(a, arg) {
     return; }
   if (a === "podback") { if (!podBack()) back(); return; }
   if (a === "podopen") return open_("ipod");
-  if (a === "podtab") { podNav = [{ t: arg }]; if (arg === "get") { mzSync.last = Date.now(); mzSync(); } podSheet = null; if (arg === "playlists") podLoadPl(); if (arg === "wrap") playsSync(); podRender(); const b = $("podscr"); if (b) b.scrollTop = 0; if (arg === "search") setTimeout(() => $("mpq") && $("mpq").focus(), 50); return; }
+  if (a === "podtab") { podNav = [{ t: arg }]; if (arg === "get") { mzSync.last = Date.now(); mzSync(); } podSheet = null; if (arg === "playlists") podLoadPl(); if (arg === "wrap") playsSync(); podRender(); if (arg === "search") setTimeout(() => $("mpq") && $("mpq").focus(), 50); return; }
   if (a === "podartist") return podGo({ t: "artist", artist: arg });
   if (a === "podwrapp") { wrapP = arg; store.set("wrapp", arg); podRender(); return; }
   if (a === "podwrapsong") return wrapPlaySong(arg);
@@ -10088,7 +10165,7 @@ const VKEY = (kind, id) => "https://fm.local/v/" + kind + "/" + id;   // where a
 const tvThumb = (id) => "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
 const tvDur = (s) => { s = Number(s) || 0; if (!s) return ""; const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
 function tvRender() { const top = stack[stack.length - 1]; if (top && top.kind === "tube") { render.noKeep = true; render(); } }
-function tvGo(s) { tvNav.push(s); tvRender(); const b = $("tvscr"); if (b) b.scrollTop = 0; }
+function tvGo(s) { tvNav.push(s); tvRender(); }
 function tvAudio() {                                        // just the sound, through the music player: keeps going with the screen off
   const s = tvNav[tvNav.length - 1], el = $("tvvid"); if (!s || s.t !== "watch" || !el) return;
   const v = s.v, url = s.kind === "st" ? v.url : podServer(s.kind === "ch" ? v.path : v.video), at = Math.floor((el.currentTime || 0) * 1000);
@@ -11478,6 +11555,7 @@ function render() {
   setStatus((DRY ? "TEST · " : "") + (D && D.now ? "updated " + ago(D.now) : ""));
   $("menu").innerHTML = menuOpen ? '<div class="menu raised"><div class="side">FAT MUM 95</div><div class="items">' + paMenu() + APPS.map((a) => '<div class="it" data-a="open" data-arg="' + a[0] + '">' + (MF() ? mfSvg(mfIco(a[0]), 18) : appIcon(a[0], 20, true)) + " " + a[2] + "</div>").join("") + (beanHidden() ? '<div class="it" data-a="beanback">🫘 Bring ' + esc(BEAN.name) + " back</div>" : "") + '<div class="it" data-a="reload">↻ Refresh</div></div></div>' : "";
   if (!stack.length) {
+    scrSave(); scrOn = null;
     if (document.activeElement && document.activeElement.id === "tswhat") { const el = $("tsel"), r = tRunning(); if (el && r) el.textContent = " · " + tHM(Date.now() - r.s) + " since " + tClock(r.s); return; }
     const keepH = render.lastKey === "@home" ? fieldSnapshot() : null;   // 11 Dec: a background redraw kept wiping the to-do he was typing
     setMain((sheetBroken() ? '<div class="card sunk bad" style="margin-bottom:var(--s3)">⚠ Your bookings aren\'t loading. The Read tab in the sheet has an error, so Clients may look empty. Nothing is lost.</div>' : "") + (SHELL ? paOffBar() + paRunBar() : "") + kvLiveBar() + (MF() ? mfHome() + '<div style="display:none">' : pref("classic") ? t3Card() + '<div class="desk">' : hubHome() + '<div style="display:none">') + APPS.filter((a) => !pref("hide").includes(a[0])).map((a) => { const n = badge(a[0]), c = BADGE_COLOURS[pref("badge_" + a[0]) || "red"] || BADGE_COLOURS.red; return '<div class="icon" data-a="open" data-arg="' + a[0] + '"><div class="ic">' + appIcon(a[0], 40) + "</div>" + (n && c[1] ? '<b class="badge" style="background:' + c[1] + ";color:" + c[2] + '">' + n + "</b>" : "") + "<span>" + a[2] + "</span></div>"; }).join("") + paDesk() + "</div>" + (MF() ? "" : pref("classic") ? habitWidget() + wxCard() : wxCard()));
@@ -11490,11 +11568,13 @@ function render() {
     if (w.hub && HUBS[w.hub]) body = hubStrip(w) + body;   // 🏠 the big app's tabs over the window
     const wkey = w.kind + "|" + w.arg, keep = render.lastKey === wkey && !render.noKeep ? fieldSnapshot() : null;
     render.lastKey = wkey; render.noKeep = false;
+    scrSave();
     setMain('<div class="win raised"><div class="title">' + (stack.length > 1 ? '<button class="btn raised tb" data-a="back" aria-label="Back">←</button>' : "") +
       '<span class="t">' + esc(winTitle(w)) + '</span><button class="btn raised tb" data-a="usefb" data-arg="annoyed" aria-label="This is annoying">🙄</button><button class="btn raised tb" data-a="usefb" data-arg="wish" aria-label="I wish it could">💡</button><button class="btn raised tb" data-a="winx" aria-label="Close">✕</button></div><div class="body">' + body + "</div></div>");
     if (keep) fieldRestore(keep);
     useScan();
     if (w.kind === "ipod") podAfter();
+    scrBack(w.kind);
     if (w.kind === "tube") tvAfter();
     if (w.kind === "mv") mvAfter();
     if (w.kind === "news") nwsAfter();
@@ -12149,7 +12229,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("43aef936ad") ? "app 43aef936ad" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("a89f0c6287") ? "app a89f0c6287" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -12827,7 +12907,8 @@ function winStats() {
   // last 8 weeks of takings
   const wk = []; for (let i = 7; i >= 0; i--) { const [f, to] = periodRange("week", i); const k = periodStats(f, to).takings, s = Math.max(0, stShop(f, to) || 0); wk.push([f, k + s, s]); }
   const top = Math.max(1, ...wk.map((x) => x[1])), best = wk.slice(0, 7).every((x) => x[1] < wk[7][1]) && wk[7][1] > 0;
-  return '<div class="rf-chips" style="background:none;position:static"><span class="nt-btn' + (statP === "week" ? " on" : "") + '" data-a="statp" data-arg="week">This week</span><span class="nt-btn' + (statP === "month" ? " on" : "") + '" data-a="statp" data-arg="month">This month</span></div>' +
+  lvTick();
+  return lvLine() + '<div class="rf-chips" style="background:none;position:static"><span class="nt-btn' + (statP === "week" ? " on" : "") + '" data-a="statp" data-arg="week">This week</span><span class="nt-btn' + (statP === "month" ? " on" : "") + '" data-a="statp" data-arg="month">This month</span></div>' +
     (ggErr ? '<div class="dim">' + esc(ggErr) + "</div>" : ggBusy && !GM[t.slice(0, 4)] ? '<div class="dim">Getting your shop sales…</div>' : "") +
     sec("💷 Money", row("All money in", m0.tot, m1.tot, gbp) + '<div class="li"><span class="lab dim">Tattoos ' + gbp(m0.tat) + ", deposits " + gbp(m0.dep) + ", shop " + (s0 == null ? "not in yet" : gbp(m0.shop)) + "</span></div>" + row("Shop income (Shopify)", s0, s1, gbp) + row("Tattoo takings", a.takings, b.takings, gbp) + row("Tattoos done", a.sessions, b.sessions, num) +
       row("Average per tattoo", a.sessions ? a.takings / a.sessions : null, b.sessions ? b.takings / b.sessions : null, gbp) +
@@ -13030,6 +13111,7 @@ document.addEventListener("click", async (e) => {
   if (hubAction(a, arg)) return;
   if (goAction(a, arg)) return;
   if (fitAction(a, arg)) return;
+  if (lvAction(a, arg)) return;
   if (a === "wxre") { wxLoad(true); return; }
   if (a === "menu") { menuOpen = !menuOpen; render(); }
   else if (a === "reload") { load(true); }
@@ -13278,9 +13360,19 @@ document.addEventListener("click", async (e) => {
 setInterval(render, 60000);
 if (STANDALONE && "serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded && !$("dlg").innerHTML && !outbox.length && !frBusy) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener("controllerchange", () => updGo());
 }
+// 21 Dec: updates used to reload the app while he was in the middle of something. Now a new version waits until he's on the home screen and hasn't touched it for a minute, or comes back after half an hour away. Never while music's playing
+let updWait = false, updTouch = Date.now(), updAway = 0;
+["pointerdown", "keydown", "wheel", "touchmove"].forEach((ev) => document.addEventListener(ev, () => { updTouch = Date.now(); updAway = 0; }, { passive: true, capture: true }));
+function updOk() {
+  let play = false; try { play = !!(podSt && podSt.playing); if (!play) play = [...document.querySelectorAll("video,audio")].some((v) => !v.paused); } catch (e) {}
+  if (play || $("dlg").innerHTML || outbox.length || frBusy || FITN || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) return false;
+  return (!stack.length && Date.now() - updTouch > 60000) || updAway > 30 * 60000;
+}
+function updGo() { if (updWait !== "go") updWait = true; if (updWait === true && updOk()) { updWait = "go"; location.reload(); } }
+setInterval(() => { if (updWait === true && !document.hidden) updGo(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) updGo.hid = Date.now(); else { updAway = updGo.hid ? Date.now() - updGo.hid : 0; if (updWait) updGo(); } });
 // 16 Nov: the Jelly's launcher never closes, so the app fetches the newest version itself and reloads when he's not mid-something
 async function appUpdate(manual) {
   if (!APPV) { if (manual) toast("This copy can't update itself."); return; }
@@ -13289,8 +13381,7 @@ async function appUpdate(manual) {
     const m = t.match(/test\("([0-9a-f]{10})"\)/), now = APPV.slice(4);
     if (!m || m[1] === now) { if (manual) toast("You've got the newest version ✓"); return; }
     await fetch(location.pathname, { cache: "reload" }).catch(() => {});   // so the reload gets the new page, not the old cached one
-    const busy = () => $("dlg").innerHTML || outbox.length || frBusy || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "");
-    if (manual || !busy()) location.reload();
+    if (manual) location.reload(); else updGo();
   } catch (e) { if (manual) toast("Couldn't check for an update. Are you online?"); }
 }
 setInterval(() => { if (!document.hidden) appUpdate(false); }, 10 * 60000);
