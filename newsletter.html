@@ -1889,6 +1889,22 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
   const _update = update;
   const flush = () => { clearTimeout(tm); tm = null; if (loaded) send({ t: "state", id: iid, s: S, html: lastHtml }); };
   update = function(){ _update.apply(this, arguments); if (!loaded) return; clearTimeout(tm); tm = setTimeout(flush, 250); };
+  /* 🔗 the app's Links button: put a link in the last box he typed in. Boxes that can't hold a worded link just get the address */
+  let lastBox = null;
+  document.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("textarea, input[type=text], input[type=url]")) lastBox = e.target; });
+  window.nlLink = function (words, url) {
+    const el = lastBox; if (!el || !el.isConnected || document.body.classList.contains("nlpv")) return false;
+    const d = el.dataset, md = el.tagName === "TEXTAREA" && (d.f === "body" || d.k === "intro" || d.k === "signoff"); let a, b;
+    if (md) {
+      const v = el.value, s = el.selectionStart, e = el.selectionEnd, w = v.slice(s, e).replace(/[\[\]\n]/g, " ").trim() || words;   // words he had selected become the link
+      const pre = s && !/\s$/.test(v.slice(0, s)) ? " " : "", post = e < v.length && !/^[\s.,!?]/.test(v.slice(e)) ? " " : "";
+      el.value = v.slice(0, s) + pre + "[" + w + "](" + url + ")" + post + v.slice(e); a = s + pre.length + 1; b = a + w.length;
+    } else if (d.k === "links") { const v = el.value.replace(/\s+$/, ""); el.value = (v ? v + "\n" : "") + words + " | " + url; a = b = el.value.length; }
+    else if (el.type === "url") { el.value = url; if (d.f === "linkUrl") { const t = el.closest("fieldset").querySelector('[data-f="linkText"]'); if (t && !t.value.trim()) { t.value = words; t.dispatchEvent(new Event("input", { bubbles: true })); } } }
+    else return false;
+    el.dispatchEvent(new Event("input", { bubbles: true })); el.focus(); if (a != null) el.setSelectionRange(a, b);   // the words are selected, so typing changes them
+    return true;
+  };
   /* leaving the page or the app going to the background: save now, don't wait for the timer */
   window.addEventListener("pagehide", () => { if (tm) flush(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && tm) flush(); });
