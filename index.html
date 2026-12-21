@@ -471,6 +471,23 @@ textarea.inp{height:190px;font-size:var(--t2);line-height:1.35}
 .bubble .row .btn{min-height:34px;font-size:var(--t2);padding:var(--s1) var(--s2)}
 .hp{height:8px;background:var(--panel2);border:1px solid var(--line);margin-top:var(--s2)}.hp i{display:block;height:100%}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:30;display:flex;align-items:center;justify-content:center}.lb img{max-width:100%;max-height:100%}
+
+/* ── 22 Dec: quiet and small. Plain lines instead of boxes, and one set of slimmer sizes for the whole app ── */
+.qh{max-width:440px;margin:var(--s4) auto;padding:var(--s3) var(--s4)}.qh .ts{background:none;border:0;box-shadow:none;margin:0 0 var(--s3);padding:0;max-width:none}.qh .ts-h{background:none;color:inherit;padding:0 0 var(--s1)}.qh .ts>div{padding-left:0!important;padding-right:0!important;font-size:var(--t2)}
+.q-r{display:flex;align-items:center;gap:var(--s2);min-height:max(34px,var(--tap));padding:0 2px;border-bottom:1px solid var(--qline);cursor:pointer;font-size:var(--t2)}.q-r span{flex:1;min-width:0}.q{--qline:rgba(128,128,128,.35)}
+.q-n{font-weight:400;font-size:var(--t1);color:var(--bad)}.q-c{font-style:normal;font-size:14px;line-height:1;opacity:.6}@media (min-width:600px){body:not(.podfull) #main>.win:has(.q){max-width:440px!important}}.q-in{padding-left:var(--s4)}.q-more{opacity:.75;border-bottom:0}.it .q-n{margin-left:auto}
+body.mf .q-r{text-transform:uppercase}body.mf .q-n{color:var(--tx)}body.mf .mflist .q{margin-bottom:var(--s3)}
+.q-ft{display:flex;justify-content:space-between;font-size:var(--t1);opacity:.7;margin-top:var(--s3)}.q-ft span{cursor:pointer;padding:var(--s1) 0}
+.glance{margin-top:var(--s4)}.glance .gl-r{border-bottom:0;padding:4px 2px;align-items:center;cursor:pointer;font-size:var(--t2)}.gl-m{font-size:var(--t1);opacity:.7}.gl-hd{padding-bottom:var(--s1)}.gl-hd .gl-l,.glance .gl-l{color:inherit}.gl-hd{opacity:.7}
+.fl{display:inline-flex;gap:2px;font-family:Monaco,Menlo,"DejaVu Sans Mono","Roboto Mono",monospace;font-size:14px}.fl b{position:relative;width:16px;height:22px;line-height:22px;text-align:center;font-weight:400;background:#1c1c1c;color:#f2efe6;border-radius:2px}.fl b::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #000}
+body.mf .fl b{background:var(--panel2);color:var(--tx)}body.mf .fl b::after{border-color:var(--win)}
+@keyframes flp{0%{transform:scaleY(1)}50%{transform:scaleY(.06)}100%{transform:scaleY(1)}}.fl b.go{animation:flp .28s ease-in-out}@media (prefers-reduced-motion:reduce){.fl b.go{animation:none}}
+:root{--tap:40px}@media (hover:hover) and (pointer:fine){:root{--tap:32px}}
+.btn,.btn.main{min-height:var(--tap);font-size:var(--t2);padding:var(--s1) var(--s3)}.btn.small{min-height:calc(var(--tap) - 4px)}.btn.main{outline:0}.tbar .btn{min-height:calc(var(--tap) - 2px)}.tb{width:36px;height:calc(var(--tap) - 6px);font-size:14px}
+.title{min-height:28px;font-size:var(--t2);padding:2px var(--s1)}.li{min-height:var(--tap);padding:var(--s1) var(--s2);gap:var(--s2)}body.mf .li{min-height:var(--tap)}.h{font-size:var(--t2);margin:var(--s3) 0 var(--s1)}
+.fold{margin-top:var(--s2)}.fold-h{min-height:var(--tap);border:0;border-bottom:1px solid var(--line);background:none;padding:0 var(--s1);font-weight:600;font-size:var(--t2)}.card{padding:var(--s2) var(--s3)}
+.menu .it,body.mf .menu .it{min-height:calc(var(--tap) - 2px);padding:var(--s1) var(--s3);font-size:var(--t2)}.menu{width:min(230px,92vw)}.st-f.on{font-weight:600}.st-b{border-left-width:2px;background:none}
+.rf-home .btn{min-height:44px}
 </style></head><body>
 <div class="tbar raised" id="tbar">
   <button class="btn raised start" data-a="menu">🐀 Start</button>
@@ -11711,21 +11728,26 @@ function commuteRow(w) {
   return '<div class="gl-r" data-a="glcommute" title="Tap to switch"><span class="gl-l">' + lab + ' <span class="gl-sw">⇄</span></span><b class="gl-n">' + esc(say) + "</b></div>";
 }
 const ordN = () => { const o = store.get("orders", null); if (!o || Date.now() - (o.got || 0) > 6e5) setTimeout(() => ordLoad(), 0); return o ? o.count : null; };
+// 🕰 the flip board (22 Dec): one number each, a tap goes today → this week → total. A tile only flips when what's on it changes
+const glMode = () => { const m = Number(store.get("glmode", 0)); return m === 1 || m === 2 ? m : 0; };
+const GL_WAS = {};
+function glFlip() {
+  document.querySelectorAll("[data-fl]").forEach((el) => {
+    const k = el.dataset.fl, now = [...el.children].map((b) => b.textContent), was = GL_WAS[k]; GL_WAS[k] = now;
+    if (was) now.forEach((c, i) => { if (was.length === now.length ? was[i] !== c : true) { const b = el.children[i]; b.classList.remove("go"); void b.offsetWidth; b.classList.add("go"); } });
+  });
+}
 function glanceHtml() {
   setTimeout(glanceLoad, 0);
   const g = store.get("glance", null), w = store.get("wx", null), n = (x) => x == null ? "–" : Number(x).toLocaleString("en-GB");
-  const ch = (d) => d == null ? '<span class="gl-d dim"></span>' : '<span class="gl-d ' + (d > 0 ? "up" : d < 0 ? "down" : "dim") + '">' + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + "</span>";
-  const io = (a, b) => a == null ? '<span class="gl-d dim"></span>' : '<span class="gl-d gl-io">' + (a || b ? '<span class="' + (a ? "up" : "dim") + '">+' + a + '</span> <span class="' + (b ? "down" : "dim") + '">−' + (b || 0) + "</span>" : '<span class="dim">±0</span>') + "</span>";
-  const sio = g ? io(g.subsInD, g.subsOutD) + io(g.subsIn, g.subsOut) : ch(null) + ch(null);
-  const zio = g ? (g.zipsD == null ? ch(null) : ch(g.zipsD)) + ch(g.zips7) : ch(null) + ch(null);
-  const wind = w && w.avg != null ? Math.round(w.avg) + " mph" + (w.gust != null ? " · gusts " + Math.round(w.gust) : "") : "–";
-  return '<div class="glance"><div class="h">At a glance</div>' +
-    '<div class="gl-r gl-hd dim"><span class="gl-l"></span><span class="gl-d">today</span><span class="gl-d">7 days</span></div>' +
-    '<div class="gl-r" data-a="open" data-arg="orders"><span class="gl-l">Orders to send</span><b class="gl-n">' + n(ordN()) + '</b><span class="gl-d dim"></span><span class="gl-d dim"></span></div>' +
-    '<div class="gl-r" data-a="open" data-arg="leads"><span class="gl-l">Email subs</span><b class="gl-n">' + n(g && g.subs) + "</b>" + sio + "</div>" +
-    '<div class="gl-r" data-a="open" data-arg="leads"><span class="gl-l">Zip sign-ups</span><b class="gl-n">' + n(g && g.zips) + "</b>" + zio + "</div>" +
-    '<div class="gl-r"><span class="gl-l">Wind</span><b class="gl-n gl-w">' + esc(wind) + "</b></div>" + commuteRow(w) +
-    "</div>";
+  const m = glMode(), net = (a, b) => a == null ? null : a - (b || 0), sg = (x) => x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x);
+  const subs = g ? [sg(net(g.subsInD, g.subsOutD)), sg(net(g.subsIn, g.subsOut)), n(g.subs)] : ["–", "–", "–"], zips = g ? [sg(g.zipsD), sg(g.zips7), n(g.zips)] : ["–", "–", "–"];
+  const o = n(ordN()), wd = w && w.avg != null ? String(Math.round(w.avg)) : "–", wide = Math.max(4, ...[subs, zips].flat().map((x) => x.replace(/,/g, "").length));
+  const tiles = (id, v) => { const t = v.replace(/,/g, ""); return '<span class="fl" data-fl="' + id + '" role="img" aria-label="' + esc(v) + '">' + [...t.padStart(wide)].map((c) => "<b>" + (c === " " ? "" : esc(c)) + "</b>").join("") + "</span>"; };
+  const row = (id, lab, v, tap) => '<div class="gl-r" ' + (tap || 'data-a="glflip"') + '><span class="gl-l">' + lab + "</span>" + tiles(id, v) + "</div>";
+  setTimeout(glFlip, 0);
+  return '<div class="glance"><div class="gl-r gl-hd" data-a="glflip" role="button" tabindex="0"><span class="gl-l">At a glance</span><span class="gl-m">' + ["today", "this week", "total"][m] + "</span></div>" +
+    row("subs", "Email subs", subs[m]) + row("zips", "Zip sign-ups", zips[m]) + row("ord", "Orders to send", o) + row("wind", "Wind, mph", wd) + commuteRow(w) + "</div>";
 }
 function render() {
   const topK = stack.length ? stack[stack.length - 1].kind : "", podOn = topK === "ipod" || topK === "tube" || topK === "mv" || topK === "news";   // the player and videos fill the whole screen
@@ -11737,7 +11759,7 @@ function render() {
     scrSave(); scrOn = null;
     if (document.activeElement && document.activeElement.id === "tswhat") { const el = $("tsel"), r = tRunning(); if (el && r) el.textContent = " · " + tHM(Date.now() - r.s) + " since " + tClock(r.s); return; }
     const keepH = render.lastKey === "@home" ? fieldSnapshot() : null;   // 11 Dec: a background redraw kept wiping the to-do he was typing
-    setMain((sheetBroken() ? '<div class="card sunk bad" style="margin-bottom:var(--s3)">⚠ Your bookings aren\'t loading. The Read tab in the sheet has an error, so Clients may look empty. Nothing is lost.</div>' : "") + (SHELL ? paOffBar() + paRunBar() : "") + kvLiveBar() + (MF() ? mfHome() + '<div style="display:none">' : pref("icons") ? t3Card() + '<div class="desk">' : t3Card() + areaHome() + '<div class="desk area-ph">') + APPS.filter((a) => pref("icons") && !pref("hide").includes(a[0]) && !IN_REFS.includes(a[0])).map((a) => { const n = badge(a[0]), c = BADGE_COLOURS[pref("badge_" + a[0]) || "red"] || BADGE_COLOURS.red; return '<div class="icon" data-a="open" data-arg="' + a[0] + '"><div class="ic">' + appIcon(a[0], 40) + "</div>" + (n && c[1] ? '<b class="badge" style="background:' + c[1] + ";color:" + c[2] + '">' + n + "</b>" : "") + "<span>" + a[2] + "</span></div>"; }).join("") + paDesk() + "</div>" + (MF() ? "" : pref("icons") ? habitWidget() + wxCard() : areaGear()));
+    setMain((sheetBroken() ? '<div class="card sunk bad" style="margin-bottom:var(--s3)">⚠ Your bookings aren\'t loading. The Read tab in the sheet has an error, so Clients may look empty. Nothing is lost.</div>' : "") + (SHELL ? paOffBar() + paRunBar() : "") + kvLiveBar() + (MF() ? mfHome() + '<div style="display:none">' : pref("icons") ? t3Card() + '<div class="desk">' : '<div class="qh raised">' + t3Card() + areaHome() + areaGear() + '</div><div class="desk area-ph">') + APPS.filter((a) => pref("icons") && !pref("hide").includes(a[0]) && !IN_REFS.includes(a[0])).map((a) => { const n = badge(a[0]), c = BADGE_COLOURS[pref("badge_" + a[0]) || "red"] || BADGE_COLOURS.red; return '<div class="icon" data-a="open" data-arg="' + a[0] + '"><div class="ic">' + appIcon(a[0], 40) + "</div>" + (n && c[1] ? '<b class="badge" style="background:' + c[1] + ";color:" + c[2] + '">' + n + "</b>" : "") + "<span>" + a[2] + "</span></div>"; }).join("") + paDesk() + "</div>" + (MF() ? "" : pref("icons") ? habitWidget() + wxCard() : ""));
     render.lastKey = "@home"; if (keepH) fieldRestore(keepH);
   } else {
     const w = stack[stack.length - 1];
@@ -11801,41 +11823,50 @@ function fold(id, label, html, o) {
 }
 const longText = (id, s) => String(s).length < 90 ? esc(s) : foldOn(id) ? esc(s) + ' <a class="link rd" data-a="fold" data-arg="' + esc(id) + '">Show less</a>' : '<span class="cl2">' + esc(s) + '</span><a class="link rd" data-a="fold" data-arg="' + esc(id) + '">Read all</a>';
 const IN_REFS = ["fref", "qsl", "pets"];                     // these three live inside 🖼 Refs now
-// ── 🏠 Three parts (21 Dec, his words: "on the main page there is too much"). The home page, the three menus and Start all read this one list.
-// [id, icon, name, what's in it, big buttons, under More]. A new app that isn't listed lands in Admin's More, so nothing gets lost ──
+// ── 🏠 The quiet home (22 Dec, his words: "just needs to be minimal and not distracting"). Home, the menus and Start all read this one list.
+// [id, icon, name, main lines, under More]. ref drops down on the home page, fit opens straight away. A new app that isn't listed lands in Admin's More, so nothing gets lost ──
 const AREAS = [
-  ["art", "🎨", "Art", "Pets, flash, newsletter, posting", ["pets", "fref", "refpics", "qsl", "news", "posting"], ["ideas", "flash", "hooks", "posts", "drops", "story", "insta", "practices", "rings"]],
-  ["admin", "🗂", "Admin and clients", "Clients, inbox, calendar, orders", ["bookings", "inbox", "today", "cal", "todo", "orders"], ["admin", "guests", "notes", "plans", "goals", "stats", "takings", "snail", "links", "vouchers", "auto", "avail", "blead", "leads", "time", "week"]],
-  ["fun", "🎧", "Entertainment", "Music, videos, reads, fitmum", ["ipod", "tube", "mv", "reads", "fit"], ["habits"]]];
+  ["ref", "🔎", "Reference", ["fref", "pets", "refpics", "qsl"], []],
+  ["admin", "🗂", "Admin and clients", ["bookings", "guests", "orders", "today", "todo"], ["news", "inbox", "cal", "admin", "goals", "notes", "plans", "stats", "takings", "snail", "links", "vouchers", "auto", "avail", "blead", "leads", "time", "week", "flash", "drops", "ideas", "hooks", "posts", "story", "insta", "practices", "rings"]],
+  ["fun", "🎧", "Entertainment", ["ipod", "tube", "mv", "reads"], ["habits"]],
+  ["fit", "🏋️", "fitmum", ["fit"], []]];
+const AREA_HIDE = ["posting"];   // 22 Dec: hidden for now, his call. The screen and everything saved in it are kept, take it out of this list to bring it back
 const AREA_NAME = { refpics: ["🖼", "My pictures"], admin: ["🗂", "Needs sorting"] };
 const AREA_EXTRA = [["posting", "🎬", "Posting"], ["time", "⏱", "Time"]];   // working screens that aren't in APPS
-const areaApp = (k) => { const a = k === "refpics" ? [k, "🖼", "My pictures"] : APPS.find((x) => x[0] === k) || AREA_EXTRA.find((x) => x[0] === k); return a && (AREA_NAME[k] ? [k, AREA_NAME[k][0], AREA_NAME[k][1]] : a); };
+const areaApp = (k) => { if (AREA_HIDE.includes(k)) return null; const a = k === "refpics" ? [k, "🖼", "My pictures"] : APPS.find((x) => x[0] === k) || AREA_EXTRA.find((x) => x[0] === k); return a && (AREA_NAME[k] ? [k, AREA_NAME[k][0], AREA_NAME[k][1]] : a); };
 function areaKeys(id) {
-  const A = AREAS.find((x) => x[0] === id), used = ["settings", "refs"].concat(...AREAS.map((x) => x[4].concat(x[5]))), rest = id === "admin" ? APPS.map((a) => a[0]).filter((k) => !used.includes(k)) : [];
-  return [A[4].filter(areaApp), A[5].filter(areaApp).concat(rest)];
+  const A = AREAS.find((x) => x[0] === id), used = ["settings", "refs"].concat(AREA_HIDE, ...AREAS.map((x) => x[3].concat(x[4]))), rest = id === "admin" ? APPS.map((a) => a[0]).filter((k) => !used.includes(k)) : [];
+  return [A[3].filter(areaApp), A[4].filter(areaApp).concat(rest)];
 }
 const areaBadge = (k) => k !== "refpics" && (pref("badge_" + k) || "red") !== "off" ? badge(k) || 0 : 0;
 const areaCount = (id) => [].concat(...areaKeys(id)).reduce((n, k) => n + areaBadge(k), 0);
 const areaIco = (k, size, inline) => k === "refpics" ? appIcon("refs", size, inline) : appIcon(k, size, inline);
 const areaTap = (k) => k === "refpics" ? 'data-a="refpics"' : 'data-a="open" data-arg="' + k + '"';
-const AREA_MF = { art: "refs", admin: "bookings", fun: "ipod" };
-function areaHome() {                           // the home page: three buttons
-  return '<div class="areas">' + AREAS.map((A) => { const n = areaCount(A[0]); return '<button class="btn raised" data-a="open" data-arg="area' + A[0] + '"><i>' + (MF() ? mfSvg(mfIco(AREA_MF[A[0]]), 34) : A[1]) + "</i><span><b>" + A[2] + '</b><span class="dim">' + A[3] + "</span></span>" + (n ? '<b class="st-n">' + n + "</b>" : "") + "</button>"; }).join("") + "</div>";
+const areaN = (n) => n ? '<b class="q-n">' + n + "</b>" : "";
+const areaLine = (tap, name, n, end) => '<div class="q-r" ' + tap + ' role="button" tabindex="0"><span>' + esc(name) + "</span>" + areaN(n) + (end ? '<i class="q-c">' + end + "</i>" : "") + "</div>";
+const areaLines = (ks) => ks.map((k) => areaLine(areaTap(k), areaApp(k)[2], areaBadge(k))).join("");
+function areaHome() {                           // the home page: four plain lines, then the flip board
+  return '<div class="q">' + AREAS.map((A) => {
+    if (A[0] === "fit") return areaLine(areaTap("fit"), A[2], areaCount("fit"));
+    if (A[0] !== "ref") return areaLine('data-a="open" data-arg="area' + A[0] + '"', A[2], areaCount(A[0]));
+    const on = foldOn("~ref"); return areaLine('data-a="fold" data-arg="~ref" aria-expanded="' + on + '"', A[2], on ? 0 : areaCount("ref"), on ? "▾" : "▸") + (on ? '<div class="q-in">' + areaLines(areaKeys("ref")[0]) + "</div>" : "");
+  }).join("") + "</div>" + glanceHtml();
 }
-const areaGear = () => '<div class="area-gear"><span data-a="open" data-arg="settings" role="button">⚙️ Settings</span></div>';
+function areaGear() {                           // the weather in a few words, and Settings
+  setTimeout(wxLoad, 0);
+  const w = store.get("wx", null), c = w && (WX_CODES.find((x) => w.code <= x[0]) || WX_CODES[WX_CODES.length - 1]);
+  return '<div class="q-ft">' + (w && !MF() ? '<span data-a="wxre">' + Math.round(w.t) + "° " + esc(c[2].toLowerCase()) + (w.rain != null ? ", rain " + Math.round(w.rain) + "%" : "") + "</span>" : "<span></span>") + '<span data-a="open" data-arg="settings" role="button">Settings</span></div>';
+}
 function winArea(id) {
-  const k = areaKeys(id), n = k[1].reduce((t, x) => t + areaBadge(x), 0);
-  const big = (x) => { const a = areaApp(x), b = areaBadge(x); return '<button class="btn raised" ' + areaTap(x) + "><i>" + areaIco(x, 40) + "</i><span><b>" + esc(a[2]) + "</b></span>" + (b ? '<b class="st-n">' + b + "</b>" : "") + "</button>"; };
-  const small = (x) => { const a = areaApp(x), b = areaBadge(x); return '<div class="li" ' + areaTap(x) + ' role="button" tabindex="0"><span class="ico">' + areaIco(x, 20, true) + '</span><span class="lab">' + esc(a[2]) + "</span>" + (b ? '<b class="st-n">' + b + "</b>" : '<span class="st">›</span>') + "</div>"; };
-  return '<div class="areas area-in">' + k[0].map(big).join("") + "</div>" + fold("~more" + id, "More" + (n ? ' <b class="st-n">' + n + "</b>" : ""), () => '<div class="lv sunk">' + k[1].map(small).join("") + "</div>") +
-    (id === "admin" ? '<div class="area-gl">' + (MF() ? "" : wxCard()) + glanceHtml() + "</div>" : id === "fun" && !MF() ? habitWidget() : "");
+  const k = areaKeys(id), n = k[1].reduce((t, x) => t + areaBadge(x), 0), on = foldOn("~more" + id);
+  return '<div class="q">' + areaLines(k[0]) + (k[1].length ? '<div class="q-r q-more" data-a="fold" data-arg="~more' + id + '" role="button" tabindex="0" aria-expanded="' + on + '"><span>More</span>' + areaN(on ? 0 : n) + '<i class="q-c">' + (on ? "▾" : "▸") + "</i></div>" + (on ? '<div class="q-in">' + areaLines(k[1]) + "</div>" : "") : "") + "</div>" + (id === "fun" && !MF() ? habitWidget() : "");
 }
 let startOpen = "";
 function startMenu() {
-  const it = (k) => { const a = areaApp(k), n = areaBadge(k); return '<div class="it" ' + areaTap(k) + ">" + (MF() ? mfSvg(mfIco(k === "refpics" ? "refs" : k), 18) : areaIco(k, 20, true)) + " " + esc(a[2]) + (n ? '<b class="st-n">' + n + "</b>" : "") + "</div>"; };
-  const dir = (name, ico, body, n) => '<div class="it st-f' + (startOpen === name ? " on" : "") + '" data-a="startf" data-arg="' + name + '" role="button" aria-expanded="' + (startOpen === name) + '"><span class="st-i">' + ico + "</span> " + name + (n && startOpen !== name ? '<b class="st-n">' + n + "</b>" : "") + '<span class="st-c">' + (startOpen === name ? "▾" : "▸") + "</span></div>" + (startOpen === name ? '<div class="st-b">' + body + "</div>" : "");
+  const it = (k) => { const a = areaApp(k), n = areaBadge(k); return '<div class="it" ' + areaTap(k) + ">" + esc(a[2]) + areaN(n) + "</div>"; };
+  const dir = (name, ico, body, n) => '<div class="it st-f' + (startOpen === name ? " on" : "") + '" data-a="startf" data-arg="' + name + '" role="button" aria-expanded="' + (startOpen === name) + '">' + name + (startOpen !== name ? areaN(n) : "") + '<span class="st-c">' + (startOpen === name ? "▾" : "▸") + "</span></div>" + (startOpen === name ? '<div class="st-b">' + body + "</div>" : "");
   const ph = SHELL ? paMenu() : "";
-  return AREAS.map((A) => dir(A[2], A[1], [].concat(...areaKeys(A[0])).map(it).join(""), areaCount(A[0]))).join("") + (ph ? dir("Phone apps", "📱", ph, 0) : "") + it("settings");
+  return AREAS.map((A) => A[0] === "fit" ? it("fit") : dir(A[2], A[1], [].concat(...areaKeys(A[0])).map(it).join(""), areaCount(A[0]))).join("") + (ph ? dir("Phone apps", "📱", ph, 0) : "") + it("settings");
 }
 function calmAction(a, arg) {
   if (a === "fold") { const p = arg.split("|"), b = p[0][0] === "~" ? FOLD_T : FOLD; b[p[0]] = !foldOn(p[0], p[1]); if (b === FOLD) store.set("folds", FOLD); render(); return true; }
@@ -12466,7 +12497,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("9720965714") ? "app 9720965714" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("00be317ed9") ? "app 00be317ed9" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -13469,6 +13500,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "gevnew") gcalEdit({ day: arg || calSel || todayISO() });
   else if (a === "statmove") { const nx = ymAdd(statM, Number(arg)); if (nx <= ym(todayISO())) { statM = nx; render(); } }
   else if (a === "addtoday") addTodo(true);
+  else if (a === "glflip") { store.set("glmode", (glMode() + 1) % 3); render(); }
   else if (a === "glcommute") { store.set("commute", store.get("commute", "to") === "from" ? "to" : "from"); render(); }
   else if (a === "tdel") { const x = findTask(arg); if (x) ask("Delete \"" + x.title + "\"?", () => todoChange(Object.assign({ kind: "delete" }, taskRef(x)))); }
   else if (a === "tick") { const x = findTask(arg); if (x) todoChange(Object.assign({ kind: "tick", done: x.done ? null : todayISO() }, taskRef(x))); }
