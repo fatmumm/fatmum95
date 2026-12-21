@@ -1844,6 +1844,7 @@ update();
 .nlprods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0;max-height:360px;overflow:auto;padding:4px;border:1px solid #B9B5AA}
 .nlprod{display:flex!important;flex-direction:column;align-items:stretch;gap:3px;text-align:left;padding:6px!important;text-transform:none!important;letter-spacing:0!important;height:auto!important}
 .nlprod img{width:100%;aspect-ratio:1;object-fit:cover}.nlprod b{font-size:12px;line-height:1.25}.nlprod span{font-size:11px;opacity:.75}
+#nlpetlist{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 .nlpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin:6px 0;max-height:320px;overflow:auto;padding:4px;border:1px solid #B9B5AA}
 .nlpick img{width:100%;aspect-ratio:1;object-fit:contain;background:#eee;cursor:pointer;display:block}
 .nlpick .on{outline:3px solid #14140F;outline-offset:-3px;opacity:.45}
@@ -1964,6 +1965,35 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
       row.after(g);
     };
   }
+  /* 🐾 pet sections: "pick from my done pets" lists the ones ticked in Refs, Pet portraits. A tap adds portrait, name and words */
+  let donePets = null, petPick = null;
+  if (typeof drawPets === "function") {
+    const _dp = drawPets;
+    drawPets = function (fs, i) {
+      _dp.apply(this, arguments);
+      const row = fs.querySelector(".petadd"); if (!row) return;
+      const b = document.createElement("button"); b.type = "button"; b.dataset.nlpets = i; b.textContent = petPick === i ? "close the pets" : "＋ pick from my done pets";
+      const w = document.createElement("div"); w.className = "nlph"; w.appendChild(b); row.before(w);
+      if (petPick !== i) return;
+      const g = document.createElement("div"); g.className = "nlprods"; g.id = "nlpetlist";
+      const have = lines((S.sections[i] || {}).urls).map(baseName);
+      if (!donePets) g.textContent = "loading your pets…";
+      else if (donePets.error) g.textContent = "⚠ " + donePets.error;
+      else g.innerHTML = donePets.pets.map((p, n) => { const no = !p.ok ? "didn't say yes to the newsletter" : !p.url ? "add the portrait first" : have.includes(baseName(p.url)) ? "in this section" : "";
+        return '<button type="button" class="nlprod" data-nlpet="' + n + '"' + (no ? " disabled" : "") + ">" + (p.url ? '<img loading="lazy" alt="" src="' + esc(p.url + (p.url.includes("?") ? "&" : "?") + "width=160") + '">' : "") + "<b>" + esc(p.name || "?") + "</b><span>" + esc(no || (p.used ? "used in " + p.used : "ready")) + "</span></button>"; }).join("") || "None done yet. Tick them in Refs, Pet portraits.";
+      w.after(g);
+    };
+  }
+  document.addEventListener("click", (e) => {
+    const pb = e.target.closest("[data-nlpets]"), one = e.target.closest("[data-nlpet]");
+    if (pb) { e.preventDefault(); e.stopPropagation(); const i = Number(pb.dataset.nlpets); petPick = petPick === i ? null : i; if (petPick != null) { donePets = null; send({ t: "pets" }); } renderSections(); }
+    if (one && donePets && donePets.pets) {
+      e.preventDefault(); e.stopPropagation();
+      const p = donePets.pets[Number(one.dataset.nlpet)], sec = S.sections[petPick]; if (!p || !sec || !p.url || !p.ok) return;
+      sec.pets = sec.pets || {}; sec.pets[baseName(p.url)] = { name: p.name || "", words: p.words || "" };
+      addUrl(petPick, p.url);
+    }
+  }, true);
   document.addEventListener("click", (e) => {
     const sb = e.target.closest("[data-nlshop]"), pb = e.target.closest("[data-nlprod]");
     if (sb) { e.preventDefault(); e.stopPropagation(); const i = Number(sb.dataset.nlshop); shopPick = shopPick === i ? null : i; if (shopPick != null && (!prods || prods.error)) { prods = null; send({ t: "products" }); } renderSections(); }
@@ -2018,6 +2048,7 @@ html.nlmf input,html.nlmf textarea,html.nlmf select{border-width:2px}
     }
     if (m.t === "uploaded" && waiting[m.id]) { waiting[m.id](m); delete waiting[m.id]; }
     if (m.t === "files") { lib = m.r || { error: "no answer" }; if (picks) renderSections(); }
+    if (m.t === "pets") { donePets = m.r || { error: "no answer" }; if (petPick != null) renderSections(); }
     if (m.t === "products") { prods = m.r || { error: "no answer" }; if (shopPick != null) renderSections(); }
   });
   const tog = document.createElement("button"); tog.className = "nltog"; tog.textContent = "Preview";

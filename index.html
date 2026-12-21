@@ -174,6 +174,10 @@ body.hasgm #main{padding-bottom:calc(var(--tbh,0px) + 92px)}body.hasgm .mp-body{
 .rf-cell{position:relative;aspect-ratio:1;background:var(--panel2);overflow:hidden;cursor:pointer}
 .rf-cell img{width:100%;height:100%;object-fit:cover;display:block}
 .rc-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.rc-grid .rf-cell{aspect-ratio:3/2}.rc-grid img{object-fit:contain}
+.rf-rnd{display:flex;gap:var(--s2);padding:var(--s2)}.rf-rnd .btn.raised{flex:1;margin:0;min-width:0;white-space:nowrap}
+.pt-grid .rf-cell b{position:absolute;left:0;right:0;bottom:0;padding:12px 5px 3px;color:#fff;font-size:var(--t1);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,rgba(0,0,0,.65))}.pt-grid .rf-cell i{top:3px;bottom:auto;background:var(--ok);padding:0 5px;text-shadow:none}
+.pt-pics{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--panel2);height:min(72vh,760px)}.pt-pics::-webkit-scrollbar{display:none}.pt-pics div{flex:0 0 100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}.pt-pics img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.pt-dots{display:flex;align-items:center;justify-content:center;gap:var(--s3);padding:var(--s2) 0 0}.pt-words{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--t3);line-height:1.5;margin:var(--s2) 0}.pt-mine{display:block;max-width:100%;max-height:60vh;margin:var(--s2) auto 0}
 .rc-find{padding:var(--s2);margin:0}.rc-find input{flex:1;min-width:120px}.rc-kinds{display:flex;flex-wrap:wrap;gap:var(--s1);padding:0 var(--s2) var(--s2)}.rc-read{padding:var(--s3);max-width:640px;font-size:var(--t3);line-height:1.5}.rc-read h3{margin:var(--s4) 0 var(--s1);font-size:var(--t3)}.rc-read h3:first-child{margin-top:0}.rc-read p{margin:0 0 var(--s2)}
 .rc-view{background:var(--panel2);text-align:center;min-height:180px}.rc-view img{max-width:100%;max-height:62vh;min-width:min(100%,360px);object-fit:contain;touch-action:pan-y pinch-zoom}.rc-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) 0 0}.rc-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s1);padding:var(--s2) 0}
 .rf-cell i{position:absolute;right:5px;bottom:3px;color:#fff;font-style:normal;text-shadow:0 0 3px #000}
@@ -1300,7 +1304,7 @@ const PX_APP = { admin: "folder", today: "sun", inbox: "mailbox", bookings: "peo
 function appIco(kind) { const a = APPS.find((x) => x[0] === kind) || [kind, "📁"]; return icoPicks().app[kind] || (PX_APP[kind] ? "px:" + PX_APP[kind] : a[1]); }
 const appIcon = (kind, size, inline) => icoHtml(appIco(kind), size, inline);
 const PAUSED_APPS = ["rings"];   // hidden for now (10 Dec, his call). Code and saved data are kept, take it out of this list to bring it back
-const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["guests", "🍲", "Guests"], ["fit", "🏋️", "fitmum"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["goals", "🎯", "Goals"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["qsl", "📻", "Radio cards"], ["music", "🎵", "Music"],
+const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["guests", "🍲", "Guests"], ["fit", "🏋️", "fitmum"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["goals", "🎯", "Goals"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["qsl", "📻", "Radio cards"], ["pets", "🐾", "Pet portraits"], ["music", "🎵", "Music"],
   ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["orders", "📦", "Orders"], ["drops", "👕", "Drops"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["posts", "📣", "Posts"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]].filter((a) => !PAUSED_APPS.includes(a[0]));
 APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"], ["mv", "🎬", "Music videos"], ["reads", "📚", "Reads"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
@@ -2856,7 +2860,7 @@ let REFS = store.get("refs", { albums: [], lists: {} }), refAlbum = store.get("r
 let RO = Object.assign({ grid: 0, gcol: "#000000", grey: false, values: false, vn: 4, contrast: 100, flip: false, rot: 0 }, store.get("refopt", {}));
 if (typeof RO.values === "number") { RO.vn = RO.values || 4; RO.values = RO.values > 0; } if (typeof RO.xerox !== "number") RO.xerox = 0;
 const refSave = () => { store.set("refs", REFS); store.set("refAlbum", refAlbum); };
-const refItems = () => REFS.lists[refAlbum] || [];
+const refItems = () => { const l = REFS.lists[refAlbum] || []; if (!refShuf) return l; if (refMixed.l !== l || refMixed.s !== refShuf) { refMixed.l = l; refMixed.s = refShuf; refMixed.v = rndMix(l, refShuf, (x) => x.id); } return refMixed.v; };
 const refTab = (k) => REFS.albums.find((a) => a.name.trim().toLowerCase() === k);
 async function refsLoad() {
   if (!STANDALONE || !serverUrl() || refBusy) return;
@@ -2899,8 +2903,33 @@ function refThumbs() {                         // the first screenful straight a
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); get(e.target); } }), { rootMargin: "400px" });
   imgs.slice(30).forEach((i) => io.observe(i));
 }
+// ── 🎲 Random and 🔀 Shuffle: the same two buttons at the top of flash, radio cards, pets and pictures. Random picks from what's on screen, and nothing comes up twice until everything has ──
+const RND = {
+  fref: ["frefv", () => (frTab === "fav" ? FR.filter((d) => FRFAV[d[0]]) : frMatch0()).map((d) => d[0]), () => frShuf, (v) => { frShuf = v; store.set("frshuf", v); frN = 60; }],
+  qsl: ["rccard", (t) => (t && t.l) || rcCur, () => rcShuf, (v) => { rcShuf = v; rcHowSet(60); }],
+  pets: ["pet", () => ptList().map((p) => p.id), () => ptShuf, (v) => { ptShuf = v; ptN = 60; }],
+  refs: ["ref", () => refItems().map((x, i) => i), () => refShuf, (v) => { refShuf = v; RV = null; rndSeen.refs = null; }] };
+let refShuf = 0, ptShuf = 0; const rndSeen = {}, refMixed = {};
+const rndMix = (list, seed, idOf) => { if (!seed) return list; const h = (t) => { let x = seed; for (let i = 0; i < t.length; i++) x = Math.imul(x ^ t.charCodeAt(i), 2654435761); return x >>> 0; }; return list.map((d) => [h(String(idOf(d))), d]).sort((a, b) => a[0] - b[0]).map((p) => p[1]); };
+const rndBar = (k) => { const on = RND[k][2](); return '<div class="rf-rnd"><button class="btn raised" data-a="rndgo" data-arg="' + k + '">🎲 Random</button><button class="btn raised' + (on ? " main" : "") + '" data-a="rndshuf" data-arg="' + k + '">🔀 Shuffle</button>' + (on ? '<button class="btn raised" data-a="rndorder" data-arg="' + k + '">In order</button>' : "") + "</div>"; };
+const rndTop = () => { const t = stack[stack.length - 1]; return t && t.rnd ? '<div class="rf-rnd"><button class="btn raised main" data-a="rndgo" data-arg="' + t.rnd + '">🎲 Random again</button></div>' : ""; };
+function rndGo(k) {
+  const t = stack[stack.length - 1], again = t && t.rnd === k && t.kind === RND[k][0], pool = RND[k][1](again ? t : null);
+  if (!pool.length) return setStatus("Nothing here to pick from");
+  const cur = again ? t.arg : null, seen = rndSeen[k] = rndSeen[k] || new Set(); let l = pool.filter((x) => !seen.has(x) && x !== cur);
+  if (!l.length) { seen.clear(); l = pool.filter((x) => x !== cur); if (!l.length) l = pool; }
+  const id = l[Math.floor(Math.random() * l.length)]; seen.add(id);
+  if (k === "refs") RV = null;
+  if (again) { t.arg = id; render.noKeep = true; render(); return window.scrollTo(0, 0); }   // same window, so Back still goes to the grid
+  open_(RND[k][0], id); stack[stack.length - 1].rnd = k; if (k === "refs") RV = null; render();   // the picture viewer skips a redraw of the same picture
+}
+function rndAct(a, k) {
+  if (!RND[k]) return;
+  if (a === "rndgo") return rndGo(k);
+  RND[k][3](a === "rndshuf" ? 1 + Math.floor(Math.random() * 1e9) : 0); render.noKeep = true; render(); window.scrollTo(0, 0);
+}
 function winRefs(arg) {
-  if (arg !== "pics") return '<div class="rf-home">' + [["refpics", "", "🖼", "My pictures", "Pinterest and your camera roll"], ["open", "fref", "🔎", "Flash refs", "Tattoo flash by artist, book or idea"], ["open", "qsl", "📻", "Radio cards", "70s calling cards"]].map((x) => '<button class="btn raised" data-a="' + x[0] + '" data-arg="' + x[1] + '"><i>' + (x[1] ? appIcon(x[1], 40) : appIcon("refs", 40)) + "</i><span><b>" + x[3] + '</b><span class="dim">' + x[4] + "</span></span></button>").join("") + "</div>";
+  if (arg !== "pics") return '<div class="rf-home">' + [["refpics", "", "🖼", "My pictures", "Pinterest and your camera roll"], ["open", "fref", "🔎", "Flash refs", "Tattoo flash by artist, book or idea"], ["open", "qsl", "📻", "Radio cards", "70s calling cards"], ["open", "pets", "🐾", "Pet portraits", ptLine()]].map((x) => '<button class="btn raised" data-a="' + x[0] + '" data-arg="' + x[1] + '"><i>' + (x[1] ? appIcon(x[1], 40) : appIcon("refs", 40)) + "</i><span><b>" + x[3] + '</b><span class="dim">' + x[4] + "</span></span></button>").join("") + "</div>";
   if (!serverUrl()) return '<div class="card sunk">Refs come from Immich on your home server. Add its address in ⚙️ Settings → Home server first.</div><button class="btn raised" data-a="open" data-arg="settings">Open Settings</button>';
   if (Date.now() - refLoaded > 60000 && !srvDown()) setTimeout(refsLoad, 0);
   setTimeout(refThumbs, 0);
@@ -2908,7 +2937,7 @@ function winRefs(arg) {
   const tabs = REF_TABS.map(([k, label]) => { const al = refTab(k); return al ? '<span class="nt-btn rf-chip' + (al.id === refAlbum ? " on" : "") + '" data-a="refalbum" data-arg="' + esc(al.id) + '">' + esc(label) + " · " + al.count + "</span>"
     : '<span class="nt-btn rf-chip rf-dim" data-a="refhow" data-arg="' + k + '">' + esc(label) + "</span>"; }).join("");
   const st = srvDown() || refErr === "offline" ? "📵 Offline · showing saved pictures" : refErr ? "⚠ " + esc(refErr) : refLoaded ? items.length + " ref" + (items.length === 1 ? "" : "s") + " · updated " + esc(ago(new Date(refLoaded).toISOString())) : "Loading…";
-  return '<div class="nt rf"><div class="rf-chips">' + tabs + '<label class="nt-btn rf-add">＋ Add<input type="file" accept="image/*" multiple id="refadd" style="display:none"></label></div><div class="nt-hint">' + st + "</div>" +
+  return '<div class="nt rf"><div class="rf-chips">' + tabs + '<label class="nt-btn rf-add">＋ Add<input type="file" accept="image/*" multiple id="refadd" style="display:none"></label></div><div class="nt-hint">' + st + "</div>" + (items.length ? rndBar("refs") : "") +
     (items.length ? '<div class="rf-grid">' + items.map((it, i) => '<div class="rf-cell" data-a="refopen" data-arg="' + i + '"><img data-rt="' + esc(it.id) + '" alt="">' + (it.fav ? "<i>♥</i>" : "") + "</div>").join("") + "</div>"
       : '<div class="nt-empty">' + (refBusy || (!refLoaded && !srvDown()) ? "Loading…" : "No pictures here yet. Tap ＋ Add to put some in Camera roll.") + "</div>") + "</div>";
 }
@@ -3000,12 +3029,12 @@ function winFref() {
     return '<div class="nt rf">' + tabs + Object.keys(c).sort((a, b) => a.localeCompare(b)).map((k) => '<div class="card" data-a="' + (frTab === "artists" ? "frartist" : "frbook") + '" data-arg="' + esc(k) + '">' + esc(k) + ' <span class="nt-c">· ' + c[k] + "</span></div>").join("") + "</div>";
   }
   if (frTab === "boards") return '<div class="nt rf">' + tabs + frBoardsList() + "</div>";
-  if (frTab === "fav") return '<div class="nt rf">' + tabs + (FR.some((d) => FRFAV[d[0]]) ? frGrid(FR.filter((d) => FRFAV[d[0]])) : '<div class="nt-empty">Tap ☆ on a design to keep it here.</div>') + "</div>";
+  if (frTab === "fav") return '<div class="nt rf">' + tabs + (FR.some((d) => FRFAV[d[0]]) ? rndBar("fref") + frGrid(frMix(FR.filter((d) => FRFAV[d[0]]))) : '<div class="nt-empty">Tap ☆ on a design to keep it here.</div>') + "</div>";
   const cnt = {}; FR.forEach((d) => d[1].split("|").forEach((l) => { if (l) cnt[l] = (cnt[l] || 0) + 1; }));
   const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 30), qw = frQ.toLowerCase().split(/[\s,]+/);
   const td = !frQ && frToday();
   if (td) setTimeout(() => frImg(td[0]).then((u) => { const im = $("frtd"); if (im) im.src = u; }).catch(() => {}), 0);
-  return '<div class="nt rf">' + tabs + (td ? '<div class="card" data-a="fropen" data-arg="' + esc(td[0]) + '" style="display:flex;gap:var(--s3);align-items:center"><img id="frtd" alt="" style="width:64px;height:64px;object-fit:contain;background:#fff;' + frXf(td[0]) + '"><span><b>🎲 Today\'s flash</b><br><span class="nt-c">' + esc(td[3] || td[1].split("|")[0] || "") + '</span></span><button class="btn raised" style="margin-left:auto" data-a="frrandom">Surprise me</button></div>' : "") + '<div class="rf-chips"><input id="frq" type="search" placeholder="dagger, horse, sailor jerry…" value="' + esc(frQ) + '" style="flex:1;min-width:140px"><button class="btn raised' + (frShuf ? " main" : "") + '" data-a="frshuf">🔀 Shuffle</button>' + (frShuf ? '<button class="btn raised" data-a="frshufoff">In order</button>' : "") + (frQ ? '<button class="btn raised" data-a="frclear">✕ Clear</button>' : "") + "</div>" +
+  return '<div class="nt rf">' + tabs + rndBar("fref") + (td ? '<div class="card" data-a="fropen" data-arg="' + esc(td[0]) + '" style="display:flex;gap:var(--s3);align-items:center"><img id="frtd" alt="" style="width:64px;height:64px;object-fit:contain;background:#fff;' + frXf(td[0]) + '"><span><b>🎲 Today\'s flash</b><br><span class="nt-c">' + esc(td[3] || td[1].split("|")[0] || "") + '</span></span></div>' : "") + '<div class="rf-chips"><input id="frq" type="search" placeholder="dagger, horse, sailor jerry…" value="' + esc(frQ) + '" style="flex:1;min-width:140px">' + (frQ ? '<button class="btn raised" data-a="frclear">✕ Clear</button>' : "") + "</div>" +
     '<div class="rf-chips">' + top.map((l) => frChip("frchip", l, l, qw.includes(l))).join("") + "</div>" + '<div id="frres">' + frGrid(frMatch()) + "</div>" + "</div>";
 }
 function frSheetGrid(sids) {                   // whole pages, uncut
@@ -3212,7 +3241,7 @@ function winFrefV(id) {                         // one design: like a song, with
   const tn = frTurn(id);
   setTimeout(() => frTurned(id, tn.r, tn.f).then((u) => { const im = $("frbig"); if (im) im.src = u; }).catch(() => {}), 0);
   const b = (a, ic, l, on) => '<button class="btn raised' + (on ? " main" : "") + '" style="padding:var(--s2) 0;min-width:0;line-height:1.2;font-size:var(--t1);white-space:nowrap" data-a="' + a + '" data-arg="' + esc(id) + '"><div style="font-size:var(--t4)">' + ic + "</div>" + l + "</button>";
-  return '<div style="background:#fff;text-align:center;overflow:hidden"><img id="frbig" alt="" style="max-width:100%;max-height:62vh"></div>' +
+  return rndTop() + '<div style="background:#fff;text-align:center;overflow:hidden"><img id="frbig" alt="" style="max-width:100%;max-height:62vh"></div>' +
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s1);padding:var(--s2) 0">' + b("frfs", "⛶", "Full screen") + b("frfav", FRFAV[id] ? "★" : "☆", "Favourite", FRFAV[id]) + b("frsim", "≈", "Similar") + b("frboard", "📌", "Board", Object.values(FRB).some((l) => l.includes(id))) + b("frrot", "⟳", "Turn") + b("frflip", "⇋", "Flip", (FRXF[id] || {}).f) + "</div>" +
     '<div class="card"><b>' + esc(d[3] || "") + "</b></div>" +
     (d[2] ? '<div class="card" data-a="frartist" data-arg="' + esc(d[2]) + '">👤 ' + esc(d[2]) + ' <span class="nt-c">· all their flash ›</span></div>' : "") +
@@ -3319,6 +3348,116 @@ document.addEventListener("input", (e) => {
   frQ = e.target.value; store.set("frq", frQ); frN = 60;
   clearTimeout(winFref.t); winFref.t = setTimeout(() => { const r = $("frres"); if (r) r.innerHTML = frGrid(frMatch()); }, 250);   // only the results change, so the keyboard stays up
 });
+// ── 🐾 Pet portraits: pets people sent in for him to draw. Names, emails, words and photos all come from the home server with his key.
+// Never put pet data in this page. Fed by pets_sync() on the Mac. Each tick is its own hidden note (nmeta_pet_<id>), so two devices can't wipe each other's ──
+let PT = null, ptBusy = false, ptErr = "", ptTab = store.get("pttab", "todo"), ptQ = "", ptN = 60, ptUp = {};
+const ptTop = () => { const t = stack[stack.length - 1]; return !!t && /^(pets?|refs)$/.test(t.kind); };
+const ptBy = (id) => PT && PT.pets.find((p) => p.id === id);
+function ptMark(p) {                            // { d: the day it was done or "", p: link to the finished portrait }
+  const m = NOTES["nmeta_pet_" + p.id];
+  if (m) try { const o = JSON.parse(((m.blocks || [])[1] || {}).text || "null"); if (o) return o; } catch (e) {}
+  return p.old || { d: "", p: "" };
+}
+function ptSet(p, o) {
+  const id = "nmeta_pet_" + p.id, m = NOTES[id] || { id: id, kind: "note", folder: "__meta", title: "", body: "", items: [], photos: [], pinned: false, binned: false, created: Date.now(), updated: Date.now() };
+  m.folder = "__meta"; m.blocks = [{ t: "title", text: "pet" }, { t: "p", text: JSON.stringify(Object.assign({}, ptMark(p), o)) }]; noteTouch(m, false);
+}
+const ptLine = () => { if (!PT || !PT.pets.length) return "Pets to draw for the newsletter"; const n = PT.pets.filter((p) => !ptMark(p).d).length; return n + " to draw · " + (PT.pets.length - n) + " done"; };
+const ptUsed = (url) => { const b = String(url || "").split("?")[0]; if (!b) return null; return Object.values(NWS).find((x) => x.s && (x.s.sections || []).some((q) => String(q.urls || "").includes(b))) || null; };
+async function ptOpenList(blob) { return JSON.parse(await new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).text()); }
+async function ptLoad(force) {
+  if (ptBusy) return; ptBusy = true; ptErr = "";
+  try {
+    if (!PT) { const rec = await idbDo("readonly", (st) => st.get("petlist"), "refs"); if (rec) { PT = await ptOpenList(rec.blob); PT.v = rec.v; PT.at = rec.at; if (ptTop()) render(); } }
+    if (PT && !force && Date.now() - PT.at < 5 * 60e3) return;
+    if (!serverUrl()) throw new Error("Add your home server in Settings first.");
+    const j = await nsrv("/refs/pets/index", {}, 12000);
+    if (j.v && (!PT || PT.v !== j.v)) {
+      const blob = await rcPost("/refs/pets/index", { get: 1 }, 60000); PT = await ptOpenList(blob); PT.v = j.v; PT.at = Date.now();
+      await idbDo("readwrite", (st) => st.put({ id: "petlist", blob: blob, v: j.v, at: PT.at }), "refs");
+    } else if (PT) PT.at = Date.now(); else PT = { pets: [], at: 0 };
+  } catch (e) { ptErr = /^(Add|the server)/.test(e.message) ? e.message : "Can't reach your home server right now."; }
+  finally { ptBusy = false; if (ptTop()) render(); }
+}
+const ptStale = () => !PT || Date.now() - PT.at > 5 * 60e3;
+function ptList() {
+  const q = ptQ.trim().toLowerCase();
+  return rndMix(PT.pets.filter((p) => q ? (p.name + " " + p.email + " " + p.words).toLowerCase().includes(q) : ptTab === "done" ? ptMark(p).d : !ptMark(p).d), ptShuf, (p) => p.id);
+}
+function ptGrid() {
+  const l = ptList();
+  if (!l.length) return '<div class="nt-empty">' + (ptQ.trim() ? "No pet called that." : ptTab === "done" ? "None done yet. Open a pet and press Done." : "All done. No pets left to draw.") + "</div>";
+  return '<div class="rf-grid pt-grid">' + l.slice(0, ptN).map((p) => '<div class="rf-cell" role="button" tabindex="0" data-a="ptopen" data-arg="' + p.id + '">' + (p.ph.length ? '<img data-rc="p:' + p.ph[0] + '" alt="">' : "") + (ptQ.trim() && ptMark(p).d ? "<i>✓</i>" : "") + "<b>" + esc(p.name || "?") + "</b></div>").join("") + "</div>" +
+    (l.length > ptN ? '<button class="btn raised wide" data-a="ptmore">Show more (' + (l.length - ptN) + " left)</button>" : "");
+}
+function winPets() {
+  if (ptStale() && !ptBusy && !ptErr) setTimeout(ptLoad, 0);
+  if (!PT) return '<div class="nt-empty">' + (ptErr ? "⚠ " + esc(ptErr) + '<br><button class="btn raised" data-a="ptretry" style="margin-top:var(--s3)">Try again</button>' : "Loading…") + "</div>";
+  setTimeout(rcThumbs, 0);
+  const done = PT.pets.filter((p) => ptMark(p).d).length, story = PT.pets.filter((p) => p.src === "story").length;
+  return '<div class="nt rf"><div class="rf-chips">' + frChip("pttab", "todo", "To do · " + (PT.pets.length - done), ptTab !== "done") + frChip("pttab", "done", "Done · " + done, ptTab === "done") + "</div>" + rndBar("pets") +
+    '<div class="row rc-find"><input id="ptq" class="inp" type="search" placeholder="Find a pet" autocomplete="off" value="' + esc(ptQ) + '"></div>' + (ptErr ? '<div class="nt-hint">📵 Showing the pets saved on this device.</div>' : story ? '<div class="nt-hint">' + story + " came from your story</div>" : "") +
+    '<div id="ptres">' + ptGrid() + "</div></div>";
+}
+function ptUpload(p) { return '<label class="btn raised wide" style="text-align:center;cursor:pointer">' + (ptMark(p).p ? "📷 Change the portrait photo" : "📷 Add a photo of the portrait") + '<input type="file" accept="image/*" data-ptfile="' + p.id + '" style="display:none"></label>'; }
+function winPet(id) {
+  const p = ptBy(id); if (!p) { if (!PT && !ptBusy) setTimeout(ptLoad, 0); return '<div class="nt-empty">' + (PT ? "That pet isn't here." : "Loading…") + "</div>"; }
+  const m = ptMark(p), n = p.ph.length, iss = m.p && ptUsed(m.p);
+  setTimeout(ptPics, 0);
+  return rndTop() + '<div class="pt-pics" id="ptpics" data-id="' + p.id + '">' + (n ? p.ph.map((x) => '<div><img data-ptv="' + x + '" alt="' + esc(p.name) + '" data-a="ptfs" data-arg="' + x + '"></div>').join("") : '<div class="nt-c">They didn\'t send a photo.</div>') + "</div>" +
+    (n > 1 ? '<div class="pt-dots"><button class="btn raised" data-a="ptstep" data-arg="-1" aria-label="Previous photo">‹</button><span id="ptdot">1 of ' + n + '</span><button class="btn raised" data-a="ptstep" data-arg="1" aria-label="Next photo">›</button></div>' : "") +
+    '<div class="card sunk" style="margin-top:var(--s3)"><div class="name">' + esc(p.name || "No name") + '</div><div class="pt-words">' + esc(p.words || "They didn't write anything.") + '</div><div class="sub">' + (p.at ? "Sent " + esc(longWeekdaySafe(p.at)) : "") + (p.email ? " · " + esc(p.email) : "") + "</div>" +
+    (p.ok ? "" : '<div class="bad" style="margin-top:var(--s2)">They didn\'t say yes to being in the newsletter.</div>') + "</div>" +
+    (m.d ? '<div class="card sunk" style="margin-top:var(--s3)"><b>✓ Done</b> <span class="dim">' + esc(shortDay(m.d)) + (iss ? " · in “" + esc(iss.title) + "”" : m.u ? " · in " + esc(m.u) : m.p ? " · ready for the newsletter" : "") + "</span>" + (m.p ? '<img class="pt-mine" src="' + esc(m.p) + '" alt="Your portrait">' : "") + "</div>" +
+      (ptUp[id] ? '<div class="nt-hint">Saving the portrait…</div>' : ptUpload(p)) + '<a class="link" data-a="ptundo" data-arg="' + id + '">Not done</a>'
+      : '<button class="btn raised main" data-a="ptdone" data-arg="' + id + '" style="margin-top:var(--s3)">✓ Done</button>');
+}
+const longWeekdaySafe = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
+function ptPics() {
+  const box = $("ptpics"); if (!box || box.dataset.on) return; box.dataset.on = 1;
+  box.querySelectorAll("img[data-ptv]").forEach((im) => {
+    const id = "p:" + im.dataset.ptv; rcImg(id, "t").then((u) => { if (!im.src) im.src = u; }).catch(() => {});
+    rcImg(id, "v").then((u) => { im.src = u; }).catch(() => { if (!im.src) im.parentElement.innerHTML = '<span class="nt-c">This photo needs your home server the first time.</span>'; });
+  });
+  if (ptPics.id === box.dataset.id && ptPics.x) box.scrollLeft = ptPics.x; else { ptPics.id = box.dataset.id; ptPics.x = 0; }   // a redraw keeps the photo he was on
+  const dot = () => { ptPics.x = box.scrollLeft; const d = $("ptdot"); if (d) d.textContent = 1 + Math.round(box.scrollLeft / Math.max(1, box.clientWidth)) + " of " + box.children.length; };
+  box.addEventListener("scroll", dot, { passive: true }); dot();
+}
+function ptAct(a, arg) {
+  if (a === "ptopen") return open_("pet", arg);
+  if (a === "pttab") { ptTab = arg; ptQ = ""; ptN = 60; store.set("pttab", arg); render.noKeep = true; render(); return window.scrollTo(0, 0); }
+  if (a === "ptmore") { ptN += 60; return render(); }
+  if (a === "ptretry") { ptErr = ""; ptLoad(true); return render(); }
+  if (a === "ptstep") { const b = $("ptpics"); if (b) b.scrollBy({ left: Number(arg) * b.clientWidth, behavior: "smooth" }); return; }
+  if (a === "ptfs") return frFullscreen("c:p:" + arg);
+  const p = ptBy(arg); if (!p) return;
+  if (a === "ptundo") { ptSet(p, { d: "" }); return render(); }
+  if (a === "ptdone") {
+    ptSet(p, { d: todayISO() }); render();
+    if (!ptMark(p).p) dialog("<b>" + esc(p.name || "This one") + " is done.</b><br>Add a photo of the portrait and it's ready for the newsletter." + '<div style="margin-top:var(--s3);clear:both">' + ptUpload(p) + "</div>", [["Later"]], "🐾", { title: "Done ✓" });
+  }
+}
+document.addEventListener("change", async (e) => {
+  const id = e.target.dataset && e.target.dataset.ptfile, f = id && e.target.files && e.target.files[0], p = f && ptBy(id); if (!p) return;
+  e.target.value = ""; if ($("dlg").firstElementChild) closeDialog();
+  if (!navigator.onLine) return toast("📵 You're offline. The tick is saved. Add the photo when you're back online.");
+  ptUp[id] = 1; if (ptTop()) render();
+  try {
+    const data = (await photoToJpeg(f, 1600)).split(",")[1], r = await call("nlUpload", KEY, "portrait-" + Date.now().toString(36) + ".jpg", "image/jpeg", data);
+    if (!r || !r.url) throw new Error((r && r.error) || "no answer");
+    ptSet(p, { p: r.url, u: "", d: ptMark(p).d || todayISO() }); setStatus("✓ " + p.name + "'s portrait is saved");
+  } catch (err) { toast("⚠ The portrait didn't save (" + err.message + "). The tick is still there, try the photo again."); }
+  delete ptUp[id]; if (ptTop()) render();
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "ptq") return;
+  ptQ = e.target.value; ptN = 60; clearTimeout(winPets.t); winPets.t = setTimeout(() => { const x = $("ptres"); if (x) { x.innerHTML = ptGrid(); rcThumbs(); } }, 200);   // only the results change, so the keyboard stays up
+});
+function ptForNews() {                          // what the newsletter editor can pick from: never emails
+  if (!PT) return { error: ptErr || "open Refs, Pet portraits once so your pets load" };
+  return { pets: PT.pets.filter((p) => ptMark(p).d).map((p) => { const m = ptMark(p), iss = m.p && ptUsed(m.p); return { id: p.id, name: p.name, words: p.words, ok: !!p.ok, url: m.p || "", d: m.d, used: iss ? iss.title : m.u || "" }; })
+    .sort((a, b) => (a.used ? 1 : 0) - (b.used ? 1 : 0) || (a.d < b.d ? 1 : -1)) };
+}
 // ── 📻 Radio cards: his QSL and 70s CB calling cards. They have real names and addresses on, so the pictures, the list and the stories
 // all come from the home server with his key. Never put card data in this page. Fed by qslcards/upload.py on the Mac ──
 // rows: [id, name, kind 0 CB · 1 ham · 2 stations · 3 wikimedia (mostly ham), artist, [theme numbers], place, writing on the card]
@@ -3360,7 +3499,7 @@ function rcKeep(s, id) {
 function rcPump() {
   while (rcRun < 6 && rcWait.length) {
     const w = rcWait.shift(); if (w.need && !w.need()) { w.no(new Error("gone")); continue; }
-    rcRun++; rcPost("/refs/cards/img", { id: w.id, size: w.s === "v" ? "view" : "thumb" }, 30000).then(w.ok, (e) => { if (e instanceof TypeError) srvFail(e); w.no(e); }).finally(() => { rcRun--; rcPump(); });
+    rcRun++; rcPost(w.id.startsWith("p:") ? "/refs/pets/img" : "/refs/cards/img", { id: w.id.replace("p:", ""), size: w.s === "v" ? "view" : "thumb" }, 30000).then(w.ok, (e) => { if (e instanceof TypeError) srvFail(e); w.no(e); }).finally(() => { rcRun--; rcPump(); });
   }
 }
 async function rcImg(id, s, need) {
@@ -3370,7 +3509,7 @@ async function rcImg(id, s, need) {
   if (!blob) {
     if (srvDown()) throw new Error("offline");
     blob = await new Promise((ok, no) => { const w = { id: id, s: s, need: need, ok: ok, no: no }; if (s === "v") rcWait.unshift(w); else rcWait.push(w); rcPump(); });
-    await idbDo("readwrite", (st) => st.put({ id: key, blob: blob }), "refs"); rcKeep(s, id);
+    await idbDo("readwrite", (st) => st.put({ id: key, blob: blob }), "refs"); if (!id.startsWith("p:")) rcKeep(s, id);
   }
   return rcImg.mem[key] || (rcImg.mem[key] = URL.createObjectURL(blob));
 }
@@ -3478,7 +3617,7 @@ function winQsl() {
   const tabs = '<div class="rf-chips">' + [["search", "🔎 Search"], ["boards", "📌 Boards"], ["fav", "★ Favourites"]].concat(rcMore.filter((x) => x[0] === rcTab)).map(([k, l]) => frChip("rctab", k, l, rcTab === k)).join("") + frChip("fold", "~rcmore", "⋯", foldOn("~rcmore")) + "</div>" + (foldOn("~rcmore") ? '<div class="card sunk"><div class="rf-chips" style="flex-wrap:wrap">' + rcMore.map(([k, l]) => frChip("rctab", k, l, rcTab === k)).join("") + "</div></div>" : "");
   const wrap = (h) => '<div class="nt rf">' + tabs + h + "</div>";
   if (rcTab === "hist") return wrap('<div class="rc-read">' + RC.hist.map((x) => "<h3>" + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p>").join("") + rcSrc(RC.hsrc) + "</div>");
-  if (rcTab === "fav") { const l = RC.rows.filter((r) => RCFAV[r[0]]); return wrap(l.length ? rcGrid(l) : '<div class="nt-empty">Tap ☆ on a card to keep it here.</div>'); }
+  if (rcTab === "fav") { const l = RC.rows.filter((r) => RCFAV[r[0]]); return wrap(l.length ? rndBar("qsl") + rcGrid(rcMix(l)) : '<div class="nt-empty">Tap ☆ on a card to keep it here.</div>'); }
   if (rcTab === "off") {
     if (!RCS) { rcSaved().then(() => { if (rcTop()) render(); }); return wrap('<div class="nt-empty">Loading…</div>'); }
     const l = RC.rows.filter((r) => RCS.has(r[0]));
@@ -3489,8 +3628,8 @@ function winQsl() {
     const c = rcNames(rcTab);
     return wrap((rcTab === "a" ? '<div class="nt-hint">Most cards were never signed, so only some have an artist.</div>' : "") + Object.keys(c).sort((a, b) => rcTab === "t" ? c[b] - c[a] : a.localeCompare(b)).map((k) => '<div class="card" data-a="rcgo" data-arg="' + esc(rcTab + ":" + k) + '">' + esc(k) + ' <span class="nt-c">· ' + c[k] + (rcTab === "a" && RC.bio[k] ? " · 📜 their story" : "") + "</span></div>").join(""));
   }
-  return wrap('<div class="row rc-find"><input id="rcq" type="search" aria-label="Search the cards" placeholder="skull, truck, Ohio…" value="' + esc(rcQ) + '"></div>' +
-    '<div class="rc-kinds">' + [["", "All"], ["0", "CB"], ["1", "Ham"], ["2", "Radio stations"]].map(([k, l]) => frChip("rckind", k, l, rcKind === k)).join("") + frChip("rcshuf", "", "🔀 Shuffle", !!rcShuf) + frChip("rcrandom", "", "🎲 Surprise me") + '</div><div id="rcres">' + rcGrid(rcMatch()) + '</div><div class="row"><button class="btn raised" data-a="rcretry"' + (rcBusy ? " disabled" : "") + ">🔄 " + (rcBusy ? "Checking…" : "Check for new cards") + "</button></div>");
+  return wrap(rndBar("qsl") + '<div class="row rc-find"><input id="rcq" type="search" aria-label="Search the cards" placeholder="skull, truck, Ohio…" value="' + esc(rcQ) + '"></div>' +
+    '<div class="rc-kinds">' + [["", "All"], ["0", "CB"], ["1", "Ham"], ["2", "Radio stations"]].map(([k, l]) => frChip("rckind", k, l, rcKind === k)).join("") + '</div><div id="rcres">' + rcGrid(rcMatch()) + '</div><div class="row"><button class="btn raised" data-a="rcretry"' + (rcBusy ? " disabled" : "") + ">🔄 " + (rcBusy ? "Checking…" : "Check for new cards") + "</button></div>");
 }
 function winRcList(arg) {                       // everything by one artist, or with one theme, or from one place
   const wait = rcWaiting(); if (wait) return wait;
@@ -3506,7 +3645,7 @@ function winRcCard(id) {
     rcImg(id, "v").then((u) => { const im = $("rcbig"); if (im && im.dataset.id === id) im.src = u; }).catch(() => { const m = $("rcmsg"); if (m) m.textContent = "The big picture isn't on this device. It needs your home server."; });
     if (cur[i + 1] && !srvDown()) rcImg(cur[i + 1], "v").catch(() => {}); }, 0);
   const b = (a, ic, l, on) => '<button class="btn raised' + (on ? " main" : "") + '" style="padding:var(--s2) 0;min-width:0;line-height:1.2;font-size:var(--t1);white-space:nowrap" data-a="' + a + '" data-arg="' + id + '"><div style="font-size:var(--t4)">' + ic + "</div>" + l + "</button>";
-  return '<div class="rc-view"><img id="rcbig" data-id="' + id + '" alt="' + esc(r[1]) + '"></div><div id="rcmsg" class="nt-c"></div>' +
+  return rndTop() + '<div class="rc-view"><img id="rcbig" data-id="' + id + '" alt="' + esc(r[1]) + '"></div><div id="rcmsg" class="nt-c"></div>' +
     (r[3] ? '<div class="row"><button class="btn raised main" data-a="rcgo" data-arg="' + esc("a:" + r[3]) + '">👤 ' + esc(r[3]) + (RC.bio[r[3]] ? ": story and cards" : ": all their cards") + " ›</button></div>" : '<div class="nt-hint">👤 Artist not known. Most cards weren\'t signed.</div>') +
     (i >= 0 ? '<div class="rc-nav"><button class="btn raised" data-a="rcstep" data-arg="-1" aria-label="Card before"' + (i ? "" : " disabled") + '>‹ Before</button><span class="nt-c">' + (i + 1).toLocaleString("en-GB") + " of " + cur.length.toLocaleString("en-GB") + '</span><button class="btn raised" data-a="rcstep" data-arg="1" aria-label="Next card"' + (i < cur.length - 1 ? "" : " disabled") + ">Next ›</button></div>" : "") +
     '<div class="rc-btns">' + b("rcfs", "⛶", "Full screen") + b("rcfav", RCFAV[id] ? "★" : "☆", "Favourite", RCFAV[id]) + b("rcboard", "📌", "Board", Object.values(RCB).some((l) => l.includes(id))) + "</div>" +
@@ -5872,7 +6011,7 @@ function winRef(i) {
   if (!items[i]) return '<div class="card sunk">That picture isn\'t here.</div>';
   if (!RV || RV.i !== i || RV.items !== items) RV = { i: i, items: items, z: 1, x: 0, y: 0, img: null };
   setTimeout(refShow, 0);
-  return '<div class="rf-view"><div class="rf-vtop"><span class="nt-btn" data-a="refgo" data-arg="-1">‹</span><span class="nt-c" id="rvn">' + (i + 1) + " / " + items.length + '</span><span class="nt-btn" data-a="refgo" data-arg="1">›</span><span class="nt-btn" data-a="reffav" id="rvfav">' + (items[i].fav ? "♥" : "♡") + "</span></div>" +
+  return '<div class="rf-view">' + rndTop() + '<div class="rf-vtop"><span class="nt-btn" data-a="refgo" data-arg="-1">‹</span><span class="nt-c" id="rvn">' + (i + 1) + " / " + items.length + '</span><span class="nt-btn" data-a="refgo" data-arg="1">›</span><span class="nt-btn" data-a="reffav" id="rvfav">' + (items[i].fav ? "♥" : "♡") + "</span></div>" +
     '<div class="rf-frame" id="rvstage"><div id="rvin"><div class="rv-img" id="rvimg"><canvas id="rvc"></canvas><svg id="rvg"></svg></div></div></div>' +
     '<div class="nt-c" id="rvnote" style="text-align:center;min-height:16px"></div><div class="rf-tools" id="rvtools">' + refToolsHtml() + "</div></div>";
 }
@@ -11041,6 +11180,7 @@ window.addEventListener("message", async (e) => {
     if (r && r.url) nwsAddUrl(m.iss, m.sec, r.url);         // into the saved issue now, so leaving mid-upload loses nothing
     if (fr && fr.isConnected) reply(Object.assign({ t: "uploaded", id: m.id }, r || { error: "no answer" }));
   }
+  if (m.t === "pets") { try { await ptLoad(); } catch (err) {} reply({ t: "pets", r: ptForNews() }); }
   if (m.t === "files") { let r; try { r = await call("nlFiles", KEY); } catch (err) { r = { error: err.message }; } reply({ t: "files", r: r }); }
   if (m.t === "products") { let r; try { r = await call("nlProducts", KEY); } catch (err) { r = { error: err.message }; } reply({ t: "products", r: r }); }
 });
@@ -11258,6 +11398,7 @@ function winTitle(w) {
   if (w.kind === "ref") return "Refs";
   if (w.kind === "frefv") return "Flash refs";
   if (w.kind === "rccard") return "Radio card";
+  if (w.kind === "pet") { const p = ptBy(w.arg); return p ? p.name || "Pet" : "Pet"; }
   if (w.kind === "rclist") return w.arg.slice(2);
   if (w.kind === "rcbpick") return "Add to board";
   if (w.kind === "rcboard") return w.arg;
@@ -11620,7 +11761,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, orders: winOrders, posts: winPosts, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, fit: winFit, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, mv: winMv, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, qsl: winQsl, rccard: winRcCard, rclist: winRcList, rcbpick: winRcPick, rcboard: winRcBoard, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
+    snail: winSnail, orders: winOrders, posts: winPosts, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, fit: winFit, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, mv: winMv, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, qsl: winQsl, pets: winPets, pet: winPet, rccard: winRcCard, rclist: winRcList, rcbpick: winRcPick, rcboard: winRcBoard, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -11640,7 +11781,7 @@ function fold(id, label, html, o) {
   return '<div class="fold"><div class="fold-h" data-a="fold" data-arg="' + esc(id) + (o.open ? "|1" : "") + '" role="button" tabindex="0" aria-expanded="' + on + '"><i>' + (on ? "▾" : "▸") + '</i><span class="lab">' + label + "</span>" + (o.n != null ? '<span class="dim">' + o.n + "</span>" : "") + "</div>" + (on ? '<div class="fold-b">' + (typeof html === "function" ? html() : html) + "</div>" : "") + "</div>";
 }
 const longText = (id, s) => String(s).length < 90 ? esc(s) : foldOn(id) ? esc(s) + ' <a class="link rd" data-a="fold" data-arg="' + esc(id) + '">Show less</a>' : '<span class="cl2">' + esc(s) + '</span><a class="link rd" data-a="fold" data-arg="' + esc(id) + '">Read all</a>';
-const IN_REFS = ["fref", "qsl"];                             // these two live inside 🖼 Refs now
+const IN_REFS = ["fref", "qsl", "pets"];                     // these three live inside 🖼 Refs now
 const START_TOP = ["today", "inbox", "bookings", "cal", "todo"];
 const START_FOLDERS = [["Tattoos", "🖋", ["admin", "guests", "avail", "blead", "flash", "vouchers", "auto", "story"]], ["Shop", "👕", ["orders", "drops", "snail", "news", "rings", "leads"]], ["Posting", "📣", ["posting", "hooks", "posts", "insta", "practices"]],
   ["Money", "💷", ["goals", "stats", "takings", "week"]], ["Me", "🙂", ["fit", "habits", "plans", "notes", "ideas", "links", "time", "reads"]], ["Fun", "🎧", ["ipod", "tube", "mv", "refs"]]];
@@ -12282,7 +12423,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("d50c7630e6") ? "app d50c7630e6" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("dd9e0fb779") ? "app dd9e0fb779" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -13365,6 +13506,8 @@ document.addEventListener("click", async (e) => {
   else if (a === "refalbum") { refAlbum = arg; store.set("refPicked", true); refSave(); render(); refsLoad(); }
   else if (a === "refopen") { RV = null; open_("ref", Number(arg)); }
   else if (a === "fropen") open_("frefv", arg);
+  else if (/^rnd(go|shuf|order)$/.test(a)) rndAct(a, arg);
+  else if (/^pt(open|tab|more|retry|done|undo|step|fs|big)$/.test(a)) ptAct(a, arg);
   else if (/^rc(open|go|save|savestop|unsave|tab|kind|shuf|more|retry|random|step|fs|fav|board|bopen|btoggle|bmake|bdel)$/.test(a)) rcAct(a, arg);
   else if (["frtab", "frartist", "frbook", "frsheet", "frfav", "frrot", "frflip", "frbookrot", "frav", "fredit", "frdeltag", "fraddtag", "frhide", "frunhide", "frfs", "frsim", "frcrop", "frcorig", "frcsave", "frclear", "fraddopen", "fraddkind", "frcutnew", "frboard", "frbtoggle", "frbmake", "frbopen", "frbdel", "frfixopen", "frfixset", "frbackup", "frrandom", "frshuf", "frshufoff"].includes(a)) frAct(a, arg);
   else if (["snrefresh", "snpdf", "snprinted", "sntopup", "snrm", "snunrm", "snunadd", "snundo", "snsince", "snadd", "snartmode", "snartoff"].includes(a)) snAct(a, arg);
