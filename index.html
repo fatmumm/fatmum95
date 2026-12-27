@@ -567,6 +567,15 @@ body.lk:not(.lk-zine) .task .circ{border-color:currentColor;filter:brightness(2.
 body.mf.lk.lk-simple{--sp:"Helvetica Neue",Helvetica,Roboto,Arial,sans-serif}
 body.lk-simple .lkh-plain .lk-w .b{font-size:inherit!important;font-weight:inherit;letter-spacing:inherit;text-transform:lowercase}
 body.mf.lk-simple .win>.title .t{font-size:24px!important;font-weight:600;letter-spacing:-.02em;text-transform:lowercase}
+/* Plain + Simple: to-dos are a small checklist of their own (his ask, 27 Dec) */
+.lkh-plain .lk-date{display:flex;gap:12px;align-items:baseline;margin-bottom:10px;white-space:nowrap}.lkh-plain .lk-date span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.lkh-plain .lk-date .ct{flex:none;font-size:15px;color:var(--tx)}
+.lkh-plain .ts[data-arg=todo]{background:#191919!important;border:1px solid #3a3a3a!important;border-radius:10px;padding:5px 12px!important}.lkh-plain .ts-h{display:none}
+.lkh-plain .ts[data-arg=inbox]{font-size:15px;padding:0 0 8px!important}
+.lkh-plain .ts[data-arg=todo]>div:not(.ts-h){font-size:15px!important;min-height:31px!important;padding:0!important;line-height:1.2}.lkh-plain .ts[data-arg=todo] .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lkh-plain .ck{display:block;width:17px;height:17px;border:2px solid #a8a8a8;border-radius:4px;margin-right:11px}.lkh-plain .ck.on{background:#0f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3 5 9l5-6' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E") center/100%;border-color:#0f0}
+@media (min-width:760px){.lkh-plain .lk-date{max-width:430px;margin-bottom:16px}.lkh-plain .lk-date .ct{font-size:18px}.lkh-plain .ts[data-arg=todo]{max-width:430px;padding:7px 14px!important;box-sizing:border-box}.lkh-plain .ts[data-arg=todo]>div:not(.ts-h){font-size:17px!important;min-height:35px!important}}
+@media (max-width:480px) and (max-height:660px){.lkh-plain .ts[data-arg=todo]>div:not(.ts-h){font-size:14px!important;min-height:28px!important}}
+.lkh-plain .ts [data-a=tick]~.dim{display:none!important}.lkh-plain .lk-date{cursor:pointer}
 </style></head><body>
 <div class="tbar raised" id="tbar">
   <button class="btn raised start" data-a="menu">🐀 Start</button>
@@ -1473,6 +1482,7 @@ const LKA = {"sc1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAM0AAABGBAMAA
 const LK_DR = { ref: ["cat", 1.3], admin: ["dice", 0.722], fun: ["ear", 2.438], fit: ["dog", 0.922] };
 const lkArea = (kind) => { const m = { client: "bookings", guest: "guests", guestfree: "guests", gscal: "guests", gsmoney: "guests", thread: "inbox", mthread: "inbox", note: "notes", nlist: "notes", plan: "plans", eis: "todo", refs: "refpics", ref: "refpics", read: "reads" }, k = m[kind] || kind, A = AREAS.find((x) => "area" + x[0] === k || x[3].includes(k) || x[4].includes(k)); return A ? [A[0], (AREAS.indexOf(A) + 2) * 100 + (k.indexOf("area") === 0 ? 0 : (A[3].concat(A[4])).indexOf(k) + 1)] : ["admin", 199]; };
 const lkTitle = (w) => { if (!LK()) return ""; const a = lkArea(w.kind); return ' style="--c:var(--' + a[0] + ')"' + (LOOKS[LK()].tt ? ' data-p="P' + a[1] + '"' : ""); };
+const tName = (t) => { const x = String(t || "").replace(/^💌\uFE0F?\s*/u, ""); return LK() && !stack.length ? x.replace(/\s+#[\w-]+/g, "") : x; };   // shown, never saved: the emoji and #tag stay in the name because the plans match on them
 let lkWas = null;
 function lkWords(k) {                           // the four words, or what's inside Reference while it's open
   const on = foldOn("~ref"), tt = LOOKS[k].tt, sp = k === "night" || k === "zine" ? " sp" : "";
@@ -1485,7 +1495,7 @@ function lkWords(k) {                           // the four words, or what's ins
 }
 function lkHome() {
   const k = LK() === "simple" ? "plain" : LK(), d = new Date(), tt = LOOKS[k].tt;
-  const td = '<div class="lk-td">' + t3Card().replace(/">([○✓]) (?:[☕🖋]\uFE0F? )?/gu, (m, c) => '"><i class="ck' + (c === "✓" ? " on" : "") + '"></i>').replace("<b>✅ ", "<b>").replace(/<b>Today: \S+ /u, "<b>Today: ") + "</div>";
+  const td = '<div class="lk-td">' + t3Card().replace(/">([○✓]) (?:[☕🖋]\uFE0F? )?/gu, (m, c) => '"><i class="ck' + (c === "✓" ? " on" : "") + '"></i><span class="tx">').replace(/(<span class="tx">[^<]*)<\/div>/g, "$1</span></div>").replace("<b>✅ ", "<b>").replace(/<b>Today: \S+ /u, "<b>Today: ") + "</div>", job = (/<b>Today: ([^<]*)<\/b>/.exec(td) || [])[1] || "", all = td.split('class="ck').length - 1, got = td.split('class="ck on').length - 1;
   const lg = T3LOG[todayISO()], done = !!(lg && lg.n && lg.d >= lg.n), fell = done && lkWas === false; lkWas = done;
   const G = glData(), ord = Number(ordN()) || 0, nums = '<div class="lk-n num" data-a="glflip" role="button" tabindex="0" aria-label="At a glance, tap to change days">' + [[G.subs[G.m], "subs"], [G.zips[G.m], "zips"], [G.o, "to send"], [G.wd, "mph"]].map((x) => "<div><b>" + esc(x[0]) + "</b><span>" + (tt && k !== "fatfax" ? " " : "") + x[1] + "</span></div>").join("") + "</div>";
   setTimeout(glanceLoad, 0); setTimeout(wxLoad, 0);
@@ -1497,7 +1507,7 @@ function lkHome() {
   const bar = '<div class="lk-gap"></div><div class="lk-bar">' + [["ref", "Refs", 'data-a="fold" data-arg="~ref"'], ["admin", "Admin", 'data-a="open" data-arg="areaadmin"'], ["fun", "Fun", 'data-a="open" data-arg="areafun"'], ["fit", "fitmum", areaTap("fit")]].map((x) => "<div " + x[2] + ' role="button" tabindex="0" style="--c:var(--' + x[0] + ')">' + x[1] + "</div>").join("") + "</div>";
   const rule = '<div class="lk-rule"></div>';
   const H = {
-    plain: () => '<div class="lk-main"><div>' + clock + '<div class="lk-date">' + esc(day) + "</div>" + td + "</div>" + words + '</div><div class="lk-bot"><div class="lk-rab' + (fell ? " fell" : "") + '">' + rab + "</div>" + nums + foot + "</div>",
+    plain: () => '<div class="lk-main"><div>' + clock + '<div class="lk-date" data-a="open" data-arg="todo" role="button"><span>' + esc(day) + (job ? " · " + job.toLowerCase() : "") + "</span>" + (all ? '<span class="ct">' + got + "/" + all + "</span>" : "") + "</div>" + td + "</div>" + words + '</div><div class="lk-bot"><div class="lk-rab' + (fell ? " fell" : "") + '">' + rab + "</div>" + nums + foot + "</div>",
     fatfax: () => tp + '<div class="lk-hd">FAT MUM</div><div class="lk-main"><div>' + td + rule + words + '<div class="lk-rule" style="background:#0ff"></div>' + nums + foot + '</div><div class="lk-art">' + rab + "<div>Rabbit says:<br>" + (ord ? ord + (ord === 1 ? " order" : " orders") + " to post" : done ? "all done" : "crack on") + "</div></div></div>" + bar,
     moon: () => tp + '<div class="lk-sc"><img class="pix lkb" alt="" src="' + LKA.sc1 + '"><img class="pix lks2" alt="" src="' + LKA.sc2 + '"></div><div class="lk-main">' + td + "<div>" + rule + words + "</div></div>" + nums + foot + bar,
     quiz: () => tp + '<div class="lk-hd">WHERE TO,\nFAT MUM?</div><div class="lk-main">' + words + '<div class="lk-low">' + td + '<div class="lk-art"><img class="pix" alt="" src="' + LKA.quiz + '"></div></div></div>' + rule + nums + foot + bar,
@@ -6650,7 +6660,7 @@ function tUpNext() {                           // the next few to-dos due today 
   const t = todayISO(), due = v.tasks.filter((x) => !x.done && x.due && x.due <= t)
     .sort((a, b) => ((a.due < t) === (b.due < t) ? (b.imp || 3) - (a.imp || 3) : a.due < t ? -1 : 1));
   if (!due.length) return "";
-  return '<div class="un">' + due.slice(0, 3).map((x) => '<div class="un-r"><span class="hw-tick" data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '"></span><span class="un-t">' + esc(x.title || "") + (x.due < t ? ' <small class="un-o">overdue</small>' : "") + "</span></div>").join("") +
+  return '<div class="un">' + due.slice(0, 3).map((x) => '<div class="un-r"><span class="hw-tick" data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '"></span><span class="un-t">' + esc(tName(x.title) || "") + (x.due < t ? ' <small class="un-o">overdue</small>' : "") + "</span></div>").join("") +
     (due.length > 3 ? '<div class="un-m" data-a="open" data-arg="todo">+' + (due.length - 3) + " more ›</div>" : "") + "</div>";
 }
 function tCapture() {                          // get a thought out of your head in two taps
@@ -12537,7 +12547,7 @@ function taskRow(x, v, plain) {                // plain: the MF home's list, no 
     bits.push('<span class="link" data-a="open" data-arg="practices">Good practices ›</span>');
   }
   return '<div class="task' + (x.done ? " done" : "") + (openTask === String(key) ? " open" : "") + '"><button class="circ' + (x.done ? " done" : "") + '" style="color:' + PRI[imp(x)] + '" data-a="tick" data-arg="' + esc(key) + '" aria-label="tick"></button>' +
-    '<div style="flex:1;min-width:0" data-a="topen" data-arg="' + esc(key) + '"><div class="tt">' + esc(plain ? String(x.title || "").replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "") : x.title) + "</div>" + (bits.length ? '<div class="dim">' + bits.join(" · ") + "</div>" : "") +
+    '<div style="flex:1;min-width:0" data-a="topen" data-arg="' + esc(key) + '"><div class="tt">' + esc(plain ? String(x.title || "").replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "") : tName(x.title)) + "</div>" + (bits.length ? '<div class="dim">' + bits.join(" · ") + "</div>" : "") +
     '<div class="more">' + [1, 2, 3, 4, 5].map((n) => '<button class="btn raised small' + (imp(x) === n ? " on" : "") + '" data-a="timp" data-arg="' + esc(key) + "|" + n + '">!' + n + "</button>").join("") +
     '<button class="btn raised small" data-a="tdue" data-arg="' + esc(key) + "|" + iso + '">Today</button><button class="btn raised small" data-a="tdue" data-arg="' + esc(key) + "|" + addDays(iso, 1) + '">→ Tomorrow</button><button class="btn raised small" data-a="tdue" data-arg="' + esc(key) + '|">No date</button><button class="btn raised small" data-a="tdel" data-arg="' + esc(key) + '">' + E("🗑") + 'Delete</button></div></div></div>';
 }
@@ -12644,17 +12654,17 @@ function t3Card() {                            // the home screen card
     (t.job !== "off" ? '<div data-a="coffee" style="padding:var(--s1) var(--s2);cursor:pointer' + (store.get("coffee", "") === iso ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (store.get("coffee", "") === iso ? "✓ " : "○ ") + "☕ One coffee, then out of bed and start</div>" : "") +   // first thing, every working day. Not counted in the streaks
     (D ? live().filter((r) => r.iso === iso && r.deposit) : []).map((r) => { const f = String(r.first || r.name || "").trim(), td = store.get("tatdone", {}), on = td.iso === iso && (td.ids || []).includes(String(r.id));   // today's tattoos, tickable. Not counted in the streaks
       return '<div data-a="tattick" data-arg="' + esc(String(r.id)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (on ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (on ? "✓ " : "○ ") + "🖋 Tattoo " + esc(f.charAt(0).toUpperCase() + f.slice(1)) + (r.time ? " at " + esc(r.time) : "") + "</div>"; }).join("") +
-    (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
+    (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("e55b367902") ? "app e55b367902" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("a12a8d08f3") ? "app a12a8d08f3" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
   t3Heal(v);
   const iso = todayISO(), open = v.tasks.filter((x) => !x.done), key = (x) => String(x.id != null ? x.id : x.cid);
   const live = T3PICK.filter((k) => open.some((x) => key(x) === k)).length;
-  const row = (x) => { const on = T3PICK.includes(key(x)); return '<div class="row" style="align-items:center;padding:var(--s1) var(--s2);margin:0"><div data-a="eispick" data-arg="' + esc(key(x)) + '" style="flex:1;min-width:0;cursor:pointer">' + (on ? "⭐ <b>" : "☆ ") + esc(x.title) + (on ? "</b>" : "") + (x.due ? ' <span class="dim" style="font-size:var(--t1)">' + esc(niceDay(x.due)) + "</span>" : "") + '</div><button class="btn raised" data-a="eismove" data-arg="' + esc(key(x)) + '" aria-label="Move to another box" style="flex:none;width:44px;min-width:0;padding:var(--s1) 0">⇄</button></div>'; };
+  const row = (x) => { const on = T3PICK.includes(key(x)); return '<div class="row" style="align-items:center;padding:var(--s1) var(--s2);margin:0"><div data-a="eispick" data-arg="' + esc(key(x)) + '" style="flex:1;min-width:0;cursor:pointer">' + (on ? "⭐ <b>" : "☆ ") + esc(tName(x.title)) + (on ? "</b>" : "") + (x.due ? ' <span class="dim" style="font-size:var(--t1)">' + esc(niceDay(x.due)) + "</span>" : "") + '</div><button class="btn raised" data-a="eismove" data-arg="' + esc(key(x)) + '" aria-label="Move to another box" style="flex:none;width:44px;min-width:0;padding:var(--s1) 0">⇄</button></div>'; };
   const box = (title, sub, u, i) => { const l = open.filter((x) => eisUrgent(x, iso) === u && (imp(x) >= 4) === i).sort((a, b) => (a.due || "9").localeCompare(b.due || "9") || imp(b) - imp(a)); return '<div class="h">' + title + " (" + l.length + ')</div><div class="dim">' + sub + '</div><div class="lv sunk">' + (l.length ? l.map(row).join("") : '<div class="dim" style="padding:var(--s2)">Nothing here.</div>') + "</div>"; };
   return '<div class="card sunk"><b>' + live + " of 3 chosen.</b> " + (winEis.full ? "You've got 3. Unstar one first." : "Tap a to-do to star it. Tap ⇄ if it's in the wrong box. Any empty spots get a suggestion.") + "</div>" +
     box("🔥 Do first", "Urgent and important", true, true) + box("📅 Plan it", "Important, not urgent", false, true) +
