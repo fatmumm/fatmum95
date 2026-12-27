@@ -564,6 +564,9 @@ body.lk-tt .ts-g{grid-template-columns:repeat(3,1fr)}body.lk-tt .win .btn{min-wi
 body.lk .tf-g>*{min-width:0}body.lk .tf-g input{width:100%;min-width:0;box-sizing:border-box}
 body.lk:not(.lk-zine) .task .circ{border-color:currentColor;filter:brightness(2.2) saturate(.8)}
 @media (max-width:350px){.lkh-night .lk-n,.lkh-zine .lk-n{gap:6px}.lkh-night .lk-n b,.lkh-zine .lk-n b{font-size:26px}.lkh-night .lk-n span,.lkh-zine .lk-n span{font-size:13px}.lkh-night{overflow-x:clip}}
+body.mf.lk.lk-simple{--sp:"Helvetica Neue",Helvetica,Roboto,Arial,sans-serif}
+body.lk-simple .lkh-plain .lk-w .b{font-size:inherit!important;font-weight:inherit;letter-spacing:inherit;text-transform:lowercase}
+body.mf.lk-simple .win>.title .t{font-size:24px!important;font-weight:600;letter-spacing:-.02em;text-transform:lowercase}
 </style></head><body>
 <div class="tbar raised" id="tbar">
   <button class="btn raised start" data-a="menu">🐀 Start</button>
@@ -1456,11 +1459,13 @@ function thVars(name, dark) {
 // ── 🎭 Looks (27 Dec): his picks from the pictures. Each device remembers its own. "" = how it was before (Windows 95 / MF + colours). Colours as THEMES ──
 const LOOKS = {
   plain: { n: "Plain phone", dark: true, pal: ["#0b0b0b", "#ffffff", "#8d8d8d", "#ffffff", "#262626", "#0b0b0b", "#ffffff", "#0b0b0b"], bad: "#ff5fd2" },
+  simple: { n: "Simple", dark: true },   // Plain phone with no spiky letters, his ask
   fatfax: { n: "Fatfax", dark: true, tt: 1, pal: ["#000000", "#ffffff", "#5fdede", "#ffffff", "#1c1c3c", "#000000", "#ffff00", "#000000"], ok: "#00ff00", bad: "#ff5a5a", mid: "#ffff00" },
   moon: { n: "Moon on the telly", dark: true, tt: 1 }, quiz: { n: "Quiz page", dark: true, tt: 1 },
   night: { n: "Night shift", dark: true, pal: ["#000000", "#ffffff", "#b0b0b0", "#ffffff", "#262626", "#000000", "#ffffff", "#000000"] },
   zine: { n: "Zine", dark: false, pal: ["#ffffff", "#000000", "#555555", "#000000", "#ececec", "#ffffff", "#000000", "#ffffff"] } };
 ["moon", "quiz"].forEach((k) => { LOOKS[k] = Object.assign({}, LOOKS.fatfax, LOOKS[k]); });
+LOOKS.simple = Object.assign({}, LOOKS.plain, LOOKS.simple);
 let lookNow = store.get("look", "plain");
 function LK() { return lookNow && LOOKS[lookNow] ? lookNow : ""; }
 function setLook(k) { lookNow = LOOKS[k] ? k : ""; store.set("look", lookNow); applyTheme(); render(); beanDraw(); window.scrollTo(0, 0); }
@@ -1479,7 +1484,7 @@ function lkWords(k) {                           // the four words, or what's ins
   return AREAS.map((A, i) => row(A[0], A[0] === "ref" ? refTap : A[0] === "fit" ? areaTap("fit") : 'data-a="open" data-arg="area' + A[0] + '"', k === "night" || k === "zine" || k === "plain" ? A[2].replace(" and clients", "") : A[2], areaCount(A[0]), "", i, (i + 2) * 100)).join("");
 }
 function lkHome() {
-  const k = LK(), d = new Date(), tt = LOOKS[k].tt;
+  const k = LK() === "simple" ? "plain" : LK(), d = new Date(), tt = LOOKS[k].tt;
   const td = '<div class="lk-td">' + t3Card().replace(/">([○✓]) (?:[☕🖋]\uFE0F? )?/gu, (m, c) => '"><i class="ck' + (c === "✓" ? " on" : "") + '"></i>').replace("<b>✅ ", "<b>").replace(/<b>Today: \S+ /u, "<b>Today: ") + "</div>";
   const lg = T3LOG[todayISO()], done = !!(lg && lg.n && lg.d >= lg.n), fell = done && lkWas === false; lkWas = done;
   const G = glData(), ord = Number(ordN()) || 0, nums = '<div class="lk-n num" data-a="glflip" role="button" tabindex="0" aria-label="At a glance, tap to change days">' + [[G.subs[G.m], "subs"], [G.zips[G.m], "zips"], [G.o, "to send"], [G.wd, "mph"]].map((x) => "<div><b>" + esc(x[0]) + "</b><span>" + (tt && k !== "fatfax" ? " " : "") + x[1] + "</span></div>").join("") + "</div>";
@@ -1521,7 +1526,7 @@ function applyTheme() {
   if (v) { Object.keys(v).forEach((k) => st.setProperty("--" + k, v[k])); st.setProperty("--mfbar", v.mfbar); }
   document.body && document.body.classList.toggle("th-mono", name === "TERMINAL" && !MF());
   document.body && document.body.classList.toggle("mf", MF() || !!LK());
-  if (document.body) { const c = document.body.classList; Object.keys(LOOKS).forEach((k) => c.toggle("lk-" + k, LK() === k)); c.toggle("lk", !!LK()); c.toggle("lk-tt", !!(LK() && LOOKS[LK()].tt)); }
+  if (document.body) { const c = document.body.classList; Object.keys(LOOKS).forEach((k) => c.toggle("lk-" + k, LK() === k || (k === "plain" && LK() === "simple"))); c.toggle("lk", !!LK()); c.toggle("lk-tt", !!(LK() && LOOKS[LK()].tt)); }
   st.colorScheme = v && thDark() ? "dark" : "light";
   document.documentElement.classList.toggle("th", !!v);
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", v ? v.desk : "#008080");
@@ -11670,13 +11675,14 @@ function mfHome() {                                        // the MF's home scre
 // Only the count is kept on the phone. Names + towns come fresh from the office each time.
 let ORD = null, ordBusy = false, ordErr = "", ordSending = "", ordTimer = 0, ordProg = "";
 const ORD_SEL = {};   // ticked orders, for sending several at once
+let ordFail = 0;   // after a failure, wait a minute before trying by itself again. Try again and ↻ still go straight away
 async function ordLoad(force) {
-  if (ordBusy || !navigator.onLine) return; ordBusy = true;
+  if (ordBusy || !navigator.onLine || (!force && Date.now() - ordFail < 6e4)) return; ordBusy = true;
   try {
     const r = await call("ordersGet", KEY);
     if (!r || !r.ok) throw new Error((r && r.error) || "no answer");
-    ORD = r; ordErr = ""; store.set("orders", { count: r.count, got: Date.now() });
-  } catch (e) { ordErr = String(e.message || e); }
+    ORD = r; ordErr = ""; ordFail = 0; store.set("orders", { count: r.count, got: Date.now() });
+  } catch (e) { ordErr = String(e.message || e); ordFail = Date.now(); }
   ordBusy = false;
   const top = stack[stack.length - 1]; if (!stack.length || (top && top.kind === "orders")) render();
 }
@@ -11684,7 +11690,7 @@ const ordAgo = (iso) => { const d = Math.floor((Date.now() - Date.parse(iso)) / 
 const ordShort = (t) => { const x = String(t || "").replace(/\s*t-?shirt$/i, "").replace(/^tattoo\s+/i, ""); return x.charAt(0).toUpperCase() + x.slice(1); };
 function winOrders() {
   clearTimeout(ordTimer); ordTimer = setTimeout(() => { const top = stack[stack.length - 1]; if (top && top.kind === "orders") ordLoad(true); }, 120000);
-  if (!ORD) { if (!ordBusy) setTimeout(() => ordLoad(true), 0); return '<div class="card sunk">' + (ordErr ? "⚠ " + esc(ordErr) + '<br><br><button class="btn raised" data-a="ordload">Try again</button>' : "Getting your orders from Shopify…") + "</div>"; }
+  if (!ORD) { if (!ordBusy) setTimeout(() => ordLoad(), 0); return '<div class="card sunk">' + (ordErr ? "⚠ " + esc(ordErr) + '<br><br><button class="btn raised" data-a="ordload">Try again</button>' : "Getting your orders from Shopify…") + "</div>"; }
   const o = ORD;
   let h = '<div class="ord-top"><div class="ord-big">' + o.count + '</div><div>' + (o.count === 1 ? "order" : "orders") + ' to send<div class="dim">snail mail not included · updated ' + esc(ago(o.at)) + "</div></div>" +
     '<button class="btn raised" data-a="ordload">' + (ordBusy ? "…" : "↻") + "</button></div>";
@@ -12641,7 +12647,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(x.title) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("dab5e42fc5") ? "app dab5e42fc5" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("e55b367902") ? "app e55b367902" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
