@@ -593,6 +593,10 @@ body.lk-light .lk-tp :nth-child(2){color:#08780f}body.lk-light.lk-tt .lk-w .p,bo
 body.mf.lk-light.lk-tt .win .q-r{color:var(--lc,#00f)}body.mf.lk-light.lk-tt .win .q-in .q-r{color:#000}body.lk-light .lkh-fatfax .lk-art{color:#b000b0}
 body.lk-light .lkh-moon .lk-n b{color:#fff}
 .lk-pick.lk-mode{grid-template-columns:repeat(3,1fr)}.lk-mode .btn{min-width:0}
+.lkh .ts>.lk-ml{padding:5px 0!important}.lk-ml i{flex:none;width:19px;height:15px;margin-right:11px;background:currentColor;-webkit-mask:var(--en) center/contain no-repeat;mask:var(--en) center/contain no-repeat;--en:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 15'%3E%3Cpath d='M1 1h17v13H1zM1 2l8.5 6.5L18 2' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.lk-ml .ml{min-width:0;flex:1}.lk-ml .ml>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lk-ml small{font-size:.82em;color:var(--dim);line-height:1.3}
+.lkh-plain .ts[data-arg=todo]>.lk-ml{padding:6px 0 5px!important;border-top:1px solid var(--line);margin-top:3px}.lkh-plain .lk-ml i{margin-left:-1px;margin-right:10px}
+.lkh-plain .ts[data-arg=todo]>div.lk-ml:not(.ts-h){padding:7px 0 5px!important}
 </style></head><body>
 <div class="tbar raised" id="tbar">
   <button class="btn raised start" data-a="menu">🐀 Start</button>
@@ -1503,6 +1507,12 @@ const LK_DR = { ref: ["cat", 1.3], admin: ["dice", 0.722], fun: ["ear", 2.438], 
 const lkArea = (kind) => { const m = { client: "bookings", guest: "guests", guestfree: "guests", gscal: "guests", gsmoney: "guests", thread: "inbox", mthread: "inbox", note: "notes", nlist: "notes", plan: "plans", eis: "todo", refs: "refpics", ref: "refpics", read: "reads" }, k = m[kind] || kind, A = AREAS.find((x) => "area" + x[0] === k || x[3].includes(k) || x[4].includes(k)); return A ? [A[0], (AREAS.indexOf(A) + 2) * 100 + (k.indexOf("area") === 0 ? 0 : (A[3].concat(A[4])).indexOf(k) + 1)] : ["admin", 199]; };
 const lkTitle = (w) => { if (!LK()) return ""; const a = lkArea(w.kind); return ' style="--c:var(--' + a[0] + ')"' + (LOOKS[LK()].tt ? ' data-p="P' + a[1] + '"' : ""); };
 const tName = (t) => { const x = String(t || "").replace(/^💌\uFE0F?\s*/u, ""); return LK() && !stack.length ? x.replace(/\s+#[\w-]+/g, "") : x; };   // shown, never saved: the emoji and #tag stay in the name because the plans match on them
+function lkMail(w) {                            // a client waiting for a reply: who, what about, how long. One line in the to-do box, gone once it's answered
+  if (!w.length) return "";
+  const x = w[0], n = Math.floor((Date.now() - x.last) / 864e5), ago = n <= 1 ? "yesterday" : n + " days ago", sub = String(x.subject || "").replace(/^((re|fwd?):\s*)+/i, "").trim();
+  return '<div class="lk-ml" ' + (w.length === 1 ? 'data-a="thread" data-arg="' + esc(x.id) + '"' : 'data-a="open" data-arg="inbox"') + ' role="button"><i></i><span class="ml"><span>' + esc(w.length === 1 ? "Reply to " + (x.name || x.client) : "Reply to " + w.length + " emails") + "</span><small>" +
+    esc(w.length === 1 ? "Emailed you " + ago + (sub ? ": " + sub : "") : w.slice(0, 3).map((t) => t.name || t.client).join(", ") + (w.length > 3 ? " and " + (w.length - 3) + " more" : "")) + "</small></span></div>";
+}
 let lkWas = null;
 function lkWords(k) {                           // the four words, or what's inside Reference while it's open
   const on = foldOn("~ref"), tt = LOOKS[k].tt, sp = k === "night" || k === "zine" ? " sp" : "";
@@ -12669,15 +12679,15 @@ function t3Card() {                            // the home screen card
   const ids = rows.map(key); if (ids.join() !== day.ids.join()) store.set("t3today", { iso: iso, ids: ids });
   const nd = rows.length, dd = rows.filter((x) => x.done).length, lg = T3LOG[iso];   // for the clear-day streaks
   if (!lg || lg.n !== nd || lg.d !== dd) { T3LOG[iso] = { n: nd, d: dd }; const ks = Object.keys(T3LOG).sort(); while (ks.length > 400) delete T3LOG[ks.shift()]; store.set("t3log", T3LOG); tSyncSoon(); }
-  return (wait.length ? '<div class="ts raised" data-a="open" data-arg="inbox" style="cursor:pointer;padding:var(--s2) var(--s2)">💌 <b>' + esc(wait.map((x) => x.name || x.client).slice(0, 3).join(", ")) + "</b> " + (wait.length === 1 ? "is" : "are") + " waiting for a reply ›</div>" : "") +
+  return (wait.length && !LK() ? '<div class="ts raised" data-a="open" data-arg="inbox" style="cursor:pointer;padding:var(--s2) var(--s2)">💌 <b>' + esc(wait.map((x) => x.name || x.client).slice(0, 3).join(", ")) + "</b> " + (wait.length === 1 ? "is" : "are") + " waiting for a reply ›</div>" : "") +
     '<div class="ts raised" data-a="open" data-arg="todo" style="cursor:pointer"><div class="ts-h"><b>✅ Today: ' + t.jobE + " " + esc(t.jobL) + "</b><span class=\"ts-go\">›</span></div>" + "" +   // 11 Nov: only the to-dos on the card, no hint line
     (t.job !== "off" ? '<div data-a="coffee" style="padding:var(--s1) var(--s2);cursor:pointer' + (store.get("coffee", "") === iso ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (store.get("coffee", "") === iso ? "✓ " : "○ ") + "☕ One coffee, then out of bed and start</div>" : "") +   // first thing, every working day. Not counted in the streaks
     (D ? live().filter((r) => r.iso === iso && r.deposit) : []).map((r) => { const f = String(r.first || r.name || "").trim(), td = store.get("tatdone", {}), on = td.iso === iso && (td.ids || []).includes(String(r.id));   // today's tattoos, tickable. Not counted in the streaks
       return '<div data-a="tattick" data-arg="' + esc(String(r.id)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (on ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (on ? "✓ " : "○ ") + "🖋 Tattoo " + esc(f.charAt(0).toUpperCase() + f.slice(1)) + (r.time ? " at " + esc(r.time) : "") + "</div>"; }).join("") +
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
-    (rShowHome() ? rCard(false) : "") + "</div>";
+    (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("3c5cfe6739") ? "app 3c5cfe6739" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("40388ca67f") ? "app 40388ca67f" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
