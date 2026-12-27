@@ -596,6 +596,97 @@ body.lk-light .lkh-moon .lk-n b{color:#fff}
 .lk-ml .ml{min-width:0;flex:1}.lk-ml .ml>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lk-ml small{font-size:.82em;color:var(--dim);line-height:1.3}
 .lkh-plain .ts[data-arg=todo]>.lk-ml{padding:6px 0 5px!important;border-top:1px solid var(--line);margin-top:3px}.lkh-plain .lk-ml i{margin-left:-1px;margin-right:10px}
 .lkh-plain .ts[data-arg=todo]>div.lk-ml:not(.ts-h){padding:7px 0 5px!important}
+/* ── 📟 the tidy looks (28 Dec) ── */
+body.td{--case:#24356b;--lkf:"Helvetica Neue",Helvetica,Roboto,Arial,sans-serif;--rad:16px;--pad:16px;background:var(--win);color:var(--tx);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.td.lk-brick{--lkf:"FMTelly",Monaco,"Roboto Mono",monospace;--rad:4px;--t1:17px;--t2:19px;--t3:22px;--t4:26px;--t5:34px;-webkit-text-stroke:.45px currentColor}
+body.td.big,body.td.shell{--t1:18px;--t2:20px;--t3:23px}
+body.td #tbar>*:not(#tdb):not(#sync):not(#clock){display:none!important}
+body.td #clock{display:none}body.td.shell #clock{display:block;position:fixed;top:calc(12px + env(safe-area-inset-top));right:24px;font-size:var(--t1);color:var(--hdtx);z-index:27;padding:0}
+#tdb{display:none}body.mf.td #tbar{padding:0 0 env(safe-area-inset-bottom);background:var(--win);display:block;border-top:1px solid var(--line)}body.td.podfull #tbar{display:none}
+body.td #tdb{display:flex;height:64px;max-width:760px;margin:0 auto}
+#tdb>div{flex:1 1 auto;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--dim);font-size:var(--t2);-webkit-tap-highlight-color:transparent}#tdb span{padding:7px 9px;white-space:nowrap}#tdb .on span{color:var(--tx);font-weight:600}#tdb b{font-size:.75em;font-weight:600;margin-left:4px;vertical-align:.25em}
+body.td #sync{display:none}body.td.tdmsg #sync{display:block;position:absolute;left:0;right:0;bottom:100%;max-width:none;text-align:center;background:var(--tx);color:var(--win);padding:6px 12px;font-size:var(--t1);box-sizing:border-box}
+/* page head */
+body.td .win{margin:0 auto;padding:0;max-width:760px!important}body.td .win>.body,.tdh .td-main,.tdh .td-ft{padding-left:var(--pad);padding-right:var(--pad)}
+.tdh{max-width:1000px;margin:0 auto}
+.td-hd{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:calc(22px + env(safe-area-inset-top)) calc(var(--pad) + 8px) 6px;background:var(--hd);color:var(--hdtx)}.td-bk+.td-hd{padding-top:2px}
+.td-hd .t{margin:0;font-size:32px;line-height:1.15;font-weight:700;letter-spacing:-.02em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td-a{cursor:pointer;white-space:nowrap;padding:10px 0;margin:-10px 0}.td-hd .td-a{font-size:var(--t2);color:var(--hdtx);padding-left:12px}
+.td-bk{padding:calc(16px + env(safe-area-inset-top)) calc(var(--pad) + 8px) 6px;background:var(--hd);color:var(--hdtx);font-size:var(--t2);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.td .win>.body{padding-top:10px;background:none}
+/* headings, cards, rows */
+body.td.mf .h,body.td.mf .grp{font-size:var(--t2);color:var(--dim);margin:20px 8px 8px;padding:0;font-weight:500;letter-spacing:0;background:none;border:0}body.td.mf .win .body>.h:first-child{margin-top:8px!important}
+.td-h{display:flex;justify-content:space-between}.td-h span{cursor:pointer}
+body.td .lv,body.td .card,body.td .tdh .ts[data-arg=todo],body.td .q,body.td .lv-card{--tx:var(--ctx);--dim:var(--cdim);background:var(--card)!important;color:var(--ctx);border:0;border-radius:var(--rad);box-sizing:border-box}
+body.td .lv{padding:0 14px;overflow:hidden}body.td .card{padding:14px}body.td .lv:empty{display:none}body.td .lv .lv,body.td .card .card,body.td .card .lv{padding:0;background:none!important}
+body.td.mf .li,body.td .task,body.td.mf .q-r{padding:9px 0;min-height:56px;border-bottom:0;border-top:1px solid var(--line);box-sizing:border-box;gap:12px;align-items:center}body.td.mf .lv>:first-child,body.td.mf .q>:first-child,body.td.mf .q-in>:first-child{border-top:0}
+body.td .li .ico.off{display:none}body.td .li .lab b,body.td.mf .q-r>span:first-child{font-weight:500;font-size:var(--t3)}body.td.mf .q{padding:0 14px}body.td.mf .q-r{font-size:var(--t3);font-weight:500;color:var(--ctx)}body.td .q-n{color:var(--bad)!important}
+body.td .li .dim,body.td .task .dim{font-size:var(--t1);margin-top:2px}body.td .li .when{font-size:var(--t2);width:auto;min-width:44px}body.td .li .st{color:var(--dim)}
+body.td.mf .chip{border:0;background:none;padding:0;font-size:var(--t2);font-weight:400;color:var(--dim)}body.td.mf .chip.bad,body.td.mf .chip.mid,body.td.mf .chip[data-a]{color:var(--hot);background:var(--hotbg);font-weight:600}body.td.mf .chip[data-a]{padding:10px 0 10px 10px;margin:-8px 0;cursor:pointer}
+body.td.lk-brick .chip.bad,body.td.lk-brick .chip.mid{padding:5px 9px!important;margin:0!important;font-weight:400!important;-webkit-text-stroke:.3px currentColor}
+@media (hover:hover){body.td .li[data-a]:hover,body.td .li[data-a]:hover .dim,body.td .li[data-a]:hover .st{background:none;color:inherit}body.td .li[data-a]:hover .lab b{text-decoration:underline;text-underline-offset:4px}}body.td .li[data-a]:active{background:none;color:inherit;opacity:.6}
+/* tick boxes: square, the same everywhere */
+body.mf.td .task .circ,.tdh .ck{width:22px;height:22px;border:2px solid var(--ctx)!important;border-radius:min(var(--rad),7px);background:none;flex:none;box-sizing:border-box;margin:0;filter:none!important;color:var(--ctx)}.tdh .ck{margin-right:14px}body.td .task .circ.done,.tdh .ck.on{background:var(--ctx)}
+.tdh .ts-h,.tdh .ts-go{display:none}.tdh .ts{margin:0;padding:0 14px!important;max-width:none}.tdh .ts>div:not(.ts-h){display:flex;align-items:center;min-height:54px;padding:8px 0!important;border-top:1px solid var(--line);font-size:var(--t3);box-sizing:border-box}.tdh .ts>.ts-h+div{border-top:0!important}.tdh .ts .tx{min-width:0;overflow-wrap:anywhere;line-height:1.2}
+.tdh .lk-ml i{margin:0 16px 0 1px}body.td .tdh .lk-ml .ml>span{font-size:var(--t3)}.tdh .lk-ml small{font-size:var(--t1);color:var(--cdim)}
+/* numbers and foot */
+.td-n{display:flex;justify-content:space-between;gap:8px;padding:24px 8px 0}.td-n>div{cursor:pointer;min-width:0}.td-n b{display:block;font-size:var(--t4);font-weight:600;line-height:1.15}.td-n span{font-size:var(--t1);color:var(--dim)}
+.td-ft{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;color:var(--dim);font-size:var(--t1);padding-top:22px;padding-bottom:10px}.td-ft>*{cursor:pointer;padding:10px 0;margin:0 8px}.win .td-ft{padding-top:30px}
+.td-sub{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 8px 12px;font-size:var(--t2)}.td-sub .td-a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;margin:0}.td-sub b{font-size:.8em}.td-where{color:var(--dim);font-size:var(--t1);margin:0 8px 4px;cursor:pointer}
+/* boxes to type in, buttons */
+body.td.mf .inp,body.td.mf input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),body.td.mf textarea,body.td.mf select,body.td.mf .nt-search{background-color:var(--srch);color:var(--ctx);border:0!important;border-radius:var(--rad);min-height:46px;padding-left:14px;font-size:max(16px,var(--t2))}body.td.mf input::placeholder,body.td.mf textarea::placeholder{color:var(--cdim);opacity:1}
+body.td .cq-row{display:block}body.td .cq-row>.btn{display:none}body.td .cq-row .inp{width:100%;margin-bottom:14px!important}
+body.mf.td .win .btn,body.mf.td .dialog .btn{background:var(--srch);color:var(--ctx);border-radius:var(--rad);min-height:44px;font-size:var(--t2);font-weight:500}body.mf.td .win .btn.main,body.mf.td .dialog .btn.main,body.mf.td .win .btn.on,body.mf.td .win .btn:active,body.mf.td .mtabs .on{background:var(--tx);color:var(--win)}body.mf.td .win .btn.main{min-height:52px;font-size:var(--t3)}
+body.mf.td .win .td-fix,body.mf.td .win[data-k=client] .btn.main[data-a=step]{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:auto;max-width:728px;margin:0 auto;z-index:16}body.td .win[data-k=inbox]>.body,body.td .win[data-k=client]>.body{padding-bottom:76px}body.td.hasgm .win .td-fix,body.td.hasgm .win[data-k=client] .btn.main[data-a=step]{bottom:calc(var(--tbh,0px) + 92px)!important}
+body.td .mtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;border:0;background:none}body.td .mtabs span{background:var(--srch);color:var(--ctx);border:0;border-radius:var(--rad);padding:11px 13px;font-size:var(--t2);flex:0 0 auto;min-height:0;box-shadow:none}
+body.td .fold-h{border:0;color:var(--tx);padding:0 8px;min-height:48px}body.td.mf .dialog{background:var(--win);color:var(--tx);border:2px solid var(--tx);border-radius:var(--rad);max-height:none}body.td .dialog>.title{background:none;color:var(--tx);font-size:var(--t3)}body.td .title .tb{color:var(--tx)}
+body.td .fit-tabs{background:var(--win);border:0}body.td .link{color:inherit}body.td .details b{color:var(--dim)}body.td .name{font-size:var(--t4)}
+body.td .td-ph .it{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}body.td .td-ph .pah{display:none}
+/* long words stay in a plain font */
+body.mf.td .mtext,body.mf.td .mtext *,body.mf.td textarea,body.mf.td .nt-ed,body.mf.td .nt-ed *,body.mf.td [contenteditable],body.mf.td [contenteditable] *{font-family:"Helvetica Neue",Helvetica,Roboto,Arial,sans-serif!important;font-size:16px;-webkit-text-stroke:0;line-height:1.45}
+/* pager letters */
+.lk-brick .td-hd .t{font-size:40px;font-weight:400;letter-spacing:0;line-height:1}
+body.td b,body.td .lab b,body.td .btn,body.td .td-n b{font-weight:400!important}
+body.td #tdb .on span{background:var(--tx);color:var(--win);font-weight:400}
+body.td .card .lv,body.td .lv .lv,body.td .card .card{border:0!important}
+/* 1 brick phone: the case goes round everything */
+body.td.lk-brick{--pad:20px}body.td.lk-brick::after{content:"";position:fixed;pointer-events:none;z-index:26;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));border-radius:26px;box-shadow:0 0 0 220px var(--case)}body.td.lk-brick.podfull::after{display:none}
+.lk-brick .td-hd,.lk-brick .td-bk{padding-top:calc(28px + env(safe-area-inset-top))}.lk-brick .td-bk+.td-hd{padding-top:2px}
+body.mf.td.lk-brick #tbar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:0;border-top:3px solid var(--tx)!important}body.lk-brick #tdb{height:58px}#tdb>div{min-width:0}body.lk-brick #tdb span{padding:5px 6px}
+body.td.lk-brick .lv,body.td.lk-brick .tdh .ts,body.td.lk-brick .q,body.td.lk-brick .card{border-top:3px solid var(--ctx)!important;border-radius:0;padding-left:8px!important;padding-right:8px!important}body.td.lk-brick{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+body.mf.td.lk-brick .win .td-fix,body.mf.td.lk-brick .win[data-k=client] .btn.main[data-a=step]{left:24px;right:24px;bottom:calc(82px + env(safe-area-inset-bottom))}
+body.mf.lk-brick .win .inp,body.mf.lk-brick .win select,body.mf.lk-brick .win textarea,body.mf.lk-brick .win .btn,body.mf.lk-brick .mtabs span{border-radius:0!important;box-shadow:4px 4px 0 color-mix(in srgb,var(--ctx) 78%,var(--win))!important}
+body.mf.lk-brick .win .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ctx)!important}
+body.td .card .lv,body.td .lv .lv{box-shadow:none!important}
+/* sizes */
+body.lk-brick.lk-light::before,body.td.lk-light:not(.lk-brick)::before{background:#000}body.lk-brick.lk-light::before{display:none}
+.td-2{display:block}
+@media (min-width:760px){.td-main{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}body.td .win>.td-hd,body.td .win>.td-bk{padding-left:24px;padding-right:24px}body.td #tdb{height:58px}}
+@media (max-width:359px){body.td{--pad:12px}body.td.lk-brick{--pad:16px}#tdb>div{font-size:15px!important}#tdb span,body.lk-brick #tdb span{padding:5px 4px}body.td #tdb>div{font-size:17px!important}.td-hd .t{font-size:28px}.lk-brick .td-hd .t{font-size:32px}}
+body.td .win,body.td .win.raised{border:0;box-shadow:none;background:none}body.td.mf select,body.td.mf .win select.inp{font-size:16px!important}
+.td-sub{gap:0 16px}.td-sub .td-a{padding:7px 0}
+body.td .fit-tabs .btn i{display:none}body.mf.td .win .fit-tabs .btn{min-height:46px;padding:2px 4px}body.mf.td .win .fit-big{background:var(--tx);color:var(--win);font-size:var(--t4);min-height:64px}
+body.td .lv.td-2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}body.td.mf .td-2 .li{border-top:0!important;min-height:46px;padding:5px 0}body.td .td-2 .li .lab b{font-size:var(--t2)}
+@media (min-width:760px){body.td .lv.td-2{grid-template-columns:1fr 1fr 1fr}}
+/* light phone */
+body.td.lk-lp{--rad:0px;--pad:20px;--t1:15px;--t2:17px;--t3:21px;--t4:24px;--t5:30px}body.td.lk-lp .td-hd .t{font-size:34px;font-weight:400;letter-spacing:-.02em}
+body.td.lk-lp.mf .lv,body.td.lk-lp .tdh .ts,body.td.lk-lp .card,body.td.lk-lp .q{padding-left:8px!important;padding-right:8px!important}body.td.lk-lp.mf .li,body.td.lk-lp .task,body.td.lk-lp.mf .q-r{border:0}
+body.mf.td.lk-lp #tbar{border:0;background:var(--win)!important}body.td.lk-lp #tdb .on span{background:none;color:var(--tx);text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+body.td.lk-lp.tdhome #tdb{display:none}body.td.lk-lp.tdhome #tbar{padding:0;min-height:0}body.td.lk-lp.tdhome{padding-bottom:env(safe-area-inset-bottom)}
+body.td.lk-lp.mf .chip.bad,body.td.lk-lp.mf .chip.mid,body.td.lk-lp.mf .chip[data-a]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;font-weight:400}
+body.mf.td.lk-lp .win .btn,body.mf.td.lk-lp .dialog .btn,body.mf.td.lk-lp .mtabs span{border:1px solid var(--ctx)!important;border-radius:0;font-weight:400}
+body.mf.td.lk-lp .win .inp,body.mf.td.lk-lp .win textarea,body.mf.td.lk-lp .win select,body.mf.td.lk-lp .dialog .inp,body.mf.td.lk-lp .dialog textarea{border:1px solid var(--dim)!important}
+.lp{min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-bottom));display:flex;flex-direction:column;box-sizing:border-box}.lp-t{text-align:center;font-size:19px;padding:calc(18px + env(safe-area-inset-top)) 0 0;font-variant-numeric:tabular-nums}
+.lp-m{flex:1;padding:34px 28px 0}.lp-w{font-size:36px;line-height:1;letter-spacing:-.02em;padding:9px 0;cursor:pointer;font-weight:400}.lp-w i{font-style:normal;font-size:17px;color:var(--dim);margin-left:10px;letter-spacing:0;vertical-align:.5em}.lp-w:active{opacity:.5}
+.lp-d{color:var(--dim);font-size:16px;margin:30px 0 6px}body.td.lk-lp .lp .ts{padding:0!important}body.td.lk-lp .lp .ts>div:not(.ts-h){border:0!important;min-height:40px;padding:4px 0!important;font-size:18px}body.td.lk-lp .lp .ck{width:15px;height:15px;border-width:1px!important;border-radius:50%}body.td.lk-lp .lp .lk-ml .ml>span{font-size:18px}
+body.td.lk-lp .task .circ{border-width:1px!important;border-radius:50%}.lp-n{display:flex;flex-wrap:wrap;gap:0 18px;color:var(--dim);font-size:16px;margin-top:14px}.lp-n .td-a{margin:0;padding:6px 0}.lp .td-ft{padding-left:20px;padding-right:20px}
+@media (min-width:760px){.lp-m{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:60px;padding-top:12vh}.lp-w{font-size:46px}.lp-d{margin-top:12px}.lp .td-ft{margin-top:auto}}
+@media (max-width:359px){.lp-m{padding:18px 20px 0}.lp-w{font-size:30px;padding:7px 0}.lp-d{margin-top:18px}.lp .td-ft{padding-left:12px;padding-right:12px}}
+body.mf.lk.td.lk-lp{--lkf:"Helvetica Neue",Helvetica,Roboto,Arial,sans-serif!important}body.td.lk-lp .li .lab b,body.td.lk-lp.mf .q-r,body.td.lk-lp .fold-h,body.td.lk-lp #tdb .on span,body.td.lk-lp .name{font-weight:400!important}body.mf.lk.td.lk-lp .td-hd .t,body.mf.lk.td.lk-lp .lp-w{font-weight:400!important}
+body.mf.td.lk-lp.lk-lp.lk-lp.lk-lp.lk-lp .win .inp,body.mf.td.lk-lp.lk-lp.lk-lp.lk-lp.lk-lp .win textarea,body.mf.td.lk-lp.lk-lp.lk-lp.lk-lp.lk-lp .win select{border:1px solid var(--dim)!important}
+body.td .win[data-k=client] .card .name{display:none}
+body.td .li [style*="#a00000"]{color:var(--bad)!important;font-weight:600}
+body.td.shell.tdhome.lk-brick .td-hd{padding-top:calc(40px + env(safe-area-inset-top))}body.td.shell.tdhome.lk-lp #clock{left:0;right:0;text-align:center;font-size:19px;width:auto}body.shell .lp-t{visibility:hidden}
 </style></head><body>
 <div class="tbar raised" id="tbar">
   <button class="btn raised start" data-a="menu">🐀 Start</button>
@@ -771,6 +862,7 @@ function setStatus(t) {                        // the top-bar line: scrolls if i
   el.innerHTML = "<span>" + esc(t) + "</span>";
   el.classList.remove("roll");
   if (el.firstChild.offsetWidth > el.clientWidth) el.classList.add("roll");
+  if (typeof TD === "function") try { tdMsg(); } catch (e) {}
 }
 function setBusy(n) { busy = Math.max(0, busy + n); $("prog").innerHTML = busy ? '<div class="prog sunk"><i></i></div>' : ""; }
 function save() { store.set("D", D); }
@@ -1487,6 +1579,7 @@ function thVars(name, dark) {
 }
 // ── 🎭 Looks (27 Dec): his picks from the pictures. Each device remembers its own. "" = how it was before (Windows 95 / MF + colours). Colours as THEMES ──
 const LOOKS = {
+  brick: { n: "Brick phone", td: 1, px: 1, dark: false }, lp: { n: "Light phone", td: 1, dark: true },   // 28 Dec: the tidy layout, colours in TDX
   plain: { n: "Plain phone", dark: true, pal: ["#0b0b0b", "#ffffff", "#8d8d8d", "#ffffff", "#262626", "#0b0b0b", "#ffffff", "#0b0b0b"], bad: "#ff5fd2", palL: ["#f6f6f3", "#111111", "#666666", "#111111", "#e4e4df", "#f6f6f3", "#111111", "#ffffff"], L: { bad: "#c2007c" } },
   simple: { n: "Simple", dark: true },   // Plain phone with no spiky letters, his ask
   fatfax: { n: "Fatfax", dark: true, tt: 1, pal: ["#000000", "#ffffff", "#5fdede", "#ffffff", "#1c1c3c", "#000000", "#ffff00", "#000000"], ok: "#00ff00", bad: "#ff5a5a", mid: "#ffff00", palL: ["#ffffff", "#000000", "#00577f", "#000000", "#dcdcf5", "#ffffff", "#0000ff", "#ffffff"], L: { ok: "#08780f", bad: "#c00000", mid: "#8a5a00" } },
@@ -1494,8 +1587,10 @@ const LOOKS = {
   night: { n: "Night shift", dark: true, pal: ["#000000", "#ffffff", "#b0b0b0", "#ffffff", "#262626", "#000000", "#ffffff", "#000000"], palL: ["#ffffff", "#000000", "#555555", "#000000", "#ececec", "#ffffff", "#000000", "#ffffff"] },
   zine: { n: "Zine", dark: false, pal: ["#000000", "#ffffff", "#b0b0b0", "#ffffff", "#262626", "#000000", "#ffffff", "#000000"], palL: ["#ffffff", "#000000", "#555555", "#000000", "#ececec", "#ffffff", "#000000", "#ffffff"] } };
 ["moon", "quiz"].forEach((k) => { LOOKS[k] = Object.assign({}, LOOKS.fatfax, LOOKS[k]); });
+["brick", "lp"].forEach((k) => { LOOKS[k] = Object.assign({ pal: LOOKS.plain.pal, palL: LOOKS.plain.palL, L: LOOKS.plain.L }, LOOKS[k]); });
 LOOKS.simple = Object.assign({}, LOOKS.plain, LOOKS.simple);
-let lookNow = store.get("look", "plain");
+if (!store.get("tidy1", false)) { store.set("tidy1", true); const l = store.get("look", "plain"); if (l) { store.set("oldlook", l); store.set("look", "brick"); store.set("lookmode", ""); } }   // 28 Dec: Brick phone is the one he loved, so everything starts on it once. The old pick is kept
+let lookNow = store.get("look", "brick");
 let lookMode = store.get("lookmode", "");   // "" = each look the way he picked it, or dark / light / auto. Per device too
 function lkDark() { return lookMode === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : lookMode ? lookMode === "dark" : LOOKS[LK()].dark; }
 function setLookMode(m) { lookMode = m; store.set("lookmode", m); applyTheme(); render(); beanDraw(); }
@@ -1512,6 +1607,99 @@ function lkMail(w) {                            // a client waiting for a reply:
   return '<div class="lk-ml" ' + (w.length === 1 ? 'data-a="thread" data-arg="' + esc(x.id) + '"' : 'data-a="open" data-arg="inbox"') + ' role="button"><i></i><span class="ml"><span>' + esc(w.length === 1 ? "Reply to " + (x.name || x.client) : "Reply to " + w.length + " emails") + "</span><small>" +
     esc(w.length === 1 ? "Emailed you " + ago + (sub ? ": " + sub : "") : w.slice(0, 3).map((t) => t.name || t.client).join(", ") + (w.length > 3 ? " and " + (w.length - 3) + " more" : "")) + "</small></span></div>";
 }
+// ── 📟 The tidy looks (28 Dec): one layout, two skins: Brick phone and Light phone (he dropped the other six before they went live). Today / Clients / Refs / Fun / fitmum along the bottom, back top left, one kind of row.
+// l = light, d = dark: [page, words, faint words, card, line, header, header words, "needs you", its background, words on a card, faint words on a card]. ──
+const TD_AR = ["today", "clients", "refs", "fun", "fit"], TD_N = { today: "Today", clients: "Clients", refs: "Refs", fun: "Fun", fit: "fitmum" };
+const TDX = { brick: { l: ["#c3cfa0", "#17210f", "#2f3d1f", "transparent", "#17210f44", "transparent", "#17210f", "#c3cfa0", "#17210f", "#17210f", "#2f3d1f", "#d3deb2"], d: ["#131a0d", "#c3cfa0", "#93a072", "transparent", "#c3cfa03a", "transparent", "#c3cfa0", "#131a0d", "#c3cfa0", "#c3cfa0", "#93a072", "#222c18"] },
+  lp: { l: ["#efeeea", "#111111", "#5a5a56", "transparent", "#11111100", "transparent", "#111111", "#111111", "transparent", "#111111", "#5a5a56", "#efeeea"], d: ["#000000", "#ffffff", "#9d9d9d", "transparent", "#ffffff00", "transparent", "#ffffff", "#ffffff", "transparent", "#ffffff", "#9d9d9d", "#000000"] } };
+const TD_CASE = { today: "#24356b", clients: "#8c1f3b", refs: "#17604a", fun: "#a3470f", fit: "#4a2d7a" }, TD_CN = { "": "One per area", today: "Navy", clients: "Red", refs: "Green", fun: "Orange", fit: "Purple" };
+const TD = () => !!(LK() && LOOKS[LK()].td);
+const TD_CL = ["bookings", "client", "photo", "guests", "guest", "guestfree", "gscal", "gsmoney", "orders", "inbox", "thread", "mthread", "cal", "admin", "avail", "vouchers", "takings", "money", "flash", "story", "auto", "blead", "leads"];
+const tdArea = (k) => { if (!k) return "today"; if (TD_CL.includes(k)) return "clients"; const a = /^(rc|fr|qsl|pet|ref|areare)/.test(k) ? "ref" : lkArea(k)[0]; return a === "ref" ? "refs" : a === "fun" ? "fun" : a === "fit" ? "fit" : "today"; };
+const tdTop = () => stack.length ? stack[stack.length - 1].kind : "";
+const tdRoot = (w) => stack.length === 1 && ["bookings", "arearef", "areafun", "fit"].includes(w.kind);
+const tdName = (w) => { const n = w.kind === "arearef" ? "Refs" : w.kind === "areafun" ? "Fun" : w.kind === "inbox" ? "Email" : w.kind === "admin" ? "To sort" : winTitle(w); return String(n).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "") || n; };
+function tdPaint() {                            // the colours for the area he's in. They sit on <body>, over the look's own
+  const b = document.body, st = b.style, on = TD();
+  ["win", "face", "desk", "tx", "dim", "acc", "panel2", "line", "sel", "seltx", "ok", "bad", "mid", "mfbar", "card", "ctx", "cdim", "hd", "hdtx", "hot", "hotbg", "case", "srch", "ar"].forEach((k) => st.removeProperty("--" + k));
+  TD_AR.forEach((x) => b.classList.toggle("ta-" + x, false)); b.classList.toggle("tdhome", on && !stack.length && !pref("icons"));
+  if (!on) return;
+  const a = tdArea(tdTop()), dk = lkDark(), c = TDX[LK()][dk ? "d" : "l"], card = c[3] === "transparent" ? c[0] : c[3].slice(0, 7), cs = store.get("lkcase", "");
+  const V = { win: c[0], face: c[0], desk: c[0], tx: c[1], dim: c[2], acc: c[1], panel2: thMix(c[0], c[1], 0.1), line: c[4], sel: c[1], seltx: c[0], mfbar: c[0], card: c[3], ctx: c[9], cdim: c[10], hd: c[5], hdtx: c[6], hot: c[7], hotbg: c[8], srch: c[11] || c[3],
+    ok: c[1], bad: c[1], mid: c[1], case: TD_CASE[cs || a] || TD_CASE.today };
+  Object.keys(V).forEach((k) => st.setProperty("--" + k, V[k])); b.classList.add("ta-" + a);
+  const m = document.querySelector('meta[name="theme-color"]'), mc = LK() === "brick" ? V.case : c[0]; if (m && m.getAttribute("content") !== mc) m.setAttribute("content", mc);
+}
+function tdBar() {                              // the five words. Only touched when something on it changes
+  let el = $("tdb"); if (!el) { el = document.createElement("div"); el.id = "tdb"; $("tbar").appendChild(el); }
+  const a = tdArea(tdTop()), other = stack.length && a === "today", n = areaKeys("admin").flat().filter((k) => TD_CL.includes(k) && k !== "inbox").reduce((t, k) => t + areaBadge(k), 0);
+  const h = TD() ? TD_AR.map((x) => '<div class="n-' + x + (x === a ? " on" : "") + '" data-a="tdgo" data-arg="' + x + '" role="button" tabindex="0"' + (x === a && !other ? ' aria-current="page"' : "") + "><span>" + TD_N[x] + (x === "clients" && n ? "<b>" + n + "</b>" : "") + "</span></div>").join("") : "";
+  if (tdBar.last !== h) { tdBar.last = h; el.innerHTML = h; }
+}
+function tdGo(x) { menuOpen = false; stack = []; if (x === "today") { render(); window.scrollTo(0, 0); } else { open_({ clients: "bookings", refs: "arearef", fun: "areafun", fit: "fit" }[x]); if (x === "clients") markClientsSeen(); } }
+const tdLink = (tap, t) => '<span class="td-a" ' + tap + ' role="button" tabindex="0">' + t + "</span>";
+function tdHead(w) {
+  const prev = stack.length > 1 ? tdName(stack[stack.length - 2]) : "Today";
+  const r = w.kind === "bookings" ? tdLink('data-a="newclient"', "+ New") : w.kind === "inbox" ? tdLink('data-a="fold" data-arg="~mailf"', foldOn("~mailf") ? "Done" : "Search") : "";
+  return (tdRoot(w) ? "" : '<div class="td-bk" data-a="' + (stack.length > 1 ? "back" : "winx") + '" role="button" tabindex="0">‹ ' + esc(prev) + "</div>") + '<div class="td-hd"><h1 class="t">' + esc(tdName(w)) + "</h1>" + r + "</div>";
+}
+const tdRow = (tap, t, s, r, hot) => '<div class="li" ' + tap + ' role="button" tabindex="0"><span class="lab"><b>' + esc(t) + "</b>" + (s ? '<div class="dim">' + esc(s) + "</div>" : "") + "</span>" + (r ? '<span class="chip ' + (hot ? "bad" : "dim") + '">' + esc(r) + "</span>" : "") + "</div>";
+const tdFoot = () => '<div class="td-ft">' + tdLink('data-a="usefb" data-arg=""', "Something annoying?") + "</div>";
+function tdClientsTop() {                       // the other work screens, one tap from Clients
+  return '<div class="td-sub">' + [["inbox", "Email"], ["guests", "Guests"], ["orders", "Orders"], ["cal", "Calendar"], ["admin", "To sort"]].map((x) => { const n = areaBadge(x[0]); return tdLink('data-a="open" data-arg="' + x[0] + '"', x[1] + (n ? " <b>" + n + "</b>" : "")); }).join("") + "</div>";
+}
+function tdLight(td) {                          // the Light phone home: the time, a few words, today's jobs as plain lines. No bar, no boxes
+  const n = areaKeys("admin").flat().filter((k) => TD_CL.includes(k) && k !== "inbox").reduce((t, k) => t + areaBadge(k), 0), d = new Date(), G = glData(), w = store.get("wx", null), cs = commuteSay(w), per = ["", " this week", " in all"][G.m];
+  const word = (x, t, c) => '<div class="lp-w" data-a="' + (x === "apps" || x === "todo" ? "open" : "tdgo") + '" data-arg="' + x + '" role="button" tabindex="0">' + t + (c ? "<i>" + c + "</i>" : "") + "</div>";
+  setTimeout(glanceLoad, 0); setTimeout(wxLoad, 0);
+  return '<div class="tdh lp"><div class="lp-t"><span data-lkc></span></div><div class="lp-m"><div>' + word("todo", "To do") + word("clients", "Clients", n) + word("refs", "Refs") + word("fun", "Fun") + word("fit", "fitmum") + word("apps", "All apps") + '</div><div><div class="lp-d">' + esc(d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }).replace(",", "")) + '</div><div class="lk-td">' + td + '</div><div class="lp-n">' +
+    tdLink('data-a="glflip"', esc(G.subs[G.m] + " subs" + per)) + tdLink('data-a="glflip"', esc(G.zips[G.m] + " zips" + per)) + (w ? tdLink('data-a="wxre"', Math.round(w.t) + "°" + (w.rain != null ? ", rain " + Math.round(w.rain) + "%" : "")) : "") + tdLink('data-a="glcommute"', esc(G.wd + " " + (cs[1] === "–" ? "mph" : cs[1].toLowerCase()) + (cs[0] === "From work" ? " home" : ""))) +
+    '</div></div></div><div class="td-ft"><span data-tds data-a="reload" role="button"></span>' + tdLink('data-a="open" data-arg="outbox" data-tdo style="display:none"', "") + tdLink('data-a="open" data-arg="settings"', "Settings") + "</div></div>";
+}
+function tdHome() {
+  const d = new Date(), iso = todayISO(), day = d.toLocaleDateString("en-GB", { weekday: "long" }) + " " + d.getDate();
+  let td = t3Card().replace(/">([○✓]) (?:[☕🖋]\uFE0F? )?/gu, (m, c) => '"><i class="ck' + (c === "✓" ? " on" : "") + '"></i><span class="tx">').replace(/(<span class="tx">[^<]*)<\/div>/g, "$1</span></div>");
+  const job = ((/<b>✅ Today: \S+ ([^<]*)<\/b>/u.exec(td) || [])[1] || "").toLowerCase();
+  if (LK() === "lp") return tdLight(td);
+  const nx = D ? live().filter((r) => r.iso && r.iso >= iso && !r.cancelled && !(r.iso === iso && r.paid)).sort((a, b) => a.iso === b.iso ? String(a.time).localeCompare(String(b.time)) : a.iso < b.iso ? -1 : 1)[0] : null;
+  const nd = nx ? daysBetween(iso, nx.iso) : 0, ord = Number(ordN()) || 0, need = areaBadge("admin"), G = glData();
+  setTimeout(glanceLoad, 0); setTimeout(wxLoad, 0);
+  const w = store.get("wx", null), wc = w && (WX_CODES.find((x) => w.code <= x[0]) || WX_CODES[WX_CODES.length - 1]), cs = commuteSay(w), per = ["", " this week", " in all"][G.m];
+  const num = (tap, v, l) => "<div " + tap + ' role="button" tabindex="0"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>";
+  const nums = '<div class="td-n">' + num('data-a="glflip"', G.subs[G.m], "subs" + per) + num('data-a="glflip"', G.zips[G.m], "zips" + per) + (w ? num('data-a="wxre"', Math.round(w.t) + "°", w.rain != null ? "rain " + Math.round(w.rain) + "%" : wc[2].toLowerCase()) : "") + num('data-a="glcommute"', G.wd, cs[1] === "–" ? "mph" : cs[1].toLowerCase().replace(" from the", "") + (cs[0] === "From work" ? " home" : "")) + "</div>";
+  const todo = '<div><div class="h td-h"><span data-a="open" data-arg="todo" role="button">To do' + (job && job !== "off" ? " · " + esc(job) : "") + "</span>" + tdLink('data-a="open" data-arg="todo"', "+ Add") + "</div>" + '<div class="lk-td">' + td + "</div></div>";
+  const side = "<div>" + (nx ? '<div class="h">' + (nd ? "Next client" : "Today's client") + '</div><div class="lv sunk">' + tdRow('data-a="client" data-id="' + esc(nx.id) + '"', nx.first || nx.name, (nd ? new Date(nx.iso + "T12:00").toLocaleDateString("en-GB", nd < 7 ? { weekday: "long" } : { weekday: "short", day: "numeric", month: "short" }) + ", " : "") + (nx.time || "") + (nx.pkg ? ". " + nx.pkg.charAt(0).toUpperCase() + nx.pkg.slice(1) : ""), nd ? nd === 1 ? "tomorrow" : nd + " days" : "today", !nd) + "</div>" : "") +
+    (need || ord ? '<div class="h">Needs you</div><div class="lv sunk">' + (need ? tdRow('data-a="open" data-arg="admin"', need === 1 ? "1 client thing to sort" : need + " client things to sort", "", "Sort", 1) : "") + (ord ? tdRow('data-a="open" data-arg="orders"', ord === 1 ? "1 order to post" : ord + " orders to post", "", "Post", 1) : "") + "</div>" : "") + nums + "</div>";
+  return '<div class="tdh"><div class="td-hd"><h1 class="t">' + esc(day) + "</h1>" + tdLink('data-a="open" data-arg="apps"', "All apps") + '</div><div class="td-main">' + todo + side + '</div><div class="td-ft"><span data-tds data-a="reload" role="button"></span>' + tdLink('data-a="open" data-arg="outbox" data-tdo style="display:none"', "") + tdLink('data-a="open" data-arg="settings"', "Settings") + "</div></div>";
+}
+function winApps() {                            // every app, in its area. The Start menu for these looks
+  const row = (k) => { const a = areaApp(k), n = areaBadge(k); return '<div class="li" ' + areaTap(k) + ' role="button" tabindex="0"><span class="lab"><b>' + esc(k === "inbox" ? "Email" : k === "admin" ? "To sort" : a[2]) + "</b></span>" + (n ? '<span class="chip bad">' + n + "</span>" : "") + "</div>"; };
+  const box = (t, l) => l.length ? '<div class="h">' + t + '</div><div class="lv sunk td-2">' + l.join("") + "</div>" : "", ad = areaKeys("admin").flat(), cl = ad.filter((k) => TD_CL.includes(k)), rest = ad.filter((k) => !TD_CL.includes(k)), ph = SHELL ? paMenu() : "";
+  return box("Clients", cl.map(row)) + box("Today and planning", rest.map(row)) + box("Refs", areaKeys("ref").flat().map(row)) + box("Fun", areaKeys("fun").flat().concat(areaKeys("fit").flat()).map(row)) + (ph ? '<div class="h">Phone apps</div><div class="lv sunk td-ph">' + ph + "</div>" : "") +
+    box("This app", [tdRow('data-a="open" data-arg="settings"', "Settings"), tdRow('data-a="usefb" data-arg=""', "Something annoying?"), tdRow('data-a="reload"', "Sync now")].concat(beanHidden() ? [tdRow('data-a="beanback"', "Bring " + BEAN.name + " back")] : []));
+}
+function tdMail() {                             // Email: the boxes, Good Soup and search all sit behind one word at the top
+  const on = foldOn("~mailf"), box = (MAIL_TABS.find((x) => x[0] === mailTab) || ["", ""])[1].replace(/^\S+ (?=\w)/, ""), pill = (a, k, t, sel) => '<span class="' + (sel ? "on" : "") + '" data-a="' + a + '" data-arg="' + k + '" role="button">' + t + "</span>";
+  const btn = '<button class="btn raised main td-fix" data-a="mailnew">New email</button>';
+  if (!on) return btn + (mailProf === "gs" || (mailTab !== "clients" && mailTab !== "guests") ? '<div class="td-where" data-a="fold" data-arg="~mailf">' + (mailProf === "gs" ? "Good Soup" : "Fat Mum") + ", " + (mailTab === "search" ? "search" : esc(box.toLowerCase())) + "</div>" : "");
+  return btn + '<div class="mtabs mwrap">' + pill("mailprof", "fm", "Fat Mum", mailProf === "fm") + pill("mailprof", "gs", "Good Soup", mailProf === "gs") + '</div><div class="mtabs mwrap">' + MAIL_TABS.filter((x) => mailProf === "fm" ? x[0] !== "guests" : x[0] !== "clients").map((x) => pill("mailbox", x[0], x[0] === "search" ? "Search" : x[1].replace(/^\S+ (?=\w)/, ""), mailTab === x[0])).join("") + pill(mailTab === "clients" ? "inboxrefresh" : "mailrefresh", "", "Check now", false) + "</div>";
+}
+const TD_EMO = /^(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]\uFE0F?(?:\u200D[\p{Extended_Pictographic}]\uFE0F?)*[\s\u00A0]*)+(?=[\p{L}\p{N}£+＋])/u;
+function tdTidy() {                             // after a redraw: group names go above their card, and the little emoji come off headings, buttons and rows. Only what's on screen, nothing saved
+  const m = $("main"); if (!m || tdTidy.last === setMain.last && tdTidy.look === LK()) return; tdTidy.last = setMain.last; tdTidy.look = LK();
+  if (document.body.classList.contains("podfull")) return;
+  m.querySelectorAll(".win .lv>.grp:first-child").forEach((g) => { g.className = "h grp"; g.parentNode.parentNode.insertBefore(g, g.parentNode); });
+  m.querySelectorAll(".win .li>.ico").forEach((i) => { if (!i.querySelector("img:not(.px-ico),canvas") && !/[★●]/.test(i.textContent)) i.classList.add("off"); });
+  m.querySelectorAll(".win .h,.win .btn,.win .fold-h .lab,.win .li>.lab,.win .fit-tabs span,.win .mtabs span,.win .tabs *,.win summary").forEach((e) => { if (e.closest(".mp,.rx-mag")) return; for (const n of e.childNodes) { if (n.nodeType !== 3 || !n.data.trim()) continue; const t = n.data.replace(TD_EMO, ""); if (t !== n.data && t.trim()) n.data = t; break; } });
+}
+function tdAfter() {
+  document.body.classList.toggle("td", TD()); tdPaint(); tdBar(); if (!TD()) return;
+  tdTidy();
+  const s = document.querySelector("[data-tds]"), y = $("sync").textContent, t = y ? y.charAt(0).toUpperCase() + y.slice(1) + " · Sync" : "Sync"; if (s && s.textContent !== t) s.textContent = t;
+  const o = document.querySelector("[data-tdo]"), n = outbox.length + failed.length; if (o) { o.style.display = n ? "" : "none"; const u = failed.length ? failed.length + " didn't send" : n + " waiting to send"; if (o.textContent !== u) o.textContent = u; }
+  tdMsg();
+}
+const tdMsg = () => { const t = $("sync").textContent; document.body.classList.toggle("tdmsg", TD() && !!t && !/updated |^TEST/.test(t)); };
 let lkWas = null;
 function lkWords(k) {                           // the four words, or what's inside Reference while it's open
   const on = foldOn("~ref"), tt = LOOKS[k].tt, sp = k === "night" || k === "zine" ? " sp" : "";
@@ -1523,6 +1711,7 @@ function lkWords(k) {                           // the four words, or what's ins
   return AREAS.map((A, i) => row(A[0], A[0] === "ref" ? refTap : A[0] === "fit" ? areaTap("fit") : 'data-a="open" data-arg="area' + A[0] + '"', k === "night" || k === "zine" || k === "plain" ? A[2].replace(" and clients", "") : A[2], areaCount(A[0]), "", i, (i + 2) * 100)).join("");
 }
 function lkHome() {
+  if (TD()) return tdHome();
   const k = LK() === "simple" ? "plain" : LK(), d = new Date(), tt = LOOKS[k].tt;
   const td = '<div class="lk-td">' + t3Card().replace(/">([○✓]) (?:[☕🖋]\uFE0F? )?/gu, (m, c) => '"><i class="ck' + (c === "✓" ? " on" : "") + '"></i><span class="tx">').replace(/(<span class="tx">[^<]*)<\/div>/g, "$1</span></div>").replace("<b>✅ ", "<b>").replace(/<b>Today: \S+ /u, "<b>Today: ") + "</div>", job = (/<b>Today: ([^<]*)<\/b>/.exec(td) || [])[1] || "", all = td.split('class="ck').length - 1, got = td.split('class="ck on').length - 1;
   const lg = T3LOG[todayISO()], done = !!(lg && lg.n && lg.d >= lg.n), fell = done && lkWas === false; lkWas = done;
@@ -1544,7 +1733,9 @@ function lkHome() {
     zine: () => words + '<div class="lk-low">' + td + nums + clock + foot + "</div>" };
   return '<div class="lkh lkh-' + k + '">' + H[k]() + "</div>";
 }
-function lkAfter() {                            // the clock is filled in here, so a new minute never redraws the page under his finger
+function lkAfter() {
+  tdAfter();
+  // the clock is filled in here, so a new minute never redraws the page under his finger
   const home = !stack.length && !!LK() && !pref("icons"), d = new Date(), t = pad(d.getHours()) + ":" + pad(d.getMinutes());
   document.body.classList.toggle("athome", home && !SHELL);
   if (home) document.querySelectorAll("[data-lkc]").forEach((e) => { if (e.textContent !== t) e.textContent = t; });
@@ -1552,7 +1743,11 @@ function lkAfter() {                            // the clock is filled in here, 
 document.addEventListener("pointerdown", (e) => { const w = e.target.closest && e.target.closest(".lk-w"); if (w) w.classList.add("hot"); });
 ["pointerup", "pointercancel"].forEach((n) => document.addEventListener(n, () => setTimeout(() => document.querySelectorAll(".lk-w.hot").forEach((x) => x.classList.remove("hot")), n === "pointerup" ? 250 : 0)));
 function lookSettings() {
-  return '<div class="h" style="margin-top:0">Look</div><div class="lk-pick">' + Object.keys(LOOKS).concat("").map((k) => '<button class="btn raised' + (LK() === k ? " on" : "") + '" data-a="look" data-arg="' + k + '">' + (k ? LOOKS[k].n : "How it was") + "</button>").join("") + "</div>" + (LK() ? '<div class="lk-pick lk-mode">' + [["dark", "Dark"], ["light", "Light"], ["auto", "Match device"]].map((x) => '<button class="btn raised' + ((lookMode || (lkDark() ? "dark" : "light")) === x[0] ? " on" : "") + '" data-a="lookmode" data-arg="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" : "") + '<div class="dim" style="margin-bottom:var(--s3)">Each device keeps its own look.' + (LK() ? " Pick How it was to get Windows 95, MF and the colours back." : "") + "</div>";
+  const btn = (k) => '<button class="btn raised' + (LK() === k ? " on" : "") + '" data-a="look" data-arg="' + k + '">' + (k ? LOOKS[k].n : "How it was") + "</button>", ks = Object.keys(LOOKS), old = ks.filter((k) => !LOOKS[k].td).concat(""), cs = store.get("lkcase", "");
+  return '<div class="h" style="margin-top:0">Look</div><div class="lk-pick">' + ks.filter((k) => LOOKS[k].td).map(btn).join("") + "</div>" +
+    (LK() ? '<div class="lk-pick lk-mode">' + [["dark", "Dark"], ["light", "Light"], ["auto", "Match device"]].map((x) => '<button class="btn raised' + ((lookMode || (lkDark() ? "dark" : "light")) === x[0] ? " on" : "") + '" data-a="lookmode" data-arg="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" : "") +
+    (LK() === "brick" ? '<div class="h">Case colour</div><div class="lk-pick lk-case">' + Object.keys(TD_CN).map((k) => '<button class="btn raised' + (cs === k ? " on" : "") + '" data-a="lookcase" data-arg="' + k + '">' + TD_CN[k] + "</button>").join("") + "</div>" : "") +
+    fold("~oldlooks", "Older looks", '<div class="lk-pick" style="margin-top:var(--s2)">' + old.map(btn).join("") + "</div>", { open: !TD() }) + '<div class="dim" style="margin:var(--s2) 0 var(--s3)">Each device keeps its own look.</div>';
 }
 function MF() { return !LK() && pref("style") === "mf"; }
 function applyTheme() {
@@ -2163,8 +2358,8 @@ function threadRow(x) {
 }
 function winClientInbox() {
   const d = inboxData();
-  let h = '<div class="row" style="margin-top:0"><button class="btn raised" data-a="inboxrefresh">↻ Check for new emails</button></div>';
-  if (!d) return h + '<div class="card sunk" style="margin-top:var(--s2)">Your client emails show up here after the first check (tap ↻), or within 10 minutes.</div>';
+  let h = TD() ? "" : '<div class="row" style="margin-top:0"><button class="btn raised" data-a="inboxrefresh">↻ Check for new emails</button></div>';
+  if (!d) return h + '<div class="card sunk" style="margin-top:var(--s2)">Your client emails show up here after the first check (' + (TD() ? 'Search, then Check now' : 'tap ↻') + '), or within 10 minutes.</div>';
   const all = d.threads || [], wait = waitingThreads(0), rest = all.filter((x) => !wait.includes(x));
   if (wait.length) h += '<div class="h bad">Needs a reply (' + wait.length + ")</div>" + '<div class="lv sunk">' + wait.map(threadRow).join("") + "</div>";
   h += '<div class="h">Recent</div>' + (rest.length ? '<div class="lv sunk">' + rest.map(threadRow).join("") + "</div>" : '<div class="dim">Nothing else.</div>');
@@ -2227,6 +2422,7 @@ function mailProfs() {
   return '<div class="mtabs mwrap mprof">' + [["fm", "💀 Fat Mum"], ["gs", "🍲 Good Soup" + (gsUn ? " <b>" + gsUn + "</b>" : "")]].map((x) => '<span class="' + (mailProf === x[0] ? "on" : "") + '" data-a="mailprof" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>";
 }
 function mailTabs() {
+  if (TD()) return tdMail();
   return mailProfs() + '<div class="mtabs mwrap">' + MAIL_TABS.filter((x) => mailProf === "fm" ? x[0] !== "guests" : x[0] !== "clients").map((x) => '<span class="' + (mailTab === x[0] ? "on" : "") + '" data-a="mailbox" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + "</div>" +
     '<div class="row" style="margin-top:var(--s2)"><button class="btn raised" data-a="mailnew">✏️ New email</button><button class="btn raised" data-a="mailrefresh">↻</button></div>';
 }
@@ -11591,10 +11787,12 @@ function useFeedback(type) {
 function winTitle(w) {
   if (w.hub && HUBS[w.hub]) return HUBS[w.hub][0] + " " + HUBS[w.hub][1];
   if (w.kind === "refs" && w.arg === "pics") return "My pictures";
+  if (w.kind === "arearef") return "Reference";
   if (/^area/.test(w.kind)) return AREAS.find((A) => "area" + A[0] === w.kind)[2];
   if (w.kind === "gscal") return "Good Soup calendar";
   if (w.kind === "gsmoney") return "Good Soup money";
   if (w.kind === "eis") return "Choose my 3";
+  if (w.kind === "apps") return "All apps";
   if (w.kind === "news") return "Newsletter";
   if (w.kind === "mv") return "Music videos";
   if (w.kind === "papp") return paLabel(w.arg);
@@ -11959,7 +12157,7 @@ function render() {
     const wkey = w.kind + "|" + w.arg, keep = render.lastKey === wkey && !render.noKeep ? fieldSnapshot() : null;
     render.lastKey = wkey; render.noKeep = false;
     scrSave();
-    setMain('<div class="win raised"><div class="title"' + lkTitle(w) + '>' + (stack.length > 1 ? '<button class="btn raised tb" data-a="back" aria-label="Back">←</button>' : "") +
+    setMain(TD() ? '<div class="win raised" data-k="' + esc(w.kind) + '">' + tdHead(w) + '<div class="body">' + body + (podOn ? "" : tdFoot()) + "</div></div>" : '<div class="win raised"><div class="title"' + lkTitle(w) + '>' + (stack.length > 1 ? '<button class="btn raised tb" data-a="back" aria-label="Back">←</button>' : "") +
       '<span class="t">' + esc(winTitle(w)) + '</span><button class="btn raised tb" data-a="usefb" data-arg="" aria-label="Something annoying, or something you wish it could do">🙄</button><button class="btn raised tb" data-a="winx" aria-label="Close">✕</button></div><div class="body">' + body + "</div></div>");
     if (keep) fieldRestore(keep);
     useScan();
@@ -11991,11 +12189,12 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, orders: winOrders, posts: winPosts, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, fit: winFit, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, mv: winMv, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, areaart: () => winArea("art"), areaadmin: () => winArea("admin"), areafun: () => winArea("fun"), qsl: winQsl, pets: winPets, pet: winPet, rccard: winRcCard, rclist: winRcList, rcbpick: winRcPick, rcboard: winRcBoard, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
+    snail: winSnail, orders: winOrders, posts: winPosts, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, fit: winFit, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, mv: winMv, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, areaart: () => winArea("art"), areaadmin: () => winArea("admin"), areafun: () => winArea("fun"), arearef: () => winArea("ref"), apps: winApps, qsl: winQsl, pets: winPets, pet: winPet, rccard: winRcCard, rclist: winRcList, rcbpick: winRcPick, rcboard: winRcBoard, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
-  const s = stage(r);
+  const s = stage(r), go = (arg, t) => '<span class="chip bad" data-a="step" data-id="' + esc(r.id) + '" data-arg="' + arg + '" role="button">' + t + "</span>";
+  if (TD() && !r.paid && tdTop() !== "client" && r.email && (s === "book" || (s === "new" && !r.tbc))) return s === "new" ? go("inv", "Send invoice") : go("book", "Send invite");   // the word on the right does the job
   if (r.paid) return '<span class="chip ok">✓ paid</span>';
   if (s === "expired" || s === "new") return '<span class="chip bad">' + (s === "new" ? "new" : "hold over") + "</span>";
   if (s === "deposit") return '<span class="chip mid">no deposit</span>';
@@ -12097,7 +12296,7 @@ function winBookings() {
     const cut = !sh && g.length > 4 && !foldOn("~cl" + st) ? g.slice(0, 3) : g;
     return '<div class="lv sunk" style="margin-bottom:var(--s3)"><div class="grp">' + esc(label) + " (" + g.length + ")</div>" + cut.map((r) => clientRow(r, true)).join("") + (!sh && g.length > 4 ? '<div class="li" data-a="fold" data-arg="~cl' + st + '" role="button" tabindex="0"><span class="lab link" style="margin:0">' + (cut === g ? "Show fewer" : "Show all " + g.length) + "</span></div>" : "") + "</div>";
   }).join("");
-  return '<div class="cq-row">' + search + '<button class="btn raised" data-a="newclient" aria-label="New client">＋</button></div>' + (out || '<div class="card sunk">' + (q ? "Nobody matches that." : "No bookings yet.") + "</div>");
+  return (TD() ? tdClientsTop() : "") + '<div class="cq-row">' + (TD() ? search.replace("🔎 ", "") : search) + '<button class="btn raised" data-a="newclient" aria-label="New client">＋</button></div>' + (out || '<div class="card sunk">' + (q ? "Nobody matches that." : "No bookings yet.") + "</div>");
 }
 
 // directions line: "✓ sent 10:31" / "auto at 10:30" / why not
@@ -12347,7 +12546,7 @@ async function gcalLoad(ym) {
     gcal[ym] = r;
     const keep = Object.keys(gcal).sort().reverse().slice(0, 6); Object.keys(gcal).forEach((k) => { if (!keep.includes(k)) delete gcal[k]; });
     store.set("gcal", gcal);
-  } catch (e) { if (!(e instanceof NetErr)) setStatus("⚠ calendar: " + e.message); }
+  } catch (e) { if (!(e instanceof NetErr)) setStatus("⚠ calendar: " + e.message); setTimeout(() => { gcalBusy[ym] = false; }, 6e4); return; }   // no signal: wait a minute before asking again, it used to ask non-stop
   gcalBusy[ym] = false; render();
 }
 function gcalFor(ym) { const g = gcal[ym]; if (!g || Date.now() - g.at > 3e5) gcalLoad(ym); return g; }
@@ -12565,7 +12764,7 @@ function setting(name, value, label) {             // switches, wording, story l
 const PRI = { 5: "#a00000", 4: "#d97a1f", 3: "#1d3fbf", 2: "#888", 1: "#888" };
 function taskRow(x, v, plain) {                // plain: the MF home's list, no emojis (11 Dec)
   const key = x.id != null ? x.id : x.cid, iso = todayISO(), proj = v && v.projects.find((p) => p.id === x.project);
-  const bits = [], E = (e) => plain ? "" : e + " ";
+  const bits = [], E = (e) => plain || TD() ? "" : e + " ";
   if (x.due) bits.push('<span class="' + (x.due < iso && !x.done ? "bad" : "") + '">' + E("📅") + esc(niceDay(x.due)) + "</span>");
   if (x.time) bits.push(E("⏰") + esc(x.time));
   if (proj) bits.push('<span style="color:' + esc(proj.colour) + '"># ' + esc(proj.name) + "</span>");
@@ -12686,7 +12885,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("7082c20d80") ? "app 7082c20d80" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("e4ac321cd5") ? "app e4ac321cd5" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -13648,6 +13847,8 @@ document.addEventListener("click", async (e) => {
   else if (a === "thpick") setPref("theme", arg);
   else if (a === "thmode") setPref("thmode", arg);
   else if (a === "look") setLook(arg);
+  else if (a === "tdgo") tdGo(arg);
+  else if (a === "lookcase") { store.set("lkcase", arg); render(); }
   else if (a === "lookmode") setLookMode(arg);
   else if (a === "thstyle") { setPref("style", arg); window.scrollTo(0, 0); }
   else if (a.startsWith("nws")) nwsAct(a, arg);
