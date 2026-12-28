@@ -1655,12 +1655,13 @@ const tdFoot = () => '<div class="td-ft">' + tdLink('data-a="usefb" data-arg=""'
 function tdClientsTop() {                       // the other work screens, one tap from Clients
   return '<div class="td-sub">' + [["inbox", "Email"], ["guests", "Guests"], ["orders", "Orders"], ["cal", "Calendar"], ["admin", "To sort"]].map((x) => { const n = areaBadge(x[0]); return tdLink('data-a="open" data-arg="' + x[0] + '"', x[1] + (n ? " <b>" + n + "</b>" : "")); }).join("") + "</div>";
 }
+const tdWind = (w) => ["to", "from"].map((x) => [x === "to" ? "w: " : "h: ", commuteSay(w, x)[1]]).filter((x) => x[1] !== "–").map((x) => x[0] + (/^Barely/.test(x[1]) ? "calm" : x[1].toLowerCase().replace("side wind from the", "side")));   // w: riding to work, h: riding home, both at once
 function tdLight(td) {                          // the Light phone home: the time, a few words, today's jobs as plain lines. No bar, no boxes
   const n = areaKeys("admin").flat().filter((k) => TD_CL.includes(k) && k !== "inbox").reduce((t, k) => t + areaBadge(k), 0), d = new Date(), G = glData(), w = store.get("wx", null), cs = commuteSay(w), per = ["", " this week", " in all"][G.m];
   const word = (x, t, c) => '<div class="lp-w" data-a="' + (x === "apps" || x === "todo" ? "open" : "tdgo") + '" data-arg="' + x + '" role="button" tabindex="0">' + t + (c ? "<i>" + c + "</i>" : "") + "</div>";
   setTimeout(glanceLoad, 0); setTimeout(wxLoad, 0);
   return '<div class="tdh lp"><div class="lp-t"><span data-lkc></span></div><div class="lp-m"><div>' + word("todo", "To do") + word("clients", "Clients", n) + word("refs", "Refs") + word("fun", "Fun") + word("fit", "fitmum") + word("apps", "All apps") + '</div><div><div class="lp-d">' + esc(d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }).replace(",", "")) + '</div><div class="lk-td">' + td + '</div><div class="lp-n">' +
-    tdLink('data-a="glflip"', esc(G.subs[G.m] + " subs" + per)) + tdLink('data-a="glflip"', esc(G.zips[G.m] + " zips" + per)) + (w ? tdLink('data-a="wxre"', Math.round(w.t) + "°" + (w.rain != null ? ", rain " + Math.round(w.rain) + "%" : "")) : "") + tdLink('data-a="glcommute"', esc(G.wd + " " + (cs[1] === "–" ? "mph" : cs[1].toLowerCase()) + " " + cs[0].toLowerCase())) +
+    tdLink('data-a="glflip"', esc(G.subs[G.m] + " subs" + per)) + tdLink('data-a="glflip"', esc(G.zips[G.m] + " zips" + per)) + (w ? tdLink('data-a="wxre"', Math.round(w.t) + "°" + (w.rain != null ? ", rain " + Math.round(w.rain) + "%" : "")) : "") + tdLink('data-a="wxre"', esc(G.wd + " mph" + tdWind(w).map((x) => ", " + x).join(""))) +
     '</div></div></div><div class="td-ft"><span data-tds data-a="reload" role="button"></span>' + tdLink('data-a="open" data-arg="outbox" data-tdo style="display:none"', "") + tdLink('data-a="open" data-arg="settings"', "Settings") + "</div></div>";
 }
 function tdHome() {
@@ -1673,7 +1674,7 @@ function tdHome() {
   setTimeout(glanceLoad, 0); setTimeout(wxLoad, 0);
   const w = store.get("wx", null), wc = w && (WX_CODES.find((x) => w.code <= x[0]) || WX_CODES[WX_CODES.length - 1]), cs = commuteSay(w), per = ["", " this week", " in all"][G.m];
   const num = (tap, v, l) => "<div " + tap + ' role="button" tabindex="0"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>";
-  const nums = '<div class="td-n">' + num('data-a="glflip"', G.subs[G.m], "subs" + per) + num('data-a="glflip"', G.zips[G.m], "zips" + per) + (w ? num('data-a="wxre"', Math.round(w.t) + "°", w.rain != null ? "rain " + Math.round(w.rain) + "%" : wc[2].toLowerCase()) : "") + num('data-a="glcommute"', G.wd, cs[1] === "–" ? "mph" : cs[1].toLowerCase().replace(" from the", "")).replace(/<\/div>$/, "<span>" + cs[0].toLowerCase() + "</span></div>") + "</div>";
+  const nums = '<div class="td-n">' + num('data-a="glflip"', G.subs[G.m], "subs" + per) + num('data-a="glflip"', G.zips[G.m], "zips" + per) + (w ? num('data-a="wxre"', Math.round(w.t) + "°", w.rain != null ? "rain " + Math.round(w.rain) + "%" : wc[2].toLowerCase()) : "") + num('data-a="wxre"', G.wd, tdWind(w)[0] || "mph").replace(/<\/div>$/, "<span>" + esc(tdWind(w)[1] || "") + "</span></div>") + "</div>";
   if (tdPlain()) {
     const left = td.split('class="ck').length - td.split('class="ck on').length, cn = areaKeys("admin").flat().filter((k) => TD_CL.includes(k) && k !== "inbox").reduce((t, k) => t + areaBadge(k), 0);
     const row = (x, t, c) => '<div class="tl-w" data-a="' + (x === "apps" || x === "todo" ? "open" : "tdgo") + '" data-arg="' + x + '" role="button" tabindex="0"><span>' + t + "</span>" + (c ? "<b>" + c + "</b>" : "") + "</div>";
@@ -12105,8 +12106,8 @@ function glanceLoad() {
 }
 // his ride: E17 → N16 runs about 245° (west-south-west), home is the other way. Tap the row to switch to / from work
 const COMMUTE_TO = 245;
-function commuteSay(w) {
-  const from = store.get("commute", "to") === "from", lab = from ? "From work" : "To work";
+function commuteSay(w, way) {
+  const from = (way || store.get("commute", "to")) === "from", lab = from ? "From work" : "To work";
   const h = new Date().getHours(), dir = w && w.hd && w.hd.length ? w.hd[Math.min(h, w.hd.length - 1)] : null, sp = w && w.hs && w.hs.length ? w.hs[Math.min(h, w.hs.length - 1)] : null;
   let say = "–";
   if (dir != null) {
@@ -12898,7 +12899,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("31f12d92d2") ? "app 31f12d92d2" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("32fb23f68e") ? "app 32fb23f68e" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
