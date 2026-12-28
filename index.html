@@ -687,6 +687,11 @@ body.mf.td.lk-lp.lk-lp.lk-lp.lk-lp.lk-lp .win .inp,body.mf.td.lk-lp.lk-lp.lk-lp.
 body.td .win[data-k=client] .card .name{display:none}
 body.td .li [style*="#a00000"]{color:var(--bad)!important;font-weight:600}
 body.td.shell.tdhome.lk-brick .td-hd{padding-top:calc(40px + env(safe-area-inset-top))}body.td.shell.tdhome.lk-lp #clock{left:0;right:0;text-align:center;font-size:19px;width:auto}body.shell .lp-t{visibility:hidden}
+/* brick phone home, just the list */
+body.td.tdlist #tdb{display:none}body.mf.td.lk-brick.tdlist #tbar{padding:0;min-height:0;border-top:0!important}body.td.lk-brick.tdlist{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.tl{max-width:560px}body.td .tl .td-main{display:block}.tl-l{border-top:3px solid var(--tx);margin-top:8px}.tl-w{display:flex;align-items:center;justify-content:space-between;min-height:64px;padding:0 8px;font-size:32px;line-height:1;cursor:pointer;border-bottom:1px solid var(--line);-webkit-tap-highlight-color:transparent}
+.tl-w b{font-size:var(--t2);background:var(--tx);color:var(--win);padding:5px 10px}.tl-w:active{background:var(--tx);color:var(--win)}.tl-w:active b{background:var(--win);color:var(--tx)}@media (hover:hover){.tl-w:hover{background:var(--tx);color:var(--win)}.tl-w:hover b{background:var(--win);color:var(--tx)}}
+@media (max-width:359px){.tl-w{min-height:48px;font-size:26px}.tl .td-n{padding-top:14px}.tl .td-ft{padding-top:6px}}
 </style></head><body>
 <div class="tbar raised" id="tbar">
   <button class="btn raised start" data-a="menu">🐀 Start</button>
@@ -1614,6 +1619,7 @@ const TDX = { brick: { l: ["#c3cfa0", "#17210f", "#2f3d1f", "transparent", "#172
   lp: { l: ["#efeeea", "#111111", "#5a5a56", "transparent", "#11111100", "transparent", "#111111", "#111111", "transparent", "#111111", "#5a5a56", "#efeeea"], d: ["#000000", "#ffffff", "#9d9d9d", "transparent", "#ffffff00", "transparent", "#ffffff", "#ffffff", "transparent", "#ffffff", "#9d9d9d", "#000000"] } };
 const TD_CASE = { today: "#24356b", clients: "#8c1f3b", refs: "#17604a", fun: "#a3470f", fit: "#4a2d7a" }, TD_CN = { "": "One per area", today: "Navy", clients: "Red", refs: "Green", fun: "Orange", fit: "Purple" };
 const TD = () => !!(LK() && LOOKS[LK()].td);
+const tdPlain = () => LK() === "brick" && !store.get("tdfull", false);   // Brick phone home is just the list and At a glance, unless he asks for the to-dos back in Settings
 const TD_CL = ["bookings", "client", "photo", "guests", "guest", "guestfree", "gscal", "gsmoney", "orders", "inbox", "thread", "mthread", "cal", "admin", "avail", "vouchers", "takings", "money", "flash", "story", "auto", "blead", "leads"];
 const tdArea = (k) => { if (!k) return "today"; if (TD_CL.includes(k)) return "clients"; const a = /^(rc|fr|qsl|pet|ref|areare)/.test(k) ? "ref" : lkArea(k)[0]; return a === "ref" ? "refs" : a === "fun" ? "fun" : a === "fit" ? "fit" : "today"; };
 const tdTop = () => stack.length ? stack[stack.length - 1].kind : "";
@@ -1622,7 +1628,7 @@ const tdName = (w) => { const n = w.kind === "arearef" ? "Refs" : w.kind === "ar
 function tdPaint() {                            // the colours for the area he's in. They sit on <body>, over the look's own
   const b = document.body, st = b.style, on = TD();
   ["win", "face", "desk", "tx", "dim", "acc", "panel2", "line", "sel", "seltx", "ok", "bad", "mid", "mfbar", "card", "ctx", "cdim", "hd", "hdtx", "hot", "hotbg", "case", "srch", "ar"].forEach((k) => st.removeProperty("--" + k));
-  TD_AR.forEach((x) => b.classList.toggle("ta-" + x, false)); b.classList.toggle("tdhome", on && !stack.length && !pref("icons"));
+  TD_AR.forEach((x) => b.classList.toggle("ta-" + x, false)); b.classList.toggle("tdhome", on && !stack.length && !pref("icons")); b.classList.toggle("tdlist", on && !stack.length && !pref("icons") && tdPlain());
   if (!on) return;
   const a = tdArea(tdTop()), dk = lkDark(), c = TDX[LK()][dk ? "d" : "l"], card = c[3] === "transparent" ? c[0] : c[3].slice(0, 7), cs = store.get("lkcase", "");
   const V = { win: c[0], face: c[0], desk: c[0], tx: c[1], dim: c[2], acc: c[1], panel2: thMix(c[0], c[1], 0.1), line: c[4], sel: c[1], seltx: c[0], mfbar: c[0], card: c[3], ctx: c[9], cdim: c[10], hd: c[5], hdtx: c[6], hot: c[7], hotbg: c[8], srch: c[11] || c[3],
@@ -1667,6 +1673,11 @@ function tdHome() {
   const w = store.get("wx", null), wc = w && (WX_CODES.find((x) => w.code <= x[0]) || WX_CODES[WX_CODES.length - 1]), cs = commuteSay(w), per = ["", " this week", " in all"][G.m];
   const num = (tap, v, l) => "<div " + tap + ' role="button" tabindex="0"><b>' + esc(v) + "</b><span>" + esc(l) + "</span></div>";
   const nums = '<div class="td-n">' + num('data-a="glflip"', G.subs[G.m], "subs" + per) + num('data-a="glflip"', G.zips[G.m], "zips" + per) + (w ? num('data-a="wxre"', Math.round(w.t) + "°", w.rain != null ? "rain " + Math.round(w.rain) + "%" : wc[2].toLowerCase()) : "") + num('data-a="glcommute"', G.wd, cs[1] === "–" ? "mph" : cs[1].toLowerCase().replace(" from the", "") + (cs[0] === "From work" ? " home" : "")) + "</div>";
+  if (tdPlain()) {
+    const left = td.split('class="ck').length - td.split('class="ck on').length, cn = areaKeys("admin").flat().filter((k) => TD_CL.includes(k) && k !== "inbox").reduce((t, k) => t + areaBadge(k), 0);
+    const row = (x, t, c) => '<div class="tl-w" data-a="' + (x === "apps" || x === "todo" ? "open" : "tdgo") + '" data-arg="' + x + '" role="button" tabindex="0"><span>' + t + "</span>" + (c ? "<b>" + c + "</b>" : "") + "</div>";
+    return '<div class="tdh tl"><div class="td-hd"><h1 class="t">' + esc(day) + '</h1></div><div class="td-main">' + '<div class="tl-l">' + row("todo", "To do", left) + row("clients", "Clients", cn) + row("refs", "Refs") + row("fun", "Fun") + row("fit", "fitmum") + row("apps", "All apps") + "</div>" + nums + '</div><div class="td-ft"><span data-tds data-a="reload" role="button"></span>' + tdLink('data-a="open" data-arg="outbox" data-tdo style="display:none"', "") + tdLink('data-a="open" data-arg="settings"', "Settings") + "</div></div>";
+  }
   const todo = '<div><div class="h td-h"><span data-a="open" data-arg="todo" role="button">To do' + (job && job !== "off" ? " · " + esc(job) : "") + "</span>" + tdLink('data-a="open" data-arg="todo"', "+ Add") + "</div>" + '<div class="lk-td">' + td + "</div></div>";
   const side = "<div>" + (nx ? '<div class="h">' + (nd ? "Next client" : "Today's client") + '</div><div class="lv sunk">' + tdRow('data-a="client" data-id="' + esc(nx.id) + '"', nx.first || nx.name, (nd ? new Date(nx.iso + "T12:00").toLocaleDateString("en-GB", nd < 7 ? { weekday: "long" } : { weekday: "short", day: "numeric", month: "short" }) + ", " : "") + (nx.time || "") + (nx.pkg ? ". " + nx.pkg.charAt(0).toUpperCase() + nx.pkg.slice(1) : ""), nd ? nd === 1 ? "tomorrow" : nd + " days" : "today", !nd) + "</div>" : "") +
     (need || ord ? '<div class="h">Needs you</div><div class="lv sunk">' + (need ? tdRow('data-a="open" data-arg="admin"', need === 1 ? "1 client thing to sort" : need + " client things to sort", "", "Sort", 1) : "") + (ord ? tdRow('data-a="open" data-arg="orders"', ord === 1 ? "1 order to post" : ord + " orders to post", "", "Post", 1) : "") + "</div>" : "") + nums + "</div>";
@@ -1746,6 +1757,7 @@ function lookSettings() {
   const btn = (k) => '<button class="btn raised' + (LK() === k ? " on" : "") + '" data-a="look" data-arg="' + k + '">' + (k ? LOOKS[k].n : "How it was") + "</button>", ks = Object.keys(LOOKS), old = ks.filter((k) => !LOOKS[k].td).concat(""), cs = store.get("lkcase", "");
   return '<div class="h" style="margin-top:0">Look</div><div class="lk-pick">' + ks.filter((k) => LOOKS[k].td).map(btn).join("") + "</div>" +
     (LK() ? '<div class="lk-pick lk-mode">' + [["dark", "Dark"], ["light", "Light"], ["auto", "Match device"]].map((x) => '<button class="btn raised' + ((lookMode || (lkDark() ? "dark" : "light")) === x[0] ? " on" : "") + '" data-a="lookmode" data-arg="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" : "") +
+    (LK() === "brick" ? '<div class="h">Home page</div><div class="lk-pick">' + [["", "Just the list"], ["1", "With to-dos"]].map((x) => '<button class="btn raised' + (tdPlain() === !x[0] ? " on" : "") + '" data-a="tdfull" data-arg="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" : "") +
     (LK() === "brick" ? '<div class="h">Case colour</div><div class="lk-pick lk-case">' + Object.keys(TD_CN).map((k) => '<button class="btn raised' + (cs === k ? " on" : "") + '" data-a="lookcase" data-arg="' + k + '">' + TD_CN[k] + "</button>").join("") + "</div>" : "") +
     fold("~oldlooks", "Older looks", '<div class="lk-pick" style="margin-top:var(--s2)">' + old.map(btn).join("") + "</div>", { open: !TD() }) + '<div class="dim" style="margin:var(--s2) 0 var(--s3)">Each device keeps its own look.</div>';
 }
@@ -12885,7 +12897,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("e4ac321cd5") ? "app e4ac321cd5" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("f591f9f8b7") ? "app f591f9f8b7" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -13848,6 +13860,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "thmode") setPref("thmode", arg);
   else if (a === "look") setLook(arg);
   else if (a === "tdgo") tdGo(arg);
+  else if (a === "tdfull") { store.set("tdfull", !!arg); render(); }
   else if (a === "lookcase") { store.set("lkcase", arg); render(); }
   else if (a === "lookmode") setLookMode(arg);
   else if (a === "thstyle") { setPref("style", arg); window.scrollTo(0, 0); }
