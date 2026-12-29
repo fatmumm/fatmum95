@@ -696,6 +696,51 @@ body.notch #gmini:not(.gmtab):not(.gmtile) .gm-c{gap:0}body.notch #gmini:not(.gm
 .tl{max-width:560px}body.td .tl .td-main{display:block}.tl-l{border-top:3px solid var(--tx);margin-top:8px}.tl-w{display:flex;align-items:center;justify-content:space-between;min-height:64px;padding:0 8px;font-size:32px;line-height:1;cursor:pointer;border-bottom:1px solid var(--line);-webkit-tap-highlight-color:transparent}
 .tl-w b{font-size:var(--t2);background:var(--tx);color:var(--win);padding:5px 10px}.tl-w:active{background:var(--tx);color:var(--win)}.tl-w:active b{background:var(--win);color:var(--tx)}@media (hover:hover){.tl-w:hover{background:var(--tx);color:var(--win)}.tl-w:hover b{background:var(--win);color:var(--tx)}}
 @media (max-width:359px){.tl-w{min-height:48px;font-size:26px}.tl .td-n{padding-top:14px}.tl .td-ft{padding-top:6px}}
+.tl-s{display:none}
+@media (max-width:759px){body.td.lk-brick.tdlist{padding-bottom:0}body.tdlist .tl{height:100vh;height:100dvh;min-height:480px;max-width:none;display:flex;flex-direction:column;margin:0}body.tdlist.hasgm .tl{height:calc(100dvh - 124px)}body.tdlist.hasgm.hastab .tl{height:calc(100dvh - 70px)}body.tdlist.hasgm #main{padding-bottom:124px}body.tdlist.hasgm.hastab #main{padding-bottom:70px}
+body.td.tdlist .tl .td-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0}body.tdlist .tl-l{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:4px}body.tdlist .tl-w{flex:1;min-height:0;padding:0 24px;font-size:31px}body.tdlist .tl-w:last-child{border-bottom:0}body.tdlist .tl-w>span{min-width:0;flex:1}
+body.tdlist .tl-s{display:block;font-size:14px;line-height:1.3;color:var(--dim);margin-top:4px;padding-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl-w:active .tl-s{color:inherit}
+body.td.tdlist .tl .td-n{background:var(--tx);color:var(--win);padding:9px 24px 2px;margin:0}body.td.tdlist .tl .td-n b{color:var(--win);line-height:1.1;font-size:23px}body.td.tdlist .tl .td-n span{color:var(--win)}
+body.td.tdlist .tl .td-ft{background:var(--tx);color:var(--win);padding:0 24px calc(12px + env(safe-area-inset-bottom));flex-wrap:nowrap}body.td.tdlist .tl .td-ft>*{color:var(--win);margin:0;padding:7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}body.td.tdlist .tl .td-ft>*:first-child{flex:1 1 0;min-width:0}body.td.tdlist .tl .td-ft{gap:14px}
+body.td.tdlist:not(.notch) .tl .td-ft{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+body.td.lk-brick .win>.body>.lv{margin-left:calc(-1*var(--pad));margin-right:calc(-1*var(--pad));padding-left:24px!important;padding-right:24px!important}body.td.lk-brick .win>.body>.lv>.li{min-height:62px}
+}
+@media (max-width:759px) and (max-height:620px){body.tdlist .tl-w{font-size:25px}body.tdlist .tl-s{font-size:12px;margin-top:1px}}
+.l2{position:fixed;left:0;right:0;top:0;bottom:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;background:var(--win);color:var(--tx);z-index:1}.l2::-webkit-scrollbar{display:none}body.hasgm .l2{bottom:96px}body.hasgm.hastab .l2{bottom:62px}
+.l2-p{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 24px) 40px calc(env(safe-area-inset-bottom) + 24px);text-align:center}
+.l2-w{flex:0 1 82px;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:31px;line-height:1;cursor:pointer;width:100%;position:relative;-webkit-tap-highlight-color:transparent}.l2-w:active{opacity:.45}.l2-w i{width:7px;height:7px;border-radius:50%;background:var(--tx);display:inline-block;margin-right:12px;margin-left:-19px;vertical-align:.22em}
+.l2-d{font-size:19px}.l2-c{font-size:92px;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:10px;letter-spacing:-.02em}.l2-o{width:26px;height:26px;border:1.5px solid var(--tx);border-radius:50%;cursor:pointer;padding:0;position:relative}.l2-o::after{content:"";position:absolute;inset:-22px}
+.l2-t{justify-content:space-between}.l2-n{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;color:var(--dim);font-size:17px;margin-top:22px}.l2-n .td-a{margin:0;padding:8px 0;color:var(--dim)}
+.l2-dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:9px}.l2-dots u{width:7px;height:7px;border-radius:50%;border:1px solid var(--tx);box-sizing:border-box}.l2-dots u.on{background:var(--tx)}
+body.td.lk-lp2 .td-hd{justify-content:center;position:relative;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:12px}body.td.lk-lp2 .td-bk+.td-hd{padding-top:2px}body.td.lk-lp2 .td-hd .t{font-size:21px;letter-spacing:0;text-align:center}body.td.lk-lp2 .td-hd .td-a{position:absolute;right:24px;bottom:10px}
+body.td.lk-lp2 .win>.body>.lv>.li{min-height:58px}body.td.lk-lp2 .li .lab b{font-size:23px}body.td.lk-lp2 #tdb{display:flex;justify-content:space-between;padding:0 30px;box-sizing:border-box}body.td.lk-lp2 #tdb .l2-i{flex:none;width:52px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer}#tdb .l2-i svg{width:25px;height:25px;fill:none;stroke:var(--tx);stroke-width:1.6}#tdb .l2-i svg .f{fill:var(--tx);stroke:none}
+body.td.lk-lp2.tdhome #tdb{display:none}body.lk-lp2.l2time #clock span:first-child{visibility:hidden}body.lk-lp2 #clock img{filter:grayscale(1) brightness(1.6)}body.lk-lp2.lk-light #clock img{filter:grayscale(1) brightness(.3)}body.td.lk-lp2 .h,body.td.lk-lp2 .grp,body.td.lk-lp2 summary{font-weight:400!important}body.lk-lp2 ::-webkit-scrollbar{width:2px}body.lk-lp2 ::-webkit-scrollbar-thumb{background:var(--tx)}body.lk-lp2 ::-webkit-scrollbar-track{background:transparent}
+body.td .mp,body.td.podfull,body.td #gmini{--mbg:var(--win);--mtx:var(--tx);--mdim:var(--dim);--mline:color-mix(in srgb,var(--tx) 28%,transparent);--mcard:var(--panel2);--mpri:var(--tx);--mprit:var(--win);--mon:var(--tx);--montx:var(--win)}
+body.td.podfull .win:has(.mp)>.td-hd,body.td.podfull .win:has(.mp)>.td-bk{display:none!important}body.td.podfull .win:has(.mp)>.body{padding:0!important;margin:0!important}body.td.podfull #main>.win:has(.mp){max-width:none!important;margin:0!important}
+body.td.podfull.notch #tbar{display:block!important;height:0;min-height:0;padding:0!important;border:0!important;background:none!important}body.td.podfull.notch #tdb{display:none!important}body.td.podfull.notch #clock{color:var(--tx)}
+body.td .mp-top{padding:calc(max(env(safe-area-inset-top),14px) + 8px) 12px 6px;gap:0;border-bottom:3px solid var(--tx)}body.td .mp-x{width:34px;height:42px;border-radius:0;color:var(--tx)}body.td .mp-tabs{gap:0}body.td .mp-tabs span{padding:9px 8px;border-radius:0;font-size:15px;text-transform:none!important;letter-spacing:0;color:var(--tx);font-weight:400!important}body.td .mp-tabs span.on{background:var(--tx);color:var(--win)}
+body.td .mp *{border-radius:0!important}body.td .mp b,body.td .mp .mp-btn,body.td .mp .mp-title,body.td .mp .mp-h{font-weight:400!important}body.td .mp img{box-shadow:none!important}
+body.td .mp-body{padding:0 20px calc(env(safe-area-inset-bottom) + 28px)}body.td .mp-title{font-size:26px;margin:14px 0 6px}
+body.td .mp-btns:has(>[data-a=podmix]){margin:0 -20px 12px}body.td .mp-btns>[data-a=podmix]{flex:1;min-height:60px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:22px;padding:0 20px}.mp-ic{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2;flex:none;vertical-align:-.15em}
+body.td .mp-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:16px 10px}body.td .mp-tile b{font-size:16px}body.td .mp-tile span{font-size:14px}
+body.td .mp-row{padding:0;min-height:68px;margin:0 -20px;padding:0 0 0 20px}body.td .mp-row b{font-size:20px}body.td .mp-row .mp-btn{align-self:stretch;width:66px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border-left:1px solid var(--mline);font-size:20px}body.td .mp-song{min-height:56px}body.td .mp-song b{font-size:17px}
+body.td .mp.hasmini .mp-body{padding-bottom:110px}body.td .mp-mini{left:0;right:0;bottom:0;background:var(--tx);color:var(--win);box-shadow:none;padding:9px 20px calc(max(env(safe-area-inset-bottom),14px) + 9px)}body.td .mp-mini b{font-size:16px}body.td .mp-mini span{color:var(--win)}
+body.td .mp-now{padding:calc(max(env(safe-area-inset-top),14px) + 4px) 20px 0}body.td .mp-nowmain{padding-bottom:calc(max(env(safe-area-inset-bottom),14px) + 8px);box-sizing:border-box}body.td .mp-nowart{margin:4px -20px 12px;padding:0;overflow:hidden;border-top:3px solid var(--tx);border-bottom:3px solid var(--tx);background:var(--panel2)}body.td .mp-nowart img,body.td .mp-nowart .mp-noart{max-width:none;height:100%;width:100%;aspect-ratio:auto;object-fit:contain;box-shadow:none}
+body.td .mp-nowtxt b{font-size:23px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}body.td .mp-nowtxt span{font-size:16px;margin-top:3px}body.td .mp-prog{height:8px;margin:12px 0 4px;border:1px solid var(--tx);background:none}body.td .mp-times{font-size:14px}
+body.td .mp-ctl{gap:0;margin:10px -20px 0;border-top:3px solid var(--tx);border-bottom:1px solid var(--mline);font-size:26px}body.td .mp-ctl span,body.td .mp-ctl .big{flex:1;width:auto;height:66px;display:flex;align-items:center;justify-content:center}body.td .mp-ctl2{margin:0 -20px;font-size:16px}body.td .mp-ctl2 span{flex:1;height:48px;display:flex;align-items:center;justify-content:center;opacity:1;color:var(--mdim)}body.td .mp-ctl2 span.on{color:var(--tx);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+body.td .mp-sheet{border-top:3px solid var(--tx);background:var(--win)}body.td .mp-sho{font-size:18px;padding:15px 6px}
+body.lk-lp .mp-top{border-bottom:0}body.lk-lp .mp-tabs span.on{background:none;color:var(--tx);text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+body.lk-lp2 .mp-tile img,body.lk-lp2 .mp-tile .mp-noart,body.lk-lp2 .mp-row img,body.lk-lp2 .mp-row .mp-noart,body.lk-lp2 .mp-recent,body.lk-lp2 .mp-nowart,body.lk-lp2 .mp-mini img,body.lk-lp2 .mp-mini .mp-noart,body.lk-lp2 #gmini .gm-art,body.lk-lp2 .mp-hero img,body.lk-lp2 .mp-hero .mp-noart{display:none!important}
+body.lk-lp2 .mp-grid{display:block}body.lk-lp2 .mp-tile{padding:10px 0}body.lk-lp2 .mp-tile b{font-size:23px;margin:0;line-height:1.2}body.lk-lp2 .mp-tile span{font-size:15px;margin-top:2px}body.lk-lp2 .mp-row{border:0}body.lk-lp2 .mp-row b{font-size:23px}body.lk-lp2 .mp-row .mp-btn{border:0}body.lk-lp2 .mp-song{border:0}body.lk-lp2 .mp-song b{font-size:19px}
+body.lk-lp2 .mp-body{padding-left:28px;padding-right:28px}body.lk-lp2 .mp-btns:has(>[data-a=podmix]){margin:4px 0 8px}body.lk-lp2 .mp-btns>[data-a=podmix]{background:none;color:var(--tx);justify-content:flex-start;padding:0;font-size:23px;min-height:56px}
+body.lk-lp2 .mp-h{letter-spacing:0;font-size:16px}
+body.lk-lp2 .mp-mini{background:var(--win);color:var(--tx);border-top:1px solid var(--dim);left:28px;right:28px;padding-left:0;padding-right:0}body.lk-lp2 .mp-mini span{color:var(--dim)}
+body.lk-lp2 .mp-nowmain{text-align:center}body.lk-lp2 .mp-nowtxt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 14px}body.lk-lp2 .mp-nowtxt b{font-size:33px;-webkit-line-clamp:4;line-height:1.15}body.lk-lp2 .mp-nowtxt span{font-size:18px;margin-top:14px;white-space:normal}
+body.lk-lp2 .mp-prog{height:2px;border:0;background:var(--mline);margin:12px 14px 10px}body.lk-lp2 .mp-prog::after{content:"";position:absolute;inset:-16px 0}body.lk-lp2 .mp-times{padding:0 14px}body.lk-lp2 .mp-ctl{border:0;margin-top:14px}body.lk-lp2 .mp-ctl .big{background:none;color:var(--tx);font-size:32px}body.lk-lp2 .mp-sheet{border-top:1px solid var(--dim)}
+body.td .mp-top{padding-left:6px;padding-right:6px}body.td .mp-x{width:30px}body.td .mp-tabs{justify-content:space-between}body.td .mp-tabs span{font-size:14px;padding:9px 3px}@media (min-width:380px){body.td .mp-tabs span{font-size:16px;padding:9px 6px}}
+body.lk-lp2 .mp-ctl .big,body.lk-lp2 .mp-pp{letter-spacing:.14em}
+@media (min-width:760px){body.td .mp-tabs{justify-content:flex-start;gap:14px}}body.td.lk-brick:not(.notch):not(.podfull) #gmini:not(.gmtile){margin-bottom:14px}
+body.lk-lp2 #gmini:not(.gmtile){background:var(--win)!important;border:1px solid var(--dim)!important;border-radius:0!important;box-shadow:none!important}
 .td-n span+span{display:block}
 </style></head><body>
 <div class="tbar raised" id="tbar">
@@ -1589,7 +1634,7 @@ function thVars(name, dark) {
 }
 // ── 🎭 Looks (27 Dec): his picks from the pictures. Each device remembers its own. "" = how it was before (Windows 95 / MF + colours). Colours as THEMES ──
 const LOOKS = {
-  brick: { n: "Brick phone", td: 1, px: 1, dark: false }, lp: { n: "Light phone", td: 1, dark: true },   // 28 Dec: the tidy layout, colours in TDX
+  brick: { n: "Brick phone", td: 1, px: 1, dark: false }, lp: { n: "Light phone", td: 1, dark: true }, lp2: { n: "Light Phone 2", td: 1, dark: true },   // 28 Dec: the tidy layout, colours in TDX
   plain: { n: "Plain phone", dark: true, pal: ["#0b0b0b", "#ffffff", "#8d8d8d", "#ffffff", "#262626", "#0b0b0b", "#ffffff", "#0b0b0b"], bad: "#ff5fd2", palL: ["#f6f6f3", "#111111", "#666666", "#111111", "#e4e4df", "#f6f6f3", "#111111", "#ffffff"], L: { bad: "#c2007c" } },
   simple: { n: "Simple", dark: true },   // Plain phone with no spiky letters, his ask
   fatfax: { n: "Fatfax", dark: true, tt: 1, pal: ["#000000", "#ffffff", "#5fdede", "#ffffff", "#1c1c3c", "#000000", "#ffff00", "#000000"], ok: "#00ff00", bad: "#ff5a5a", mid: "#ffff00", palL: ["#ffffff", "#000000", "#00577f", "#000000", "#dcdcf5", "#ffffff", "#0000ff", "#ffffff"], L: { ok: "#08780f", bad: "#c00000", mid: "#8a5a00" } },
@@ -1597,7 +1642,7 @@ const LOOKS = {
   night: { n: "Night shift", dark: true, pal: ["#000000", "#ffffff", "#b0b0b0", "#ffffff", "#262626", "#000000", "#ffffff", "#000000"], palL: ["#ffffff", "#000000", "#555555", "#000000", "#ececec", "#ffffff", "#000000", "#ffffff"] },
   zine: { n: "Zine", dark: false, pal: ["#000000", "#ffffff", "#b0b0b0", "#ffffff", "#262626", "#000000", "#ffffff", "#000000"], palL: ["#ffffff", "#000000", "#555555", "#000000", "#ececec", "#ffffff", "#000000", "#ffffff"] } };
 ["moon", "quiz"].forEach((k) => { LOOKS[k] = Object.assign({}, LOOKS.fatfax, LOOKS[k]); });
-["brick", "lp"].forEach((k) => { LOOKS[k] = Object.assign({ pal: LOOKS.plain.pal, palL: LOOKS.plain.palL, L: LOOKS.plain.L }, LOOKS[k]); });
+["brick", "lp", "lp2"].forEach((k) => { LOOKS[k] = Object.assign({ pal: LOOKS.plain.pal, palL: LOOKS.plain.palL, L: LOOKS.plain.L }, LOOKS[k]); });
 LOOKS.simple = Object.assign({}, LOOKS.plain, LOOKS.simple);
 if (!store.get("tidy1", false)) { store.set("tidy1", true); const l = store.get("look", "plain"); if (l) { store.set("oldlook", l); store.set("look", "brick"); store.set("lookmode", ""); } }   // 28 Dec: Brick phone is the one he loved, so everything starts on it once. The old pick is kept
 let lookNow = store.get("look", "brick");
@@ -1622,6 +1667,7 @@ function lkMail(w) {                            // a client waiting for a reply:
 const TD_AR = ["today", "clients", "refs", "fun", "fit"], TD_N = { today: "Today", clients: "Clients", refs: "Refs", fun: "Fun", fit: "fitmum" };
 const TDX = { brick: { l: ["#c3cfa0", "#17210f", "#2f3d1f", "transparent", "#17210f44", "transparent", "#17210f", "#c3cfa0", "#17210f", "#17210f", "#2f3d1f", "#d3deb2"], d: ["#131a0d", "#c3cfa0", "#93a072", "transparent", "#c3cfa03a", "transparent", "#c3cfa0", "#131a0d", "#c3cfa0", "#c3cfa0", "#93a072", "#222c18"] },
   lp: { l: ["#efeeea", "#111111", "#5a5a56", "transparent", "#11111100", "transparent", "#111111", "#111111", "transparent", "#111111", "#5a5a56", "#efeeea"], d: ["#000000", "#ffffff", "#9d9d9d", "transparent", "#ffffff00", "transparent", "#ffffff", "#ffffff", "transparent", "#ffffff", "#9d9d9d", "#000000"] } };
+TDX.lp2 = { l: TDX.lp.l.map((c) => c === "#efeeea" ? "#dcdcd7" : c === "#5a5a56" ? "#4f4f4c" : c), d: TDX.lp.d.map((c) => c === "#000000" ? "#0a0a0a" : c === "#ffffff" ? "#e9e9e5" : c) };   // e-ink: never quite black, never quite white
 const TD_CASE = { today: "#24356b", clients: "#8c1f3b", refs: "#17604a", fun: "#a3470f", fit: "#4a2d7a" }, TD_CN = { "": "One per area", today: "Navy", clients: "Red", refs: "Green", fun: "Orange", fit: "Purple" };
 const TD = () => !!(LK() && LOOKS[LK()].td);
 const tdPlain = () => LK() === "brick" && !store.get("tdfull", false);   // Brick phone home is just the list and At a glance, unless he asks for the to-dos back in Settings
@@ -1644,10 +1690,11 @@ function tdPaint() {                            // the colours for the area he's
 function tdBar() {                              // the five words. Only touched when something on it changes
   let el = $("tdb"); if (!el) { el = document.createElement("div"); el.id = "tdb"; $("tbar").appendChild(el); }
   const a = tdArea(tdTop()), other = stack.length && a === "today", n = areaKeys("admin").flat().filter((k) => TD_CL.includes(k) && k !== "inbox").reduce((t, k) => t + areaBadge(k), 0);
-  const h = TD() ? TD_AR.map((x) => '<div class="n-' + x + (x === a ? " on" : "") + '" data-a="tdgo" data-arg="' + x + '" role="button" tabindex="0"' + (x === a && !other ? ' aria-current="page"' : "") + "><span>" + TD_N[x] + (x === "clients" && n ? "<b>" + n + "</b>" : "") + "</span></div>").join("") : "";
+  const l2 = '<div class="l2-i" data-a="tdgo" data-arg="today" role="button" tabindex="0" aria-label="Menu"><svg viewBox="0 0 24 24">' + [4, 12, 20].map((x) => [4, 12, 20].map((y) => '<circle class="f" cx="' + x + '" cy="' + y + '" r="1.8"/>').join("")).join("") + '</svg></div><div class="l2-i" data-a="open" data-arg="todo" role="button" tabindex="0" aria-label="Add a to-do"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.6 4l3.4 3.4L8.6 18.8z M14 6.6l3.4 3.4"/></svg></div>';
+  const h = LK() === "lp2" ? l2 : TD() ? TD_AR.map((x) => '<div class="n-' + x + (x === a ? " on" : "") + '" data-a="tdgo" data-arg="' + x + '" role="button" tabindex="0"' + (x === a && !other ? ' aria-current="page"' : "") + "><span>" + TD_N[x] + (x === "clients" && n ? "<b>" + n + "</b>" : "") + "</span></div>").join("") : "";
   if (tdBar.last !== h) { tdBar.last = h; el.innerHTML = h; }
 }
-function tdGo(x) { menuOpen = false; stack = []; if (x === "today") { render(); window.scrollTo(0, 0); } else { open_({ clients: "bookings", refs: "arearef", fun: "areafun", fit: "fit" }[x]); if (x === "clients") markClientsSeen(); } }
+function tdGo(x) { menuOpen = false; stack = []; if (x === "today") { l2At = 1; render(); if ($("l2")) l2Go(1); window.scrollTo(0, 0); } else { open_({ clients: "bookings", refs: "arearef", fun: "areafun", fit: "fit" }[x]); if (x === "clients") markClientsSeen(); } }
 const tdLink = (tap, t) => '<span class="td-a" ' + tap + ' role="button" tabindex="0">' + t + "</span>";
 function tdHead(w) {
   const prev = stack.length > 1 ? tdName(stack[stack.length - 2]) : "Today";
@@ -1668,11 +1715,30 @@ function tdLight(td) {                          // the Light phone home: the tim
     tdLink('data-a="glflip"', esc(G.subs[G.m] + " subs" + per)) + tdLink('data-a="glflip"', esc(G.zips[G.m] + " zips" + per)) + (w ? tdLink('data-a="wxre"', Math.round(w.t) + "°" + (w.rain != null ? ", rain " + Math.round(w.rain) + "%" : "")) : "") + tdLink('data-a="glcommute"', esc(G.wd + " mph" + tdWind(w).map((x) => ", " + x).join(""))) +
     '</div></div></div><div class="td-ft"><span data-tds data-a="reload" role="button"></span>' + tdLink('data-a="open" data-arg="outbox" data-tdo style="display:none"', "") + tdLink('data-a="open" data-arg="settings"', "Settings") + "</div></div>";
 }
+const frN0 = () => { if (FR && FR.length && store.get("frcount", 0) !== FR.length) store.set("frcount", FR.length); return store.get("frcount", 0); };   // kept, so Home can say it before Flash refs is opened
+let l2At = 1;                                    // which of the three pages he's on: the time, the words, the rest
+function tdLight2(td) {                         // the Light Phone 2: a time page, five words, and small dots down the side
+  const n = areaKeys("admin").flat().filter((k) => TD_CL.includes(k) && k !== "inbox").reduce((t, k) => t + areaBadge(k), 0), left = td.split('class="ck').length - td.split('class="ck on').length;
+  const d = new Date(), G = glData(), w = store.get("wx", null), per = ["", " this week", " in all"][G.m];
+  const word = (tap, t, dot) => '<div class="l2-w" ' + tap + ' role="button" tabindex="0"><span>' + (dot ? '<i role="img" aria-label="Something new"></i>' : "") + t + "</span></div>";
+  setTimeout(glanceLoad, 0); setTimeout(wxLoad, 0);
+  return '<div class="tdh"><div class="l2" id="l2"><div class="l2-p l2-t"><div class="l2-d">' + esc(d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }).replace(",", "")) + '<div class="l2-c" data-lkc></div></div><div class="l2-o" data-a="l2go" data-arg="1" role="button" tabindex="0" aria-label="Menu"></div></div>' +
+    '<div class="l2-p">' + word('data-a="open" data-arg="todo"', "To do", left) + word('data-a="tdgo" data-arg="clients"', "Clients", n) + word('data-a="tdgo" data-arg="refs"', "Refs") + word('data-a="tdgo" data-arg="fun"', "Fun") + word('data-a="tdgo" data-arg="fit"', "fitmum") + "</div>" +
+    '<div class="l2-p">' + word('data-a="open" data-arg="apps"', "All apps") + word('data-a="open" data-arg="settings"', "Settings") + word('data-a="reload"', "Sync") + '<div class="l2-n">' + tdLink('data-a="glflip"', esc(G.subs[G.m] + " subs" + per)) + tdLink('data-a="glflip"', esc(G.zips[G.m] + " zips" + per)) + (w ? tdLink('data-a="wxre"', Math.round(w.t) + "°" + (w.rain != null ? ", rain " + Math.round(w.rain) + "%" : "")) : "") + tdLink('data-a="glcommute"', esc(G.wd + " mph" + tdWind(w).map((x) => ", " + x).join(""))) + tdLink('data-a="open" data-arg="outbox" data-tdo style="display:none"', "") + '</div><div class="l2-n" style="margin-top:4px"><span data-tds></span></div></div></div><div class="l2-dots" id="l2dots"><u></u><u></u><u></u></div></div>';
+}
+function l2Dots() { document.body.classList.toggle("l2time", !!$("l2") && l2At === 0); const e = $("l2dots"); if (e) [...e.children].forEach((u, i) => u.classList.toggle("on", i === l2At)); }
+function l2Go(i, smooth) { l2At = i; const e = $("l2"); if (e) e.scrollTo({ top: i * e.clientHeight, behavior: smooth ? "smooth" : "instant" }); l2Dots(); }
+function l2After() {                            // a redraw or a turned screen keeps him on the page he was on
+  const e = $("l2"); if (!e) document.body.classList.remove("l2time"); if (!e || e.dataset.on) return; e.dataset.on = "1"; l2Go(l2At);
+  e.addEventListener("scroll", () => { if (!e.clientHeight) return; const p = Math.max(0, Math.min(2, Math.round(e.scrollTop / e.clientHeight))); if (p !== l2At) { l2At = p; l2Dots(); } }, { passive: true });
+}
+addEventListener("resize", () => { if ($("l2")) l2Go(l2At); });
 function tdHome() {
   const d = new Date(), iso = todayISO(), day = d.toLocaleDateString("en-GB", { weekday: "long" }) + " " + d.getDate();
   let td = t3Card().replace(/">([○✓]) (?:[☕🖋]\uFE0F? )?/gu, (m, c) => '"><i class="ck' + (c === "✓" ? " on" : "") + '"></i><span class="tx">').replace(/(<span class="tx">[^<]*)<\/div>/g, "$1</span></div>");
   const job = ((/<b>✅ Today: \S+ ([^<]*)<\/b>/u.exec(td) || [])[1] || "").toLowerCase();
   if (LK() === "lp") return tdLight(td);
+  if (LK() === "lp2") return tdLight2(td);
   const nx = D ? live().filter((r) => r.iso && r.iso >= iso && !r.cancelled && !(r.iso === iso && r.paid)).sort((a, b) => a.iso === b.iso ? String(a.time).localeCompare(String(b.time)) : a.iso < b.iso ? -1 : 1)[0] : null;
   const nd = nx ? daysBetween(iso, nx.iso) : 0, ord = Number(ordN()) || 0, need = areaBadge("admin"), G = glData();
   setTimeout(glanceLoad, 0); setTimeout(wxLoad, 0);
@@ -1681,7 +1747,9 @@ function tdHome() {
   const nums = '<div class="td-n">' + num('data-a="glflip"', G.subs[G.m], "subs" + per) + num('data-a="glflip"', G.zips[G.m], "zips" + per) + (w ? num('data-a="wxre"', Math.round(w.t) + "°", w.rain != null ? "rain " + Math.round(w.rain) + "%" : wc[2].toLowerCase()) : "") + num('data-a="glcommute"', G.wd, tdWind(w)[0] || "mph") + "</div>";
   if (tdPlain()) {
     const left = td.split('class="ck').length - td.split('class="ck on').length, cn = areaKeys("admin").flat().filter((k) => TD_CL.includes(k) && k !== "inbox").reduce((t, k) => t + areaBadge(k), 0);
-    const row = (x, t, c) => '<div class="tl-w" data-a="' + (x === "apps" || x === "todo" ? "open" : "tdgo") + '" data-arg="' + x + '" role="button" tabindex="0"><span>' + t + "</span>" + (c ? "<b>" + c + "</b>" : "") + "</div>";
+    const pt = podSt && podSt.track, fl = fitL(), fd = fl.length ? daysBetween(fl[fl.length - 1].d, iso) : -1, opens = [...td.matchAll(/class="ck"><\/i><span class="tx">([^<]*)/g)].map((m) => m[1].replace(TD_EMO, "").trim()).filter(Boolean);
+    const sub = { todo: opens.slice(0, 3).join(", "), clients: nx ? esc((nx.first || nx.name) + ", " + (nd === 0 ? "today" : nd === 1 ? "tomorrow" : new Date(nx.iso + "T12:00").toLocaleDateString("en-GB", nd < 7 ? { weekday: "long" } : { weekday: "short", day: "numeric", month: "short" })) + (nx.time ? " " + nx.time : "")) : "", refs: frN0() ? frN0().toLocaleString("en-GB") + " designs" : "", fun: pt ? esc((podSt.playing ? "Playing " : "Paused: ") + (pt.title || "")) : "", fit: fd < 0 ? "" : fd === 0 ? "Done today" : "Last one " + (fd === 1 ? "yesterday" : fd + " days ago"), apps: "" };
+    const row = (x, t, c) => '<div class="tl-w" data-a="' + (x === "apps" || x === "todo" ? "open" : "tdgo") + '" data-arg="' + x + '" role="button" tabindex="0"><span>' + t + (sub[x] ? '<small class="tl-s">' + sub[x] + "</small>" : "") + "</span>" + (c ? "<b>" + c + "</b>" : "") + "</div>";
     return '<div class="tdh tl"><div class="td-hd"><h1 class="t">' + esc(day) + '</h1></div><div class="td-main">' + '<div class="tl-l">' + row("todo", "To do", left) + row("clients", "Clients", cn) + row("refs", "Refs") + row("fun", "Fun") + row("fit", "fitmum") + row("apps", "All apps") + "</div>" + nums + '</div><div class="td-ft"><span data-tds data-a="reload" role="button"></span>' + tdLink('data-a="open" data-arg="outbox" data-tdo style="display:none"', "") + tdLink('data-a="open" data-arg="settings"', "Settings") + "</div></div>";
   }
   const todo = '<div><div class="h td-h"><span data-a="open" data-arg="todo" role="button">To do' + (job && job !== "off" ? " · " + esc(job) : "") + "</span>" + tdLink('data-a="open" data-arg="todo"', "+ Add") + "</div>" + '<div class="lk-td">' + td + "</div></div>";
@@ -1711,7 +1779,7 @@ function tdTidy() {                             // after a redraw: group names g
 }
 function tdAfter() {
   document.body.classList.toggle("td", TD()); tdPaint(); tdBar(); if (!TD()) return;
-  tdTidy();
+  tdTidy(); l2After();
   const s = document.querySelector("[data-tds]"), y = $("sync").textContent, t = y ? y.charAt(0).toUpperCase() + y.slice(1) + " · Sync" : "Sync"; if (s && s.textContent !== t) s.textContent = t;
   const o = document.querySelector("[data-tdo]"), n = outbox.length + failed.length; if (o) { o.style.display = n ? "" : "none"; const u = failed.length ? failed.length + " didn't send" : n + " waiting to send"; if (o.textContent !== u) o.textContent = u; }
   tdMsg();
@@ -1778,7 +1846,7 @@ function applyTheme() {
   if (v) { Object.keys(v).forEach((k) => st.setProperty("--" + k, v[k])); st.setProperty("--mfbar", v.mfbar); }
   document.body && document.body.classList.toggle("th-mono", name === "TERMINAL" && !MF());
   document.body && document.body.classList.toggle("mf", MF() || !!LK());
-  if (document.body) { const c = document.body.classList; Object.keys(LOOKS).forEach((k) => c.toggle("lk-" + k, LK() === k || (k === "plain" && LK() === "simple"))); c.toggle("lk", !!LK()); c.toggle("lk-light", !!LK() && !thDark()); c.toggle("lk-tt", !!(LK() && LOOKS[LK()].tt)); }
+  if (document.body) { const c = document.body.classList; Object.keys(LOOKS).forEach((k) => c.toggle("lk-" + k, LK() === k || (k === "plain" && LK() === "simple"))); c.toggle("lk-lp", /^lp2?$/.test(LK())); c.toggle("lk", !!LK()); c.toggle("lk-light", !!LK() && !thDark()); c.toggle("lk-tt", !!(LK() && LOOKS[LK()].tt)); }
   st.colorScheme = v && thDark() ? "dark" : "light";
   document.documentElement.classList.toggle("th", !!v);
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", v ? v.desk : "#008080");
@@ -10449,7 +10517,8 @@ function podRecent() {
   const t = (a) => (a.added ? a.added * 1000 : seen[a.path] || 0);
   return podAlb.filter((a) => t(a) > 1).sort((a, b) => t(b) - t(a)).slice(0, 60);
 }
-const podShufBar = (g, label) => '<div class="mp-btns"><span class="mp-btn pri" data-a="podmix" data-arg="' + esc(g) + '">' + esc(podMixing ? "Getting the songs…" : label) + "</span></div>";
+const podIc = (e) => TD() ? '<svg class="mp-ic" viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3"/></svg>' : e;   // drawn arrows instead of the blue emoji
+const podShufBar = (g, label) => '<div class="mp-btns"><span class="mp-btn pri" data-a="podmix" data-arg="' + esc(g) + '">' + (podMixing ? "Getting the songs…" : TD() ? podIc("") + "<span>" + esc(label.replace("🔀 ", "")) + "</span>" : esc(label)) + "</span></div>";
 let podMixing = false;
 function podGenres() {                                      // [["Punk", [albums]], …], biggest first. The server says what each album is
   const by = {}; podSorted().forEach((a) => (a.genres || []).forEach((g) => { (by[g] = by[g] || []).push(a); }));
@@ -10526,7 +10595,7 @@ function podScreen() {
   if (s.t === "genres") {
     if (!podAlb) { podLoadLib(); return libMsg(); }
     const G = podGenres(); if (!G.length) return podShufBar("", "🔀 Shuffle all") + '<div class="mp-msg">Your genres show up once the home server answers.</div>';
-    podMixReady(""); return podShufBar("", "🔀 Shuffle all") + G.map((g) => '<div class="mp-row"><div class="mp-gr" data-a="podgenre" data-arg="' + esc(g[0]) + '">' + podImg(podCover(g[1][0]), "sm") + "<div><b>" + esc(g[0]) + "</b><span>" + g[1].length + (g[1].length === 1 ? " album" : " albums") + '</span></div></div><span class="mp-btn" data-a="podmix" data-arg="' + esc(g[0]) + '" aria-label="Shuffle ' + esc(g[0]) + '">🔀</span></div>').join("");
+    podMixReady(""); return podShufBar("", "🔀 Shuffle all") + G.map((g) => '<div class="mp-row"><div class="mp-gr" data-a="podgenre" data-arg="' + esc(g[0]) + '">' + podImg(podCover(g[1][0]), "sm") + "<div><b>" + esc(g[0]) + "</b><span>" + g[1].length + (g[1].length === 1 ? " album" : " albums") + '</span></div></div><span class="mp-btn" data-a="podmix" data-arg="' + esc(g[0]) + '" aria-label="Shuffle ' + esc(g[0]) + '">' + podIc("🔀") + '</span></div>').join("");
   }
   if (s.t === "genre") {
     const g = podGenres().find((x) => x[0] === s.genre), l = g ? g[1] : [];
@@ -10598,7 +10667,7 @@ function podNow() {
     '<div class="mp-nowart">' + podImg(cv) + '</div><div class="mp-nowtxt"><b>' + esc(t.title) + "</b><span>" + esc(t.artist) + (t.album ? " · " + esc(t.album) : "") + "</span></div>" +
     '<div class="mp-prog" id="podprog"><i id="podfill" style="width:' + pct + '%"></i></div><div class="mp-times"><span id="podpos">' + podTime(st.pos) + '</span><span id="podleft">-' + podTime((st.dur || 0) - (st.pos || 0)) + "</span></div>" +
     '<div class="mp-ctl"><span data-a="podcmd" data-arg="prev">⏮</span><span class="big" data-a="podcmd" data-arg="toggle">' + (st.playing ? "❚❚" : "▶") + '</span><span data-a="podcmd" data-arg="next">⏭</span></div>' +
-    '<div class="mp-ctl2"><span data-a="podshufnow" class="' + (st.shuffle ? "on" : "") + '">🔀</span><span data-a="podheart" class="' + (hearted ? "on" : "") + '">' + (hearted ? "♥" : "♡") + '</span><span data-a="podrep" class="' + (st.repeat ? "on" : "") + '">🔁</span></div>' + "</div>" +
+    '<div class="mp-ctl2"><span data-a="podshufnow" class="' + (st.shuffle ? "on" : "") + '">' + (TD() ? "Shuffle" : "🔀") + '</span><span data-a="podheart" class="' + (hearted ? "on" : "") + '">' + (TD() ? (hearted ? "♥ Liked" : "♡ Like") : hearted ? "♥" : "♡") + '</span><span data-a="podrep" class="' + (st.repeat ? "on" : "") + '">' + (TD() ? "Repeat" : "🔁") + '</span></div>' + "</div>" +
     '<div class="mp-nowal"><div class="mp-h">' + esc(alName) + "</div>" + list + "</div></div>";
 }
 const POD_MORE = [["hearts", "Favourites", "♥"], ["saved", "Saved", "⬇"], ["get", "Get new music", "＋"], ["ht", "Hearing Things", "🎧"], ["wrap", "Wrap", "🎁"]];
@@ -13032,7 +13101,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("831f0cf2c1") ? "app 831f0cf2c1" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("c90939816e") ? "app c90939816e" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -14279,6 +14348,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "thmode") setPref("thmode", arg);
   else if (a === "look") setLook(arg);
   else if (a === "tdgo") tdGo(arg);
+  else if (a === "l2go") l2Go(Number(arg), true);
   else if (a === "tdfull") { store.set("tdfull", !!arg); render(); }
   else if (a === "lookcase") { store.set("lkcase", arg); render(); }
   else if (a === "lookmode") setLookMode(arg);
