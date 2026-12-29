@@ -1523,13 +1523,13 @@ function icoSave(o) {
 }
 function icoSet(group, key, v) { const o = icoPicks(); if (v) o[group][key] = v; else delete o[group][key]; icoSave(o); }
 const PX_APP = { admin: "folder", today: "sun", inbox: "mailbox", bookings: "people", cal: "calendar", todo: "check", habits: "flame", fit: "dumbbell", plans: "rocket", goals: "target", links: "link", notes: "notepad",
-  ideas: "bulb", refs: "paint", fref: "search", qsl: "radio", music: "headphones", ipod: "walkman", tube: "tv", mv: "film", reads: "books", hooks: "hook", leads: "chart", blead: "inbox", snail: "envelope", orders: "bag", drops: "bag",
+  ideas: "bulb", refs: "paint", fref: "search", lines: "pen", qsl: "radio", music: "headphones", ipod: "walkman", tube: "tv", mv: "film", reads: "books", hooks: "hook", leads: "chart", blead: "inbox", snail: "envelope", orders: "bag", drops: "bag",
   news: "newspaper", rings: "ring", insta: "camera", posts: "eye", practices: "help", flash: "rose", week: "map", avail: "key", stats: "chart2", takings: "moneybag", story: "megaphone",
   auto: "robot", vouchers: "ticket", settings: "gears", posting: "dish", time: "clock" };
 function appIco(kind) { const a = APPS.find((x) => x[0] === kind) || [kind, "📁"]; return icoPicks().app[kind] || (PX_APP[kind] ? "px:" + PX_APP[kind] : a[1]); }
 const appIcon = (kind, size, inline) => icoHtml(appIco(kind), size, inline);
 const PAUSED_APPS = ["rings"];   // hidden for now (10 Dec, his call). Code and saved data are kept, take it out of this list to bring it back
-const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["guests", "🍲", "Guests"], ["fit", "🏋️", "fitmum"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["goals", "🎯", "Goals"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["qsl", "📻", "Radio cards"], ["pets", "🐾", "Pet portraits"], ["music", "🎵", "Music"],
+const APPS = [["admin", "🗂", "Admin"], ["today", "📇", "Today"], ["inbox", "📧", "Inbox"], ["bookings", "👥", "Clients"], ["cal", "🗓", "Calendar"], ["guests", "🍲", "Guests"], ["fit", "🏋️", "fitmum"], ["todo", "✅", "To-do"], ["habits", "🔥", "Habits"], ["plans", "🚀", "Plans"], ["goals", "🎯", "Goals"], ["links", "🔗", "Links"], ["notes", "📝", "Notes"], ["ideas", "💡", "Ideas"], ["refs", "🖼", "Refs"], ["fref", "🔎", "Flash refs"], ["qsl", "📻", "Radio cards"], ["pets", "🐾", "Pet portraits"], ["lines", "✒️", "Line work"], ["music", "🎵", "Music"],
   ["hooks", "🪝", "Hooks"], ["leads", "📈", "Leads"], ["blead", "📥", "Booking leads"], ["snail", "💌", "Snail mail"], ["orders", "📦", "Orders"], ["drops", "👕", "Drops"], ["news", "📰", "Newsletter"], ["rings", "💍", "Rings"], ["posts", "📣", "Posts"], ["insta", "📸", "Insta week"], ["practices", "📏", "Post politely"],["flash", "🌸", "Flash"], ["week", "📰", "Week"], ["avail", "📅", "Availability"], ["stats", "📊", "How I'm doing"], ["takings", "💷", "Takings"],
   ["story", "📋", "Story text"], ["auto", "✉️", "Auto emails"], ["vouchers", "🎟", "Vouchers"], ["settings", "⚙️", "Settings"]].filter((a) => !PAUSED_APPS.includes(a[0]));
 APPS.splice(APPS.findIndex((x) => x[0] === "music"), 1, ["ipod", "🎧", "Music"], ["tube", "📺", "Videos"], ["mv", "🎬", "Music videos"], ["reads", "📚", "Reads"]);   // 🎧 Music = player + getting new albums, 📺 Videos. The same on every device
@@ -3804,7 +3804,7 @@ function winPets() {
   if (!PT) return '<div class="nt-empty">' + (ptErr ? "⚠ " + esc(ptErr) + '<br><button class="btn raised" data-a="ptretry" style="margin-top:var(--s3)">Try again</button>' : "Loading…") + "</div>";
   setTimeout(rcThumbs, 0);
   const done = PT.pets.filter((p) => ptMark(p).d).length, story = PT.pets.filter((p) => p.src === "story").length;
-  return '<div class="nt rf"><div class="rf-chips">' + frChip("pttab", "todo", "To do · " + (PT.pets.length - done), ptTab !== "done") + frChip("pttab", "done", "Done · " + done, ptTab === "done") + "</div>" + rndBar("pets") +
+  return '<div class="nt rf"><div class="rf-chips">' + frChip("pttab", "todo", "To do · " + (PT.pets.length - done), ptTab !== "done") + frChip("pttab", "done", "Done · " + done, ptTab === "done") + "</div>" + rndBar("pets") + (PS_ON ? '<button class="btn raised wide" data-a="psopen">✉️ ' + esc(psLine()) + "</button>" : "") +
     '<div class="row rc-find"><input id="ptq" class="inp" type="search" placeholder="Find a pet" autocomplete="off" value="' + esc(ptQ) + '"></div>' + (ptErr ? '<div class="nt-hint">📵 Showing the pets saved on this device.</div>' : story ? '<div class="nt-hint">' + story + " came from your story</div>" : "") +
     '<div id="ptres">' + ptGrid() + "</div></div>";
 }
@@ -3820,6 +3820,71 @@ function winPet(id) {
     (m.d ? '<div class="card sunk" style="margin-top:var(--s3)"><b>✓ Done</b> <span class="dim">' + esc(shortDay(m.d)) + (iss ? " · in “" + esc(iss.title) + "”" : m.u ? " · in " + esc(m.u) : m.p ? " · ready for the newsletter" : "") + "</span>" + (m.p ? '<img class="pt-mine" src="' + esc(m.p) + '" alt="Your portrait">' : "") + "</div>" +
       (ptUp[id] ? '<div class="nt-hint">Saving the portrait…</div>' : ptUpload(p)) + '<a class="link" data-a="ptundo" data-arg="' + id + '">Not done</a>'
       : '<button class="btn raised main" data-a="ptdone" data-arg="' + id + '" style="margin-top:var(--s3)">✓ Done</button>');
+}
+// ── ✉️ Who's on the newsletter (29 Dec): checks everyone who sent a pet against Shopify, and offers one email with a link to the ones who aren't.
+// Never to anyone who left the list, and never twice: the office checks both again as it sends ──
+const PS_ON = false;                            // 29 Dec: turn on once petStatus + petInvite are live in the office script
+let PSB = null, psBusy = false, psErr = "", psSend = "";
+const PS_LINK = "https://www.fatmum.co.uk/pages/no-algorithm";
+const psMail = (e) => String(e || "").trim().toLowerCase();
+function psPeople() {                            // one row per person, with all their pets
+  const by = {}; PT.pets.forEach((p) => { const e = psMail(p.email); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return; (by[e] = by[e] || { e: e, pets: [] }).pets.push(p); });
+  return Object.values(by);
+}
+const psNames = (x) => { const n = Array.from(new Set(x.pets.map((p) => String(p.name || "").trim()).filter(Boolean))); return !n.length ? "your pet" : n.length === 1 ? n[0] : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; };
+async function psLoad() {
+  if (psBusy || !PT) return; psBusy = true; psErr = ""; psDraw();
+  try { const r = await call("petStatus", KEY, psPeople().map((x) => x.e)); if (!r || !r.ok) throw new Error((r && r.error) || "no answer"); PSB = { st: r.st, sent: r.sent || {}, left: r.left, at: Date.now() }; }
+  catch (e) { psErr = navigator.onLine ? e.message : "You're offline"; }
+  psBusy = false; psDraw();
+}
+const psDraw = () => { const t = stack[stack.length - 1]; if (t && /^(petsub|pets|pet)$/.test(t.kind) && !$("dlg").firstElementChild && !scrBusy()) render(); };
+const psTodo = () => psPeople().filter((x) => PSB.st[x.e] === "no" && !PSB.sent[x.e]);
+const psLine = () => { if (!PSB) return psBusy ? "Checking who's signed up…" : "Who's on the newsletter?"; const n = psPeople().filter((x) => PSB.st[x.e] === "no").length; return n ? n + (n === 1 ? " isn't" : " aren't") + " on the newsletter" : "Everyone's on the newsletter ✓"; };
+function winPetSub() {
+  if (ptStale() && !ptBusy && !ptErr) setTimeout(ptLoad, 0);
+  if (!PT) return '<div class="nt-empty">' + (ptErr ? "⚠ " + esc(ptErr) : "Loading…") + "</div>";
+  if (!PSB) { if (!psBusy && !psErr) setTimeout(psLoad, 0); return '<div class="nt-empty">' + (psErr ? "⚠ " + esc(psErr) + '<br><button class="btn raised" data-a="pslook" style="margin-top:var(--s3)">Try again</button>' : "Checking everyone against your newsletter list…") + "</div>"; }
+  const all = psPeople(), is = (k) => all.filter((x) => PSB.st[x.e] === k), no = is("no"), todo = psTodo(), done = no.filter((x) => PSB.sent[x.e]), left = is("left");
+  const row = (x, st) => '<div class="card sunk" style="display:flex;align-items:center;gap:var(--s2)"><div style="flex:1;min-width:0"><b>' + esc(psNames(x)) + '</b><div class="dim" style="overflow-wrap:anywhere">' + esc(x.e) + "</div></div>" + st + "</div>";
+  return '<div class="card sunk"><b>' + is("in").length + "</b> on the newsletter<br><b>" + no.length + "</b> not signed up" + (left.length ? "<br><b>" + left.length + "</b> left the list" : "") + "</div>" + (psErr ? '<div class="card sunk bad">⚠ ' + esc(psErr) + "</div>" : "") +
+    (psSend ? '<div class="card sunk">' + esc(psSend) + "</div>" : todo.length > 1 ? '<button class="btn raised main wide" data-a="psall">✉️ Email all ' + todo.length + "</button>" : "") +
+    (todo.length ? '<div class="h">Not signed up</div>' + todo.map((x) => row(x, psSend ? "" : '<button class="btn raised" style="flex:none" data-a="psone" data-arg="' + esc(x.e) + '">✉️ Email</button>')).join("") : "") +
+    (done.length ? '<div class="h">Emailed, not signed up yet</div>' + done.map((x) => row(x, '<span class="dim" style="flex:none">' + esc(shortDay(PSB.sent[x.e])) + "</span>")).join("") + '<div class="dim">Everyone only gets asked once.</div>' : "") +
+    (left.length ? '<div class="h">Left the list</div><div class="dim">They unsubscribed, so the app won\'t email them.</div>' + left.map((x) => row(x, "")).join("") : "") +
+    '<button class="btn raised wide" data-a="pslook" style="margin-top:var(--s3)">' + (psBusy ? "Checking…" : "↻ Check again") + "</button>";
+}
+const psWords = () => store.get("petinvite", null) || { subject: "About {pet}", body: "Hi,\n\nThank you for sending me {pet} to draw <3\n\nThe pets I draw go in my monthly newsletter, and that's where I say who got picked. It looks like you're not on the list yet, so you might miss it.\n\nIf you'd like to be on it, you can sign up here:\n" + PS_LINK + "\n\nIt's once a month and you can leave whenever you like. If it's not for you, just ignore this. I won't ask again.\n\nAron\nFat Mum" };
+function psAsk(list) {                          // the real words, editable, before anything goes
+  if (!list.length || psSend) return;
+  const one = list.length === 1, w = psWords(), fill = (t) => one ? t.split("{pet}").join(psNames(list[0])) : t;
+  confirmMails(one ? "Email " + psNames(list[0]) + "'s person?" : "Email " + list.length + " people?", one ? "" : "One email each, nobody sees anyone else. {pet} turns into their pet's name. They get asked once, ever.",
+    [{ label: "", to: one ? list[0].e : list.length + " people", mail: { subject: fill(w.subject), body: fill(w.body) } }], (ms) => {
+      const m = ms[0]; if (!/https?:\/\//.test(m.body)) { setTimeout(() => toast("⚠ There's no link in that email, so nothing was sent."), 0); return; }
+      if (!one) store.set("petinvite", { subject: m.subject, body: m.body });
+      psGo(list, m);
+    });
+}
+async function psGo(list, m) {
+  let sent = 0, skip = 0, err = "";
+  for (let i = 0; i < list.length && !err; i += 10) {
+    psSend = "Sending " + Math.min(list.length, i + 10) + " of " + list.length + "… keep the app open."; psDraw();
+    const part = list.slice(i, i + 10);
+    try {
+      const r = await callOp("petinv-" + Date.now().toString(36) + "-" + i, "petInvite", KEY, part.map((x) => ({ e: x.e, pet: psNames(x) })), m.subject, m.body, DRY);
+      if (!r || r.error) throw new Error((r && r.error) || "no answer");
+      (r.sent || []).forEach((e) => { PSB.sent[e] = todayISO(); sent++; }); skip += (r.skipped || []).length; if (r.stop) err = r.stop;
+    } catch (e) { err = e.message; }
+  }
+  psSend = ""; const say = (DRY ? "(test) " : "") + sent + (sent === 1 ? " email" : " emails") + " sent" + (skip ? ", " + skip + " skipped (they've signed up, left the list or already been asked)" : "") + ".";
+  toast(err ? "⚠ " + say + " Then it stopped: " + err + ". Anyone already emailed won't get it twice." : say); psLoad();
+}
+function psAct(a, arg) {
+  if (a === "psopen") return open_("petsub");
+  if (a === "pslook") { psErr = ""; psLoad(); return; }
+  if (!PSB) return;
+  if (a === "psall") return psAsk(psTodo());
+  if (a === "psone") return psAsk(psTodo().filter((x) => x.e === arg));
 }
 const longWeekdaySafe = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); };
 function ptPics() {
@@ -11865,6 +11930,7 @@ function winTitle(w) {
   if (w.kind === "ref") return "Refs";
   if (w.kind === "frefv") return "Flash refs";
   if (w.kind === "rccard") return "Radio card";
+  if (w.kind === "petsub") return "Newsletter check";
   if (w.kind === "pet") { const p = ptBy(w.arg); return p ? p.name || "Pet" : "Pet"; }
   if (w.kind === "rclist") return w.arg.slice(2);
   if (w.kind === "rcbpick") return "Add to board";
@@ -12215,6 +12281,7 @@ function render() {
     if (keep) fieldRestore(keep);
     useScan();
     if (w.kind === "ipod") podAfter();
+    if (w.kind === "lines") lwAfter();
     scrBack(w.kind);
     if (w.kind === "tube") tvAfter();
     if (w.kind === "mv") mvAfter();
@@ -12242,7 +12309,7 @@ function fieldRestore(s) {
 }
 function winBody(w) {
   return ({ eis: winEis, admin: winAdmin, today: winToday, bookings: winBookings, cal: winCal, todo: winTodo, avail: winAvail, stats: winStats, statsold: winStatsOld,
-    snail: winSnail, orders: winOrders, posts: winPosts, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, fit: winFit, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, mv: winMv, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, areaart: () => winArea("art"), areaadmin: () => winArea("admin"), areafun: () => winArea("fun"), arearef: () => winArea("ref"), apps: winApps, qsl: winQsl, pets: winPets, pet: winPet, rccard: winRcCard, rclist: winRcList, rcbpick: winRcPick, rcboard: winRcBoard, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
+    snail: winSnail, lines: winLines, petsub: winPetSub, orders: winOrders, posts: winPosts, drops: winDrops, drop: winDrop, dropedit: winDropEdit, dropplan: winDropPlan, goals: winGoals, fit: winFit, guests: winGuests, guest: winGuest, guestfree: winGuestFree, news: winNews, rings: winRings, ideas: winIdeas, idea: winIdea, takings: winTakings, story: winStory, auto: winAuto, settings: winSettings, icons: winIcons, iconpick: winIconpick, client: winClient, photo: winPhoto, outbox: winOutbox, hooks: winHooks, music: winMusic, ipod: winPod, tube: winTube, mv: winMv, leads: winLeads, posting: winPosting, insta: winInsta, practices: winPractices, week: winWeekly, reading: winReading, money: winMoney, inbox: winInbox, reads: winReads, read: winRead, thread: winThread, mthread: winMThread, notes: winNotes, nlist: winNList, note: winNote, refs: winRefs, ref: winRef, fref: winFref, frefv: winFrefV, areaart: () => winArea("art"), areaadmin: () => winArea("admin"), areafun: () => winArea("fun"), arearef: () => winArea("ref"), apps: winApps, qsl: winQsl, pets: winPets, pet: winPet, rccard: winRcCard, rclist: winRcList, rcbpick: winRcPick, rcboard: winRcBoard, frartist: winFrArtist, frsheet: winFrSheet, frbook: winFrBook, blead: winBlead, review: winReview, frsim: winFrSimilar, frcrop: winFrCrop, fradd: winFrAdd, frbpick: winFrBoardPick, frboard: winFrBoard, frfix: winFrFix, habits: winHabits, flash: winFlash, time: winTime, plans: winPlans, plan: winPlan, links: winLinks, vouchers: winVouchers, papp: winPapp, papps: winPapps, palock: winPalock, patag: winPatag, gsneed: winGsNeed, gscal: winGsCal, gsmoney: winGsMoney, hmore: winHubMore }[w.kind])(w.arg);
 }
 const chipFor = (r) => {
   if (r.waiting && outbox.length) return '<span class="chip mid">⏳ sending</span>';
@@ -12267,7 +12334,7 @@ const IN_REFS = ["fref", "qsl", "pets"];                     // these three live
 // ── 🏠 The quiet home (22 Dec, his words: "just needs to be minimal and not distracting"). Home, the menus and Start all read this one list.
 // [id, icon, name, main lines, under More]. ref drops down on the home page, fit opens straight away. A new app that isn't listed lands in Admin's More, so nothing gets lost ──
 const AREAS = [
-  ["ref", "🔎", "Reference", ["fref", "pets", "refpics", "qsl"], []],
+  ["ref", "🔎", "Reference", ["fref", "lines", "pets", "refpics", "qsl"], []],
   ["admin", "🗂", "Admin and clients", ["bookings", "guests", "orders", "today", "todo"], ["news", "inbox", "cal", "admin", "goals", "notes", "plans", "stats", "takings", "snail", "links", "vouchers", "auto", "avail", "blead", "leads", "time", "week", "flash", "drops", "ideas", "hooks", "posts", "story", "insta", "practices", "rings"]],
   ["fun", "🎧", "Entertainment", ["ipod", "tube", "mv", "reads"], ["habits"]],
   ["fit", "🏋️", "fitmum", ["fit"], []]];
@@ -12389,7 +12456,7 @@ function winClient(id) {
   let h = '<div class="card sunk"><div style="display:flex;justify-content:space-between;gap:var(--s2);align-items:flex-start"><div style="min-width:0"><div class="name">' + esc(r.name) + '</div><div class="sub">' +
     (r.iso ? esc(shortDay(r.iso)) + " · " + esc(r.time) : esc(r.slot || "no date")) + "</div></div>" + (r.paid ? '<span class="chip ok">✓ ' + money(r.paid.amt) + " " + esc(r.paid.how) + "</span>" : r.deposit ? '<span class="chip ' + (r.iso && r.iso <= t ? "bad" : "dim") + '">' + money(owed(r)) + " to pay</span>" : chipFor(r)) + "</div>" +
     '<div class="sub" style="color:var(--tx);margin-top:var(--s2)">' + esc(r.pkg) + (r.price ? " · " + money(r.price) : "") + "</div>" +
-    rowsOf(det) + "</div>" + flashCard(r);
+    rowsOf(det) + "</div>" + flashCard(r) + (r.cancelled ? "" : lwCard(r));
   const MAIN = { new: ["Send deposit invoice", "inv"], expired: ["Deposit paid", "dep"], deposit: ["Deposit paid", "dep"], book: ["Send calendar invite", "book"],
     remind: ["Send reminder", "remind"], due: ["Take payment " + money(owed(r)), "pay"], booked: [r.iso && r.iso <= addDays(t, 0) ? "Take payment " + money(owed(r)) : "Take payment " + money(owed(r)), "pay"],
     aftercare: ["Send aftercare", "aftercare"], ticket: [r.deposit ? "Take payment" : "Deposit paid", r.deposit ? "pay" : "dep"], tbc: ["📅 Pick their date", "slot"] };
@@ -12938,7 +13005,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("7574868397") ? "app 7574868397" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("5e20edfbc3") ? "app 5e20edfbc3" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -13235,6 +13302,290 @@ function flGoneTodo() {                          // a design just got claimed: o
   }));
   return out.slice(0, 2);
 }
+// ── ✒️ Line work (29 Dec): takes the solid black out of a design and leaves its edge, so he can see his lines while tattooing.
+// Everything happens on the device. Lines are never redrawn: anything thicker than his normal line gets its middle emptied ──
+let LW = null, lwErr = "", lwBusy = "", lwBig = false, lwCm = {}, lwRub = false;
+let LWS = Object.assign({ black: 68, line: 100, mark: "" }, store.get("lwset", {}));
+document.head.insertAdjacentHTML("beforeend", "<style>" +
+  "#lwhost{background:#fff;border:2px solid #808080;overflow:auto;max-height:66vh;text-align:center;-webkit-user-select:none;user-select:none}#lwhost canvas{display:block;margin:0 auto;max-width:100%;max-height:64vh;-webkit-touch-callout:none}#lwhost.big canvas{max-width:none;max-height:none;width:240%}" +
+  ".lw2{align-items:stretch}.lw2 .btn,.lw2 .btn.main{margin:0;height:auto;min-height:48px;font-size:inherit}.lw-r input{accent-color:currentColor}.lw-r i{font-style:normal}.lw-r{display:block;margin:var(--s3) 0 0}.lw-r span{display:flex;justify-content:space-between}.lw-r input{width:100%;height:36px;margin:0;touch-action:pan-y}" +
+  "#lwprint{display:none}</style>");
+function lwEdt(on, W, H) {                       // how far every pixel is from the nearest `on` pixel (exact)
+  const INF = 1e12, f = new Float64Array(W * H), n = Math.max(W, H), v = new Int32Array(n), z = new Float64Array(n + 1), a = new Float64Array(n), out = new Float32Array(W * H);
+  for (let i = 0; i < f.length; i++) f[i] = on[i] ? 0 : INF;
+  const line = (o, st, len) => {
+    for (let q = 0; q < len; q++) a[q] = f[o + q * st];
+    let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+    for (let q = 1; q < len; q++) {
+      let s = (a[q] + q * q - a[v[k]] - v[k] * v[k]) / (2 * q - 2 * v[k]);
+      while (k > 0 && s <= z[k]) { k--; s = (a[q] + q * q - a[v[k]] - v[k] * v[k]) / (2 * q - 2 * v[k]); }
+      k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+    }
+    k = 0;
+    for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; const d = q - v[k]; f[o + q * st] = d * d + a[v[k]]; }
+  };
+  for (let x = 0; x < W; x++) line(x, W, H);
+  for (let y = 0; y < H; y++) line(y * W, 1, W);
+  for (let i = 0; i < f.length; i++) out[i] = Math.min(1e5, Math.sqrt(f[i]));
+  return out;
+}
+function lwLabel(on, W, H) {                     // joined-up patches → { lab, n: pixels in each }
+  const lab = new Int32Array(W * H), st = new Int32Array(W * H), n = [0]; let k = 0;
+  for (let i = 0; i < on.length; i++) {
+    if (!on[i] || lab[i]) continue;
+    k++; let sp = 0, c = 0; st[sp++] = i; lab[i] = k;
+    while (sp) {
+      const p = st[--sp], x = p % W, y = (p - x) / W; c++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const q = Y * W + X; if (on[q] && !lab[q]) { lab[q] = k; st[sp++] = q; } }
+    }
+    n.push(c);
+  }
+  return { lab: lab, n: n };
+}
+const lwInv = (m) => { const o = new Uint8Array(m.length); for (let i = 0; i < o.length; i++) o[i] = m[i] ? 0 : 1; return o; };
+function lwRead(cv) {                            // a picture → how light each spot is, with shadows on the paper evened out
+  const W = cv.width, H = cv.height, px = cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, W, H).data, v = new Uint8Array(W * H), hist = new Uint32Array(256);
+  for (let i = 0, p = 0; i < v.length; i++, p += 4) { v[i] = Math.max(px[p], px[p + 1], px[p + 2]); hist[v[i]]++; }
+  if (cv.flat) return v;                         // already evened out once
+  let paper = 255, c = 0; while (paper > 60 && (c += hist[paper]) < v.length * 0.12) paper--;
+  const B = 32, bw = Math.ceil(W / B), bh = Math.ceil(H / B), g = new Float32Array(bw * bh);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const b = (y / B | 0) * bw + (x / B | 0); if (v[y * W + x] > g[b]) g[b] = v[y * W + x]; }
+  const s = new Float32Array(bw * bh);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let t = 0, n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < bw && Y < bh) { t += Math.max(g[Y * bw + X], paper * 0.6); n++; } } s[y * bw + x] = t / n; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const fx = Math.max(0, Math.min(bw - 1, x / B - 0.5)), fy = Math.max(0, Math.min(bh - 1, y / B - 0.5)), x0 = fx | 0, y0 = fy | 0, x1 = Math.min(bw - 1, x0 + 1), y1 = Math.min(bh - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
+    const bg = (s[y0 * bw + x0] * (1 - tx) + s[y0 * bw + x1] * tx) * (1 - ty) + (s[y1 * bw + x0] * (1 - tx) + s[y1 * bw + x1] * tx) * ty, i = y * W + x;
+    v[i] = Math.min(255, v[i] / bg * 255);
+  }
+  return v;
+}
+function lwAnalyse(cv) {
+  const W = cv.width, H = cv.height, N = W * H, v = lwRead(cv), ink = new Uint8Array(N); let any = 0;
+  for (let i = 0; i < N; i++) if (v[i] < 110) { ink[i] = 1; any++; }
+  if (any < 40) throw new Error("There's no black in that picture");
+  const sp = lwLabel(lwInv(ink), W, H), tiny = Math.max(12, N / 25000); for (let i = 0; i < N; i++) if (!ink[i] && sp.n[sp.lab[i]] < tiny && v[i] < 235) ink[i] = 1;   // specks of paper showing through the black
+  const d0 = lwEdt(lwInv(ink), W, H), hs = new Uint32Array(4000); let rn = 0;
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, d = d0[i]; if (d > 1 && d >= d0[i - 1] && d >= d0[i + 1] && d >= d0[i - W] && d >= d0[i + W] && d >= d0[i - W - 1] && d >= d0[i + W + 1] && d >= d0[i - W + 1] && d >= d0[i + W - 1]) { hs[Math.min(3999, d * 10 | 0)]++; rn++; } }
+  let c = 0, k = 0; while (k < 3999 && (c += hs[k]) < rn / 2) k++;
+  const lw = Math.max(3, Math.min(Math.max(W, H) / 45, k / 5));   // his normal line, in pixels
+  // little white scratches inside a scribbled-in black count as black, or its outline comes out bumpy
+  const r = Math.max(3, Math.round(lw * 3)), I = new Uint32Array((W + 1) * (H + 1)), cl = lw * 0.7, grown = new Uint8Array(N), dw = lwEdt(ink, W, H);
+  for (let y = 0; y < H; y++) { let t = 0; for (let x = 0; x < W; x++) { t += ink[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + t; } }
+  for (let i = 0; i < N; i++) grown[i] = dw[i] <= cl ? 1 : 0;
+  const back = lwEdt(lwInv(grown), W, H), m = new Uint8Array(N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (ink[i]) { m[i] = 1; continue; } if (back[i] <= cl) continue;
+    const x0 = Math.max(0, x - r), x1 = Math.min(W, x + r + 1), y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+    if ((I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0]) / ((x1 - x0) * (y1 - y0)) > 0.62) m[i] = 1;
+  }
+  return { W: W, H: H, v: v, m: m, ink: ink, d: lwEdt(lwInv(m), W, H), lw: lw };
+}
+function lwWork(L) {                             // which bits come out, at these settings
+  const A = L.A, W = A.W, H = A.H, N = W * H, d = A.d, t = A.lw * 0.6 * Math.pow(5, (100 - LWS.black) / 100), o = Math.max(1.5, A.lw * LWS.line / 100), seed = new Uint8Array(N), rem = new Uint8Array(N);
+  let any = false; for (let i = 0; i < N; i++) if (d[i] > t) { seed[i] = 1; any = true; }
+  const R = any ? lwEdt(seed, W, H) : null, near = new Uint8Array(N);
+  if (R) for (let i = 0; i < N; i++) if (A.m[i] && R[i] <= t + 1.5) { near[i] = 1; if (d[i] > o) rem[i] = 1; }
+  const C = lwLabel(rem, W, H), min = Math.max(6, A.lw * A.lw * 0.5), keep = new Set();
+  L.keep.forEach((p) => { let b = 0; for (let s = 0; s <= 12 && !b; s++) for (let y = p[1] - s; y <= p[1] + s && !b; y++) for (let x = p[0] - s; x <= p[0] + s; x++) if (x >= 0 && y >= 0 && x < W && y < H && C.lab[y * W + x]) { b = C.lab[y * W + x]; break; } if (b) keep.add(b); });
+  const cut = new Float32Array(N);               // 0 = stays, 1 = emptied, soft at the edge
+  const small = (k) => C.n[k] < min || keep.has(k);
+  for (let i = 0; i < N; i++) { if (rem[i] && small(C.lab[i])) { rem[i] = 0; } else if (rem[i]) cut[i] = Math.min(1, d[i] - o + 0.5); }
+  L.extra.forEach((x) => {                       // a small black he tapped that the slider left alone
+    const eo = Math.max(1.2, Math.min(o, x.D * 0.5)), st = [x.p], seen = new Uint8Array(N); seen[x.p] = 1;
+    while (st.length) { const p = st.pop(); rem[p] = 1; cut[p] = Math.max(cut[p], Math.min(1, d[p] - eo + 0.5)); [p - 1, p + 1, p - W, p + W].forEach((q) => { if (q >= 0 && q < N && !seen[q] && d[q] > eo) { seen[q] = 1; st.push(q); } }); }
+  });
+  L.C = C; L.keepSet = keep; L.rem = rem; L.cut = cut; L.near = near; L.o = o;
+}
+function lwPaint(L, orig) {
+  const A = L.A, W = A.W, H = A.H, c = L.cv.getContext("2d");
+  if (orig) { c.drawImage(L.src, 0, 0); return; }
+  const im = c.createImageData(W, H), px = im.data;
+  for (let i = 0, p = 0; i < A.v.length; i++, p += 4) {
+    let g = (A.v[i] - 60) / 130 * 255; g = g < 0 ? 0 : g > 255 ? 255 : g;
+    if (L.near[i] && !L.rem[i] && !A.ink[i]) g = Math.min(g, 40);        // scratches left in the new edge get closed up
+    const k = L.cut[i]; if (k) g = g * (1 - k) + (LWS.mark === "grey" ? 222 : 255) * k;
+    if (L.gone[i]) g = 255;
+    px[p] = px[p + 1] = px[p + 2] = g; px[p + 3] = 255;
+  }
+  c.putImageData(im, 0, 0);
+  if (LWS.mark === "x") {                         // a small x in the middle of each emptied bit, so he knows to fill it
+    const best = {}, C = lwLabel(L.rem, W, H);
+    for (let i = 0; i < C.lab.length; i++) if (C.lab[i] && !(best[C.lab[i]] && A.d[best[C.lab[i]]] >= A.d[i])) best[C.lab[i]] = i;
+    c.strokeStyle = "#000"; c.lineWidth = Math.max(1.2, A.lw * 0.3); c.lineCap = "round";
+    Object.values(best).forEach((i) => { if (L.gone[i]) return; const x = i % W, y = i / W | 0, s = Math.min(A.lw * 1.3, (A.d[i] - L.o) * 0.55); if (s < 2) return; c.beginPath(); c.moveTo(x - s, y - s); c.lineTo(x + s, y + s); c.moveTo(x + s, y - s); c.lineTo(x - s, y + s); c.stroke(); });
+  }
+}
+function lwSet(key, name, src) {                 // src = canvas on white. Sets up the picture and does the first pass
+  const L = { key: key, name: name, src: src, keep: [], extra: [], gone: new Uint8Array(src.width * src.height), rubs: [], cv: document.createElement("canvas") };
+  L.cv.width = src.width; L.cv.height = src.height; L.A = lwAnalyse(src); lwWork(L); lwPaint(L); LW = L; return L;
+}
+function lwImg(url) { return new Promise((ok, no) => { const im = new Image(); if (/^https/.test(url)) im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => no(new Error("That picture didn't load. Check your signal and try again")); im.src = url; }); }
+function lwCanvas(im, x, y, w, h, size) {        // a bit of a picture, on white, at a good working size
+  const k = Math.min(Math.max(w, h) < 1100 ? 3 : 1, size / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const g = c.getContext("2d", { willReadFrequently: true }); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high"; g.drawImage(im, x, y, w, h, 0, 0, c.width, c.height); return c;
+}
+function lwCut(im, letters, l) {                 // one design off a sheet: everything nearest its letter, none of the neighbours, no page edges
+  const W = 900, H = Math.round(W * im.height / im.width), N = W * H, sm = document.createElement("canvas"); sm.width = W; sm.height = H;
+  const g = sm.getContext("2d", { willReadFrequently: true }); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, W, H);
+  const v = lwRead(sm), ink = new Uint8Array(N); for (let i = 0; i < N; i++) ink[i] = v[i] < 135 ? 1 : 0;
+  const near = lwEdt(ink, W, H), fat = new Uint8Array(N); for (let i = 0; i < N; i++) fat[i] = near[i] <= 2 ? 1 : 0;
+  const C = lwLabel(fat, W, H), P = letters.map((x) => ({ l: x.l, x: x.x / 100 * W, y: x.y / 100 * H })), me = P.findIndex((x) => x.l === l), K = C.n.length;
+  const dist = P.map(() => new Float32Array(K).fill(1e9)), box = Array.from({ length: K }, () => [1e9, 1e9, -1, -1]);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = C.lab[y * W + x]; if (!k) continue; const b = box[k]; if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; for (let j = 0; j < P.length; j++) { const q = (x - P[j].x) * (x - P[j].x) + (y - P[j].y) * (y - P[j].y); if (q < dist[j][k]) dist[j][k] = q; } }
+  // the edge of the paper, a border round the sheet, or a crease down the middle of the book
+  const edge = box.map((b, k) => { if (!k) return 0; const w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, long = Math.max(w, h), thin = Math.min(w, h); if (P.length < 2) return w > W * 0.6 && h > H * 0.6 && C.n[k] < w * h * 0.06 ? 2 : 0;
+    if (b[0] < 4 || b[1] < 4 || b[2] > W - 5 || b[3] > H - 5 || (w > W * 0.55 && h > H * 0.55 && C.n[k] < w * h * 0.12) || (P.length > 2 && (w > W * 0.7 || h > H * 0.7))) return 2;
+    return long > thin * 6 && long > Math.min(W, H) * 0.18 ? 1 : 0; });
+  const pick = (p, j, all) => { let b = C.lab[Math.min(H - 1, p.y | 0) * W + Math.min(W - 1, p.x | 0)]; if (b && C.n[b] > 90 && (all || edge[b] < 2)) return b; let best = 0, bs = 1e18; for (let k = 1; k < K; k++) { if (C.n[k] <= 90 || (!all && edge[k])) continue; const B = box[k], inn = p.x >= B[0] && p.x <= B[2] && p.y >= B[1] && p.y <= B[3], s = inn ? dist[j][k] : dist[j][k] * 2 + 400; if (s < bs) { bs = s; best = k; } } return best; };
+  const own = P.map((p, j) => pick(p, j) || pick(p, j, true)); if (!own[me]) throw new Error("I couldn't find that design on the sheet");
+  const shared = {}; own.forEach((k, j) => { (shared[k] = shared[k] || []).push(j); });
+  const who = new Int32Array(K).fill(-1);
+  for (let k = 1; k < K; k++) {
+    if (shared[k]) { who[k] = shared[k].length > 1 ? -2 : shared[k][0]; continue; }
+    if (edge[k]) continue;
+    let b = -1, bs = 1e18; own.forEach((o, j) => { if (!o) return; const A = box[o], B = box[k], gap = Math.hypot(Math.max(0, A[0] - B[2], B[0] - A[2]), Math.max(0, A[1] - B[3], B[1] - A[3])), s = gap * 3 + Math.sqrt(dist[j][k]); if (gap < W * 0.05 && s < bs) { bs = s; b = j; } });
+    who[k] = b;
+  }
+  const mine = new Uint8Array(N); let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, k = C.lab[i]; if (!k) continue; let w = who[k];
+    if (w === -2) { let bs = 1e18; shared[k].forEach((j) => { const q = (x - P[j].x) * (x - P[j].x) + (y - P[j].y) * (y - P[j].y); if (q < bs) { bs = q; w = j; } }); }   // two designs touching: split down the middle
+    if (w !== me) continue; mine[i] = 1; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  const away = lwEdt(mine, W, H), out0 = new Uint8Array(N); for (let i = 0; i < N; i++) out0[i] = mine[i] ? 0 : 1;   // what's inside the outline comes too (his shading), unless it's someone else's ink
+  const holes = lwLabel(out0, W, H), open = new Set(); for (let x = 0; x < W; x++) { open.add(holes.lab[x]); open.add(holes.lab[(H - 1) * W + x]); } for (let y = 0; y < H; y++) { open.add(holes.lab[y * W]); open.add(holes.lab[y * W + W - 1]); }
+  const mask = document.createElement("canvas"); mask.width = W; mask.height = H; const mc = mask.getContext("2d"), mi = mc.createImageData(W, H);
+  for (let i = 0; i < N; i++) if (mine[i] || (!C.lab[i] && (away[i] <= 3 || !open.has(holes.lab[i])))) mi.data[i * 4 + 3] = 255;
+  mc.putImageData(mi, 0, 0);
+  const pad = 8; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W, x1 + pad); y1 = Math.min(H, y1 + pad);
+  const s = im.width / W, out = lwCanvas(im, x0 * s, y0 * s, (x1 - x0) * s, (y1 - y0) * s, 1500);
+  const c0 = lwReadFlat(out), lay = document.createElement("canvas"); lay.width = out.width; lay.height = out.height;   // even the paper out before cutting, so no tint or cut edge shows
+  const lc = lay.getContext("2d"); lc.drawImage(mask, x0, y0, x1 - x0, y1 - y0, 0, 0, lay.width, lay.height); lc.globalCompositeOperation = "source-in"; lc.drawImage(c0, 0, 0);
+  const oc = out.getContext("2d"); oc.fillStyle = "#fff"; oc.fillRect(0, 0, out.width, out.height); oc.drawImage(lay, 0, 0); out.flat = true;
+  return out;
+}
+function lwReadFlat(cv) {                        // the same picture in black and white with the paper made white
+  const v = lwRead(cv), c = document.createElement("canvas"); c.width = cv.width; c.height = cv.height; const g = c.getContext("2d"), im = g.createImageData(c.width, c.height);
+  for (let i = 0, p = 0; i < v.length; i++, p += 4) { im.data[p] = im.data[p + 1] = im.data[p + 2] = v[i] > 215 ? 255 : v[i]; im.data[p + 3] = 255; }
+  g.putImageData(im, 0, 0); return c;
+}
+const lwCodeNice = (c) => c.n + c.l;
+async function lwFlash(arg, whole) {             // "173A|booking id": the design they booked, straight from the sheet
+  const [code, rid] = arg.split("|"), c = flCodes(code)[0], sh = c && flSheet(c.n), r = rid && byId(rid);
+  if (!sh || !sh.url || lwBusy) return; lwBusy = arg; lwErr = "";
+  try {
+    const im = await lwImg(sh.url + (sh.url.includes("?") ? "&" : "?") + "lw=1"), x = (sh.letters || []).find((y) => y.l === c.l);
+    lwSet("f|" + arg, c.n + c.l + (r ? " for " + r.first : ""), x && !whole ? lwCut(im, sh.letters, c.l) : lwCanvas(im, 0, 0, im.width, im.height, 1800)); LW.whole = !!whole; LW.code = code; LW.rid = rid || "";
+  } catch (e) { lwErr = e.message; }
+  lwBusy = ""; render();
+}
+async function lwFile(f) {
+  lwErr = ""; const url = URL.createObjectURL(f);
+  try { const im = await lwImg(url); lwSet("own", (f.name || "").replace(/\.[^.]*$/, "") || "line work", lwCanvas(im, 0, 0, im.width, im.height, 1700)); } catch (e) { lwErr = e.message === "That picture didn't load. Check your signal and try again" ? "I can't open that kind of picture. Try a JPG or PNG" : e.message; LW = null; }
+  URL.revokeObjectURL(url); const top = stack[stack.length - 1]; if (top && top.kind === "lines" && top.arg === "own") render(); else open_("lines", "own");
+}
+function lwCodesOf(r) { return FL ? flCodesFor(r).filter((c) => { const s = flSheet(c.n); return s && s.url && (!s.letters.length || !c.l || s.letters.some((x) => x.l === c.l)); }) : []; }
+function lwCard(r) {                             // on a client's page: their design, black already out
+  const l = lwCodesOf(r).filter((c) => c.l); if (!l.length) return "";
+  return l.map((c) => '<button class="btn raised wide" data-a="lwopen" data-arg="f|' + lwCodeNice(c) + "|" + esc(r.id) + '">✒️ Line work of ' + lwCodeNice(c) + " for the stencil</button>").join("");
+}
+function winLines(arg) {
+  arg = String(arg || "");
+  const file = (main) => '<label class="btn raised' + (main ? " main" : " wide") + '" style="display:flex;align-items:center;justify-content:center">🖼 ' + (main ? "Pick a picture" : "Pick a different picture") + '<input type="file" id="lwfile" accept="image/*" style="display:none"></label>';
+  if (!arg) {
+    if (!FL) flashLoad(); const t = todayISO(), L = [];
+    live().filter((r) => r.iso && r.iso >= t && !r.paid).sort((a, b) => (a.iso + a.time).localeCompare(b.iso + b.time)).forEach((r) => { const c = lwCodesOf(r); c.filter((x) => x.l).forEach((x) => L.push(li("✒️", "<b>" + esc(r.first) + "</b> · " + esc(shortDay(r.iso)), lwCodeNice(x) + (x.vary ? " variation" : "") + " ›", "lwopen", r.id, "f|" + lwCodeNice(x) + "|" + r.id))); });
+    return '<div class="card sunk">Takes out the solid black and leaves the outline, so you can see your lines while you tattoo.</div>' + (lwErr ? '<div class="card sunk bad">⚠ ' + esc(lwErr) + ".</div>" : "") +
+      (L.length ? '<div class="h">Coming up</div><div class="lv sunk">' + L.slice(0, 12).join("") + "</div>" : "") + '<div class="h">Something else</div>' + file(true) + '<div class="dim">Any scan, photo or saved picture. It stays on this device.</div>';
+  }
+  if (arg.slice(0, 2) === "f|" && !(LW && LW.key === arg)) {
+    if (!FL) { flashLoad(); return '<div class="card sunk">Loading your flash…</div>'; }
+    if (!flSheet((flCodes(arg.split("|")[1])[0] || {}).n)) return '<div class="card sunk">That sheet isn\'t on your flash page any more.</div>' + file(true);
+    if (lwErr && !lwBusy) return '<div class="card sunk bad">⚠ ' + esc(lwErr) + '.</div><button class="btn raised main" data-a="lwagain">Try again</button>' + file();
+    if (!lwBusy) setTimeout(() => lwFlash(arg.slice(2)), 0);
+    return '<div class="card sunk">Getting ' + esc(arg.split("|")[1]) + " and taking the black out…</div>";
+  }
+  if (!LW || LW.key !== arg) return (lwErr ? '<div class="card sunk bad">⚠ ' + esc(lwErr) + ".</div>" : "") + file(true);
+  const range = (k, label, a, b, min, max) => '<label class="lw-r"><b>' + label + "</b><input type=\"range\" data-lwr=\"" + k + '" min="' + min + '" max="' + max + '" value="' + LWS[k] + '" aria-label="' + label + '"><span class="dim"><i>' + a + "</i><i>" + b + "</i></span></label>";
+  const r = LW.rid && byId(LW.rid), cm = lwCm[LW.key] != null ? lwCm[LW.key] : (lwCm[LW.key] = r ? ((String(r.design || "") + " " + String(r.flash || "") + " " + String(r.notes || "")).match(/(\d{1,2}(?:\.\d)?)\s*cm/i) || [])[1] || "" : "");
+  return '<div class="h" style="margin-top:0">' + esc(LW.name) + '</div><div id="lwhost" class="' + (lwBig ? "big" : "") + '"></div>' +
+    '<div class="row lw2" style="margin-top:var(--s2)"><button class="btn raised' + (lwRub ? "" : " main") + '" data-a="lwrub" data-arg="">👆 Fill or empty</button><button class="btn raised' + (lwRub ? " main" : "") + '" data-a="lwrub" data-arg="1">🧽 Rub out</button></div>' +
+    '<div class="dim" style="margin:var(--s1) 0 var(--s2)">' + (lwRub ? "Tap a stray bit and all of it goes. Or rub with your finger. <a class=\"link\" data-a=\"lwunrub\">Undo</a>" : "Tap a black bit to empty it. Tap an empty bit to put its black back.") + "</div>" +
+    '<div class="row"><button class="btn raised" data-lwhold="1">👁 Hold for original</button><button class="btn raised" data-a="lwbig">' + (lwBig ? "🔍 Fit" : "🔍 Bigger") + "</button></div>" +
+    range("black", "How much black to take out", "big blacks only", "small ones too", 0, 100) + range("line", "Outline thickness", "thin", "thick", 35, 200) +
+    '<div class="h">Mark the emptied bits</div><div class="row lw2">' + [["", "No mark"], ["x", "Small x"], ["grey", "Light grey"]].map((x) => '<button class="btn raised' + (LWS.mark === x[0] ? " main" : "") + '" data-a="lwmark" data-arg="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" +
+    '<div class="h">Save and print</div><label style="display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2)">Print width <input id="lwcm" class="inp" inputmode="decimal" style="width:76px;margin:0" value="' + esc(cm) + '" placeholder="full"> cm</label>' +
+    '<div class="row"><button class="btn raised main" data-a="lwsave">⬇ Save picture</button><button class="btn raised main" data-a="lwprint">🖨 Print</button></div>' +
+    (LW.code ? '<button class="btn raised wide" data-a="lwwhole">' + (LW.whole ? "Just this design" : "Cut out wrong? Use the whole sheet") + "</button>" : "") + '<button class="btn raised wide" data-a="lwreset">↺ Start again</button>' + file();
+}
+function lwAfter() { const h = $("lwhost"); if (h && LW) { if (LW.cv.parentNode !== h) h.appendChild(LW.cv); LW.cv.style.touchAction = lwRub ? "none" : ""; } }
+function lwRedo() { cancelAnimationFrame(lwRedo.t); lwRedo.t = requestAnimationFrame(() => { if (LW) { lwWork(LW); lwPaint(LW); } }); }
+function lwTap(e) {
+  const L = LW, b = L.cv.getBoundingClientRect(), W = L.A.W, H = L.A.H, x = Math.floor((e.clientX - b.left) / b.width * W), y = Math.floor((e.clientY - b.top) / b.height * H); if (x < 0 || y < 0 || x >= W || y >= H) return;
+  const i = y * W + x, hit = (f) => { const s = Math.round(6 * W / b.width); if (f(i)) return i; for (let r = 1; r <= s; r++) for (let Y = y - r; Y <= y + r; Y++) for (let X = x - r; X <= x + r; X++) if (X >= 0 && Y >= 0 && X < W && Y < H && Math.max(Math.abs(X - x), Math.abs(Y - y)) === r && f(Y * W + X)) return Y * W + X; return -1; };
+  const inE = L.extra.findIndex((z) => { const p = hit((q) => L.rem[q] && !L.C.lab[q]); return p >= 0 && Math.hypot(z.p % W - p % W, (z.p / W | 0) - (p / W | 0)) < z.D * 6; });
+  const p = hit((q) => L.C.lab[q] > 0 && (L.rem[q] || L.keepSet.has(L.C.lab[q])));
+  if (inE >= 0 && !(p >= 0 && L.rem[p])) L.extra.splice(inE, 1);
+  else if (p >= 0) {
+    const k = L.C.lab[p]; if (!L.keepSet.has(k)) L.keep.push([p % W, p / W | 0]);
+    else L.keep = L.keep.filter((q) => { for (let s = 0; s <= 12; s++) for (let Y = q[1] - s; Y <= q[1] + s; Y++) for (let X = q[0] - s; X <= q[0] + s; X++) if (X >= 0 && Y >= 0 && X < W && Y < H && L.C.lab[Y * W + X]) return L.C.lab[Y * W + X] !== k; return false; });
+  } else {
+    let q = hit((z) => L.A.m[z]); if (q < 0) return;
+    const reach = Math.round(L.A.lw * 2); let best = q, qx = q % W, qy = q / W | 0;
+    for (let Y = Math.max(0, qy - reach); Y <= Math.min(H - 1, qy + reach); Y++) for (let X = Math.max(0, qx - reach); X <= Math.min(W - 1, qx + reach); X++) if (L.A.d[Y * W + X] > L.A.d[best]) best = Y * W + X;
+    const D = L.A.d[best]; if (D < 2.6 || D < L.A.lw * 0.62) return toast("That bit's just a line, so there's no middle to take out.");
+    L.extra.push({ p: best, D: D });
+  }
+  lwRedo();
+}
+function lwBlob() { return new Promise((ok, no) => LW.cv.toBlob((b) => b ? ok(b) : no(new Error("the picture didn't save")), "image/png")); }
+async function lwAct(a, arg) {
+  if (a === "lwopen") { lwErr = ""; return open_("lines", arg); }
+  if (a === "lwagain") { lwErr = ""; return render(); }
+  if (!LW) return;
+  if (a === "lwbig") { lwBig = !lwBig; return render(); }
+  if (a === "lwrub") { lwRub = !!arg; return render(); }
+  if (a === "lwunrub") { const l = LW.rubs.pop(); if (l) { l.forEach((i) => { LW.gone[i] = 0; }); lwPaint(LW); } return; }
+  if (a === "lwmark") { LWS.mark = arg || ""; store.set("lwset", LWS); lwRedo(); return render(); }
+  if (a === "lwreset") { LW.keep = []; LW.extra = []; LW.rubs = []; LW.gone.fill(0); Object.assign(LWS, { black: 68, line: 100 }); store.set("lwset", LWS); lwRedo(); document.querySelectorAll("[data-lwr]").forEach((el) => { el.value = LWS[el.dataset.lwr]; }); return; }
+  if (a === "lwwhole") { setStatus(LW.whole ? "Cutting it out…" : "Getting the whole sheet…"); return lwFlash(LW.code + "|" + LW.rid, !LW.whole); }
+  if (a === "lwsave" || (a === "lwprint" && SHELL)) {
+    try {
+      const file = new File([await lwBlob()], (LW.name.replace(/[^\w -]+/g, "").trim() || "line work") + " line work.png", { type: "image/png" });
+      if (/iPhone|iPad|Android/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1) if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      const l = document.createElement("a"), url = URL.createObjectURL(file); l.href = url; l.download = file.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); setStatus("✓ Saved");
+    } catch (e) { toast("⚠ " + e.message); }
+    return;
+  }
+  if (a === "lwprint") {
+    const v = parseFloat(String(($("lwcm") || {}).value || "").replace(",", ".")), W = LW.A.W, H = LW.A.H, most = Math.min(19, 27.7 * W / H), w = v > 0 ? Math.min(v, most) : most;
+    if (v > most + 0.05) toast("That's too big for A4, so it's printing at " + most.toFixed(1) + " cm wide.");
+    document.querySelectorAll("#lwprint,#lwpcss").forEach((x) => x.remove());
+    const css = document.createElement("style"), box = document.createElement("div"), im = new Image(); css.id = "lwpcss"; box.id = "lwprint";
+    css.textContent = "@media print{@page{size:A4 portrait;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;min-height:0!important}html::before,html::after,body::before,body::after{display:none!important}body>#lwprint#lwprint#lwprint{display:block!important;padding:1cm;box-sizing:border-box}#lwprint img{display:block;width:" + w.toFixed(2) + "cm;height:auto;margin:0 auto}}";
+    im.src = LW.cv.toDataURL("image/png"); box.appendChild(im); document.head.appendChild(css); document.body.appendChild(box);
+    try { await im.decode(); } catch (e) {}
+    window.addEventListener("afterprint", () => { css.remove(); box.remove(); }, { once: true }); window.print();
+  }
+}
+document.addEventListener("change", (e) => { if (e.target.id === "lwfile" && e.target.files && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ""; setStatus("Taking the black out…"); setTimeout(() => lwFile(f), 30); } });
+document.addEventListener("input", (e) => { if (e.target.id === "lwcm" && LW) { lwCm[LW.key] = e.target.value; return; } const k = e.target.dataset && e.target.dataset.lwr; if (!k || !LW) return; LWS[k] = Number(e.target.value); store.set("lwset", LWS); lwRedo(); });
+document.addEventListener("click", (e) => { if (LW && e.target === LW.cv && !lwRub) lwTap(e); });
+function lwRubAt(e, whole) {                     // whole = the joined-up bit under his finger, otherwise a round rubber
+  const L = LW, W = L.A.W, H = L.A.H, b = L.cv.getBoundingClientRect(), k = W / b.width, x = Math.round((e.clientX - b.left) * k), y = Math.round((e.clientY - b.top) * k), l = L.rubs[L.rubs.length - 1], hit = (i) => { if (!L.gone[i]) { L.gone[i] = 1; l.push(i); } };
+  const disc = (cx, cy, r) => { for (let Y = Math.max(0, cy - r); Y <= Math.min(H - 1, cy + r); Y++) for (let X = Math.max(0, cx - r); X <= Math.min(W - 1, cx + r); X++) if ((X - cx) * (X - cx) + (Y - cy) * (Y - cy) <= r * r) hit(Y * W + X); };
+  if (!whole) return disc(x, y, Math.round(9 * k));
+  let s = -1; const R = Math.round(8 * k); for (let r = 0; r <= R && s < 0; r++) for (let Y = y - r; Y <= y + r && s < 0; Y++) for (let X = x - r; X <= x + r; X++) if (X >= 0 && Y >= 0 && X < W && Y < H && L.A.v[Y * W + X] < 170 && !L.gone[Y * W + X]) { s = Y * W + X; break; }
+  if (s < 0) return; const st = [s], seen = new Uint8Array(W * H); seen[s] = 1;
+  while (st.length) { const p = st.pop(), X = p % W, Y = p / W | 0; disc(X, Y, 3); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const a = X + dx, c = Y + dy; if (a < 0 || c < 0 || a >= W || c >= H) continue; const q = c * W + a; if (!seen[q] && L.A.v[q] < 170) { seen[q] = 1; st.push(q); } } }
+}
+document.addEventListener("pointerdown", (e) => { if (!LW || !lwRub || e.target !== LW.cv || !e.isPrimary) return; e.preventDefault(); LW.rubs.push([]); LW.rub = { x: e.clientX, y: e.clientY, moved: false }; try { LW.cv.setPointerCapture(e.pointerId); } catch (x) {} });
+document.addEventListener("pointermove", (e) => { const r = LW && LW.rub; if (!r || !e.isPrimary) return; if (!r.moved && Math.hypot(e.clientX - r.x, e.clientY - r.y) < 6) return; r.moved = true;
+  const n = Math.max(1, Math.ceil(Math.hypot(e.clientX - r.x, e.clientY - r.y) / 5)); for (let i = 1; i <= n; i++) lwRubAt({ clientX: r.x + (e.clientX - r.x) * i / n, clientY: r.y + (e.clientY - r.y) * i / n }); r.x = e.clientX; r.y = e.clientY; cancelAnimationFrame(lwRedo.p); lwRedo.p = requestAnimationFrame(() => LW && lwPaint(LW)); });
+["pointerup", "pointercancel"].forEach((ev) => document.addEventListener(ev, (e) => { const r = LW && LW.rub; if (!r || !e.isPrimary) return; LW.rub = null; if (!r.moved && ev === "pointerup") lwRubAt(e, true); if (!LW.rubs[LW.rubs.length - 1].length) LW.rubs.pop(); lwPaint(LW); }));
+["pointerdown", "pointerup", "pointercancel", "pointerleave"].forEach((ev) => document.addEventListener(ev, (e) => { if (!LW || !LW.cv.isConnected) return; if (ev === "pointerdown") { if (e.target.closest && e.target.closest("[data-lwhold]")) { LW.held = 1; lwPaint(LW, true); } } else if (LW.held) { LW.held = 0; lwPaint(LW); } }));
+document.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest("[data-lwhold]")) e.preventDefault(); });
+
 function flPins(ls, opts) {
   opts = opts || {};
   return ls.map((x) => opts.gone && x.state !== "free" ? '<span class="flgone" style="left:' + x.x + "%;top:" + x.y + '%">GONE</span>'
@@ -13925,6 +14276,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "boxbin") { const list = arg[0] === "f" ? failed : outbox, i = Number(arg.slice(1));
     if (list === outbox && i === 0 && sending) return toast("That one is sending right now.");
     ask("Bin \"" + (list[i].label || "this") + "\"? It won't be sent.", () => { list.splice(i, 1); saveBox(); render(); }); }
+  else if (a.startsWith("lw")) lwAct(a, arg);
   else if (a.startsWith("fl")) flashAct(a, arg);
   else if (a === "storyedit") storyEdit();
   else if (a === "storylink") copyText(BOOK_LINK + "?src=" + arg, "Link");
@@ -14028,6 +14380,7 @@ document.addEventListener("click", async (e) => {
   else if (a === "refopen") { RV = null; open_("ref", Number(arg)); }
   else if (a === "fropen") open_("frefv", arg);
   else if (/^rnd(go|shuf|order)$/.test(a)) rndAct(a, arg);
+  else if (/^ps(open|look|all|one)$/.test(a)) psAct(a, arg);
   else if (/^pt(open|tab|more|retry|done|undo|step|fs|big)$/.test(a)) ptAct(a, arg);
   else if (/^rc(open|go|save|savestop|unsave|tab|kind|shuf|more|retry|random|step|fs|fav|board|bopen|btoggle|bmake|bdel)$/.test(a)) rcAct(a, arg);
   else if (["frtab", "frartist", "frbook", "frsheet", "frfav", "frrot", "frflip", "frbookrot", "frav", "fredit", "frdeltag", "fraddtag", "frhide", "frunhide", "frfs", "frsim", "frcrop", "frcorig", "frcsave", "frclear", "fraddopen", "fraddkind", "frcutnew", "frboard", "frbtoggle", "frbmake", "frbopen", "frbdel", "frfixopen", "frfixset", "frbackup", "frrandom", "frshuf", "frshufoff"].includes(a)) frAct(a, arg);
