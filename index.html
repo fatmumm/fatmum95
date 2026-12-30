@@ -2312,6 +2312,26 @@ window.fmShellBack = () => {                    // the Android back button: clos
   return false;
 };
 if (SHELL) setInterval(() => { if (!document.hidden) clockTick(); }, 60000);
+// swipes on the phone home screen (30 Dec): towards the left = back, on any page. On the home screen only: up = All apps, towards the right = Messages
+const swOk = (e) => {                            // leave alone anything that already uses a finger: photos, covers, notes, drawings, typing, things that scroll sideways
+  if (!SHELL || e.touches.length !== 1) return false;
+  const x = e.touches[0].clientX, f = document.activeElement; if (x < 22 || x > innerWidth - 22) return false;   // the very edges are Android's own
+  if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) || f && f.isContentEditable) return false;
+  let n = e.target; if (!n || !n.closest || n.closest("#rvstage,#rcbig,.mp-nowart,.mp-prog,.nt-note,canvas,video,iframe,input,textarea,select,[contenteditable],[draggable=true]")) return false;
+  for (; n && n !== document.body; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 6 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return false;
+  return true;
+};
+let sw0 = null;
+document.addEventListener("touchstart", (e) => { sw0 = swOk(e) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), end: window.scrollY + innerHeight >= document.documentElement.scrollHeight - 6 } : null; }, { passive: true, capture: true });
+document.addEventListener("touchcancel", () => { sw0 = null; }, { passive: true, capture: true });
+document.addEventListener("touchend", (e) => {
+  const s = sw0; sw0 = null; if (!s || Date.now() - s.t > 700 || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y, home = document.body.classList.contains("tdhome") && !stack.length && !menuOpen && !($("dlg") && $("dlg").innerHTML.trim());
+  if (dx < -65 && -dx > 2 * Math.abs(dy)) { window.fmShellBack(); return; }
+  if (!home) return;
+  if (dx > 65 && dx > 2 * Math.abs(dy)) paOpen("@wa");
+  else if (dy < -80 && -dy > 2 * Math.abs(dx) && s.end) open_("apps");
+}, { passive: true, capture: true });
 function winOutbox() {
   const row = (it, i, bad) => '<div class="li"><span class="ico">' + (bad ? "⚠️" : "📤") + '</span><span class="lab"><b>' + esc(it.label || it.fn) + '</b><div class="dim">' + esc(ago(it.at)) + (bad ? " · " + esc(it.error) : i === 0 && sending ? " · sending…" : " · waiting") + "</div></span>" +
     (bad ? '<button class="btn raised small" data-a="boxretry" data-arg="' + i + '">Retry</button>' : "") + '<button class="btn raised small" data-a="boxbin" data-arg="' + (bad ? "f" : "o") + i + '">Bin</button></div>';
@@ -13165,7 +13185,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("3c59da0c57") ? "app 3c59da0c57" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("4e30484b9c") ? "app 4e30484b9c" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
