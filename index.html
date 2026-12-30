@@ -1861,7 +1861,7 @@ function lockSend() {                           // the phone's lock page, Messag
 function lockSettings() {
   if (!SHELL || !SHELL.lockPage) return "";
   const off = store.get("lockoff", false), b = (v, t) => '<button class="btn raised' + (!!off === !!v ? " on" : "") + '" data-a="lockoff" data-arg="' + (v ? 1 : "") + '">' + t + "</button>";
-  return '<div class="h">Lock screen</div><div class="lk-pick">' + b(0, "Matches my look") + b(1, "The phone's own") + "</div>" + (off ? "" : '<div class="lk-pick"><button class="btn raised" data-a="locktry">Show me</button></div>');
+  return '<div class="h">Lock screen</div><div class="lk-pick">' + b(0, "Matches my look") + b(1, "The phone's own") + "</div>" + (off ? "" : (paPerms().overlay === false ? '<div class="dim" style="margin:var(--s2) 0">Turn on "Display over other apps" for Fat Mum 95, or Android sometimes shows its own lock screen instead.</div><div class="lk-pick"><button class="btn raised" data-a="paperm" data-arg="overlay">Turn it on</button></div>' : "") + '<div class="lk-pick"><button class="btn raised" data-a="locktry">Show me</button></div>');
 }
 function tdAfter() {
   document.body.classList.toggle("td", TD()); tdPaint(); tdBar(); if (!TD()) return;
@@ -13210,7 +13210,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("fad27a14d3") ? "app fad27a14d3" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("4cf6854a58") ? "app 4cf6854a58" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
