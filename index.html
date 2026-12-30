@@ -4765,6 +4765,12 @@ function guReturning(g) {
   const h = String(g.handle || "").toLowerCase();
   return !!(h && Object.values(GU || {}).some((x) => x.id !== g.id && String(x.handle || "").toLowerCase() === h && guStage(x) === "done")) || !!g.returning;
 }
+const guWkOk = (g) => g.wk === undefined ? guReturning(g) : !!g.wk;   // 30 Dec: his "Allow weekends" switch. Untouched = the studio rule (returning guests only)
+function guDatesFor(days, g) {                                 // weekdays, then weekends on their own when he allows them
+  const wd = guDatesText(days, false); if (!guWkOk(g)) return wd;
+  const we = guDatesText(days.filter((d) => d.wknd), true);
+  return (wd ? wd + "\n\n" : "") + (we ? "Weekends, these are open to you too:\n" + we : "Weekends: none free, sorry");
+}
 const guMonthOf = (g) => g.month || todayISO().slice(0, 7);
 const guMonthName = (ym) => new Date(ym + "-15T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 const guMonthAdd = (ym, n) => { const d = new Date(ym + "-15T12:00:00"); d.setMonth(d.getMonth() + n); return isoOf(d).slice(0, 7); };
@@ -4799,8 +4805,8 @@ function guWhenWords(slots) {                                  // "the 5th (full
 const guRef = (day) => "Deposit/" + day.slice(8) + "/" + day.slice(5, 7) + "/" + day.slice(2, 4);
 const GU_TEXT = {
   yes: (g, days) => "Hey " + guFirst(g) + ",\n\n\n\nI've linked below all the info needed to book in a guest spot.\n\n" +
-    (days ? "Free dates in " + guMonthName(guMonthOf(g)).replace(/ \d+$/, "") + " (morning 10am to 3pm, afternoon 4pm to 9pm):\n" + days + "\n" + (guReturning(g) ? "" : "Weekends are for returning guests only.\n") + "\n" : "") +
-    (GUL.sheet ? "You can always see what's free here, it updates itself: " + GUL.sheet + "\n\n" : "") +
+    (days ? "Free dates in " + guMonthName(guMonthOf(g)).replace(/ \d+$/, "") + " (morning 10am to 3pm, afternoon 4pm to 9pm):\n" + days + "\n" + (guWkOk(g) || guReturning(g) ? "" : "Weekends are for returning guests only.\n") + "\n" : "") +
+    (GUL.sheet ? "You can always see what's free here, it updates itself: " + GUL.sheet + "\n" + (guWkOk(g) && !guReturning(g) ? "(It says weekends are for returning guests only, but they're fine for you.)\n" : "") + "\n" : "") +
     "If you're happy with how we run the studio and would like to guest with us, just reply with the dates you'd like and we will cross check everything to prevent double booking and then send over deposit info to secure your slot.\nPlease let me know if you have any questions tho!\n\n" +
     "PLEASE READ THIS BEFORE ASKING QUESTIONS: Guest spot info (Pricing/what we provide/how to pick slot): " + (GUL.tc || "[T&C link]") + "\n\n" +
     "Hygiene form Link: " + GU_FORMS.hygiene + "\n\nEnd of day payment form (to be filled out at the end of your spot <3): " + GU_FORMS.pay + "\n\nBest,",
@@ -4890,7 +4896,7 @@ function guCell(d, pick, rtn) {                                // one day in the
   return '<button class="gu-d ' + st + '" data-a="gupick" data-arg="' + d.iso + '" aria-label="' + esc(d.label + ", " + (want ? "picked " + GU_KIND[want] + (bad ? ", not free" : "") : free ? "free" : "booked")) + '"><b>' + Number(d.iso.slice(8)) + "</b><span>" + sub + "</span></button>";
 }
 function guPicker(g) {
-  const ym = guMonth[g.id] || guMonthOf(g), f = guFree(ym, g), pick = guPick[g.id] = guPick[g.id] || {}, rtn = guReturning(g);
+  const ym = guMonth[g.id] || guMonthOf(g), f = guFree(ym, g), pick = guPick[g.id] = guPick[g.id] || {}, rtn = guWkOk(g);
   let h = '<div class="gu-mh"><button class="btn raised small" data-a="gumonth" data-arg="-1">‹</button><b>' + esc(guMonthName(ym)) + '</b><button class="btn raised small" data-a="gumonth" data-arg="1">›</button></div>';
   if (!f) return h + '<div class="card sunk">Checking both studio calendars…</div>';
   if (f.err) h += '<div class="card sunk bad">⚠ ' + esc(f.err) + "</div>";
@@ -4898,7 +4904,7 @@ function guPicker(g) {
   h += '<div class="gu-list">' + f.days.map((d) => {                      // 15 Dec: a plain list, one tap per choice (the grid was hard to read)
     const want = pick[d.iso] || "", free = d.fd || d.am || d.pm, wk = d.wknd && !rtn;
     if (!free && !want) return '<div class="gu-row full"><b>' + esc(d.label) + "</b><span>booked</span></div>";
-    return '<div class="gu-row' + (wk ? " wk" : "") + '"><b>' + esc(d.label) + (wk ? '<i>weekend, returning only</i>' : "") + "</b><span>" + kinds.map(([k, t]) => {
+    return '<div class="gu-row' + (wk ? " wk" : "") + '"><b>' + esc(d.label) + (wk ? '<i>weekend, not allowed</i>' : "") + "</b><span>" + kinds.map(([k, t]) => {
       const on = want === k, ok = d[k];
       return '<button class="gu-k' + (on ? (ok ? " on" : " bad") : "") + '"' + (ok || on ? "" : " disabled") + ' data-a="gupick" data-arg="' + d.iso + "|" + k + '">' + (on ? "✓ " : "") + t + "</button>";
     }).join("") + "</span></div>";
@@ -4912,8 +4918,8 @@ function guPickBad(g) {                                        // picked days th
   return out.concat((guClash[g.id] || []).filter((x) => !out.includes(x)));
 }
 function guNear(g, avoid, cb) {                               // free days near what they asked for (that month and the next), as words
-  const ym = (avoid.slice().sort()[0] || guMonthOf(g)).slice(0, 7), rtn = guReturning(g);
-  guFree(ym, g, (a) => guFree(guMonthAdd(ym, 1), g, (b) => cb(guDatesText((a ? a.days : []).concat(b ? b.days : []).filter((d) => !avoid.includes(d.iso)), rtn))));
+  const ym = (avoid.slice().sort()[0] || guMonthOf(g)).slice(0, 7);
+  guFree(ym, g, (a) => guFree(guMonthAdd(ym, 1), g, (b) => cb(guDatesFor((a ? a.days : []).concat(b ? b.days : []).filter((d) => !avoid.includes(d.iso)), g))));
 }
 function winGuest(id) {
   const g = GU && GU[id];
@@ -4924,6 +4930,7 @@ function winGuest(id) {
     (g.handle ? '<div><a class="link" href="https://www.instagram.com/' + encodeURIComponent(g.handle) + '/" target="_blank" rel="noopener">📸 @' + esc(g.handle) + "</a></div>" : '<div class="dim">No Instagram yet, tap ✏️ Edit</div>') +
     '<div class="dim">' + esc(g.email || "no email") + (g.month ? " · wants " + esc(guMonthName(g.month)) : "") + "</div>" + (g.note ? '<div class="gu-note">' + esc(g.note) + "</div>" : "") +
     '<div class="row" style="margin-top:var(--s2)">' + (g.thread ? '<button class="btn raised" data-a="guthread" data-arg="' + esc(g.thread) + '">✉️ Their email</button>' : "") + '<button class="btn raised" data-a="guedit" data-arg="' + esc(id) + '">✏️ Edit</button></div></div>';
+  if (["new", "sent", "freed"].includes(st)) h += '<div class="lv sunk"><div class="li" data-a="guwk" data-arg="' + esc(id) + '" role="switch" aria-checked="' + guWkOk(g) + '" tabindex="0"><span class="lab"><b>Allow weekends</b><div class="dim">' + (guWkOk(g) ? "Weekend dates go in their email" : "Their email only has weekdays") + '</div></span><span class="st"><b>' + (guWkOk(g) ? "On" : "Off") + "</b></span></div></div>";
   if (st === "new") {
     h += '<div class="h">Their work</div><div class="card sunk">' + (g.handle ? 'Open <a class="link" href="https://www.instagram.com/' + encodeURIComponent(g.handle) + '/" target="_blank" rel="noopener">📸 @' + esc(g.handle) + "</a> in Instagram, have a look, then come back." : "Add their Instagram with ✏️ Edit.") + "</div>" +
       '<div class="sn-acts"><button class="btn raised main" data-a="guyes" data-arg="' + esc(id) + '"><b>✅ Approve</b></button><button class="btn raised" data-a="guno" data-arg="' + esc(id) + '">✖ Say no</button></div>';
@@ -5031,9 +5038,10 @@ async function guAct(a, arg) {
   }
   if (!g) return;
   if (a === "guedit") return guEdit(g, false);
+  if (a === "guwk") { g.wk = !guWkOk(g); guPut(g, g.wk ? "Weekends allowed" : "Weekdays only"); render.noKeep = true; return render(); }
   if (a === "guyes" || a === "guresend") {
     toast("Checking the calendars…");
-    return guFree(guMonthOf(g), g, (f) => guMail(g, "yes", GU_TEXT.yes(g, f && !f.err ? guDatesText(f.days, guReturning(g)) : ""), () => { g.stage = g.stage === "freed" ? "freed" : "sent"; guPut(g, "Dates sent"); }));
+    return guFree(guMonthOf(g), g, (f) => guMail(g, "yes", GU_TEXT.yes(g, f && !f.err ? guDatesFor(f.days, g) : ""), () => { g.stage = g.stage === "freed" ? "freed" : "sent"; guPut(g, "Dates sent"); }));
   }
   if (a === "guno") return guMail(g, "no", GU_TEXT.no(g), () => { g.stage = "no"; guPut(g, "Said no"); });
   if (a === "guundo") { g.stage = "new"; guPut(g, "Back to new"); return render(); }
@@ -5077,7 +5085,7 @@ async function guAct(a, arg) {
   if (a === "gupack") return guMail(g, "pack", GU_TEXT.pack(g));
   if (a === "gudel") return dialog("Delete " + esc(g.name || "@" + g.handle) + "'s guest card? Their emails stay in Gmail.", [["Delete", () => { delete GU[g.id]; guKeep(); enqueue({ fn: "guestSave", args: [KEY, { id: g.id, del: true }], label: "🍲 Delete guest" }); back(); }, 1], ["Cancel"]], "🗑", { title: "Are you sure?" });
 }
-const GU_ACTS = ["gureq", "gureqnow", "gutab", "guopen", "gunew", "gufreeview", "gucopy", "gucopyfree", "gufromthread", "guthread", "gumonth", "gufresh", "gupick", "guedit", "guyes", "guresend", "guno", "guundo", "guother", "guhold", "gudepagain", "guadopt", "gustill", "guextend", "gufree", "gupaid", "gupack", "gudel"];
+const GU_ACTS = ["guwk", "gureq", "gureqnow", "gutab", "guopen", "gunew", "gufreeview", "gucopy", "gucopyfree", "gufromthread", "guthread", "gumonth", "gufresh", "gupick", "guedit", "guyes", "guresend", "guno", "guundo", "guother", "guhold", "gudepagain", "guadopt", "gustill", "guextend", "gufree", "gupaid", "gupack", "gudel"];
 function guThreadBtn(id) {                                    // 🍲 on a Good Soup email: make (or open) their guest card
   if (mailProf !== "gs") return "";
   if (!GU && !guBusy) setTimeout(guLoad, 0);
@@ -13252,7 +13260,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("83649a2b2a") ? "app 83649a2b2a" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("5a00cb2037") ? "app 5a00cb2037" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
