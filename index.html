@@ -10348,7 +10348,9 @@ function dlAllHtml(sv) {
 
 function webPlayer() {                                      // iPhone, Mac, browser: <audio>, with lock screen + media keys
   const au = new Audio(); au.preload = "auto";
-  let q = [], order = [], pos = 0, shuf = false, rep = false, lastTell = 0, blob = "", lg = null, lgCt = 0, waking = false;
+  let q = [], order = [], pos = 0, shuf = false, rep = false, lastTell = 0, blob = "", lg = null, lgCt = 0, waking = false, turn = 0, guard = 0, bad = 0, dead = 0, note = "";   // dead = the player itself found the server gone, so go straight to saved songs until then
+  const noSrv = () => !navigator.onLine || Date.now() < dead;
+  window.addEventListener("online", () => { dead = 0; });
   function lgFlush(done) {                                  // the song just finished, skipped or left: into the listening log
     const t = lg; lg = null; store.set("weblg", null);
     if (!t) return;
@@ -10358,23 +10360,45 @@ function webPlayer() {                                      // iPhone, Mac, brow
     if (playAdd({ id: t.id, at: t.at, path: t.path, title: t.title, artist: t.artist, album: t.album, heard: s, dur: d, done: fin, skip: !fin && (s < 30 || (d > 0 && s < d * 0.5)), dev: "web" })) { playsKeep(); setTimeout(playsSync, 3000); }
   }
   const cur = () => q[order[pos]] || null;
-  const st = () => ({ playing: !au.paused && !!au.src && !waking, shuffle: shuf, repeat: rep, pos: Math.round((au.currentTime || 0) * 1000), dur: Math.round((au.duration || 0) * 1000) || ((cur() || {}).dur || 0) * 1000, n: order.length, at: pos, track: cur() });
+  const st = () => ({ playing: !au.paused && !!au.src && !waking, shuffle: shuf, repeat: rep, pos: Math.round((au.currentTime || 0) * 1000), dur: Math.round((au.duration || 0) * 1000) || ((cur() || {}).dur || 0) * 1000, n: order.length, at: pos, track: cur(), note: note });
   const tell = () => { if (window.fmShellMusic) window.fmShellMusic(JSON.stringify(st())); };
   const keep = () => store.set("webq", { q: q, order: order, pos: pos, shuf: shuf, rep: rep });
   function meta(t) {
     if (!("mediaSession" in navigator) || !t) return;
     try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || "", artist: t.artist || "", album: t.album || "", artwork: (webCovers[podDir(t.path)] || artUrls["c/" + podDir(t.path)] || t.cover) ? [{ src: webCovers[podDir(t.path)] || artUrls["c/" + podDir(t.path)] || t.cover, sizes: "500x500", type: "image/jpeg" }] : [] }); } catch (e) {}
   }
-  async function load(play) {
-    const t = cur(); if (!t) return;
+  const say = (m, ms) => { note = m; clearTimeout(say.t); if (ms) say.t = setTimeout(() => { note = ""; tell(); }, ms); setStatus(m); tell(); };   // shows under the song's name in Music
+  const savedCopy = async (t) => { try { const r = await (await caches.open("fm-music")).match(MKEY(t.path)); if (r) { const b = await r.blob(); if (b.size) return b; } } catch (e) {} return null; };
+  // 31 Dec: no server or no signal = play what's saved. A song that isn't saved gets skipped, it used to sit there silent
+  async function load(play, dir, gone) {
+    const my = ++turn, from = pos; clearTimeout(guard);
+    let t = cur(), b = null, src = ""; if (!t) return;
     lgFlush();
+    const on = (u) => u && (u.indexOf("blob:") === 0 || !noSrv());
+    for (let p = pos + (gone ? dir || 1 : 0); p >= 0 && p < order.length; p += dir || 1) {
+      const x = q[order[p]]; b = await savedCopy(x); if (my !== turn) return;
+      if (b || on(x.url)) { pos = p; t = x; src = b ? "" : x.url; break; }
+    }
+    if (!b && !src) {
+      pos = from; waking = false; au.pause(); au.removeAttribute("src"); au.load(); if (blob) { URL.revokeObjectURL(blob); blob = ""; } meta(t); keep(); tell();   // let go of the last song, or play would start it under this one's name
+      return say(navigator.onLine ? "Can't reach the server. Not saved on this phone" : "No signal. Not saved on this phone");
+    }
+    note = ""; if (b && (pos !== from || gone) && noSrv()) say("No server, skipped to a saved song", 6000);
     lg = { id: Date.now().toString(36) + "w" + Math.floor(Math.random() * 1296).toString(36), at: Math.floor(Date.now() / 1000), path: t.path, title: t.title, artist: t.artist, album: t.album, heard: 0, dur: 0 }; lgCt = 0;
     if (blob) { URL.revokeObjectURL(blob); blob = ""; }
-    let src = t.url || "";
-    try { const r = await (await caches.open("fm-music")).match(MKEY(t.path)); if (r) { blob = URL.createObjectURL(await r.blob()); src = blob; } } catch (e) {}
+    if (b) src = blob = URL.createObjectURL(b);
     waking = false; au.src = src; meta(t); keep(); tell();
-    if (play !== false) au.play().catch((e) => { if (e && e.name === "NotAllowedError") { setStatus("▶ Tap play to start the music"); tell(); } });
+    if (play !== false) au.play().catch((e) => { if (my === turn && e && e.name === "NotAllowedError") say("Tap play to start the music", 8000); });
+    if (!b && src.indexOf("blob:") !== 0) guard = setTimeout(() => { if (my === turn && !au.readyState && !au.paused) { dead = Date.now() + 60000; stuck(); } }, srvDown() ? 5000 : 10000);   // 10s with not one bit of the song: the server isn't there
   }
+  function stuck(net) {                                     // this song won't play: on to the next one that will
+    clearTimeout(guard); bad++;
+    if (net && (bad > 1 || srvDown())) dead = Date.now() + 60000;   // one missing song is just that song, two in a row is the server
+    if (bad > 8) { bad = 0; au.pause(); tell(); return say("These songs won't play. Try another album"); }
+    load(true, 1, true);
+  }
+  au.addEventListener("error", () => { if (waking || !au.error || !cur()) return; stuck(au.src.indexOf("blob:") !== 0); });
+  au.addEventListener("playing", () => { if (!waking) { bad = 0; clearTimeout(guard); } });
   function mk(i) {
     order = q.map((_, k) => k); pos = i || 0;
     if (shuf) { order.splice(pos, 1); for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; } order.unshift(i || 0); pos = 0; }
@@ -10384,16 +10408,16 @@ function webPlayer() {                                      // iPhone, Mac, brow
   au.addEventListener("play", tell); au.addEventListener("pause", tell);
   au.addEventListener("ended", () => { if (waking) return; lgFlush(true); if (pos + 1 < order.length) { pos++; load(); } else if (rep) { pos = 0; load(); } else tell(); });
   const api = {
-    set(list, i) { q = list; mk(i || 0); load(); },
+    set(list, i) { api.wake(); q = list; mk(i || 0); load(); },
     wake() {                                                // iPhone only lets sound start inside the tap. Call this in the tap, then the songs can arrive later
       if (!au.paused) return;
-      if (au.src && !waking) { const p = au.play(); au.pause(); if (p) p.catch(() => {}); return; }
+      if (au.src && !waking && !au.error) { const p = au.play(); au.pause(); if (p) p.catch(() => {}); return; }
       waking = true; au.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; au.play().catch(() => {});
     },
     cmd(c) {
-      if (c === "toggle") { if ((!au.src || waking) && cur()) load(); else if (au.paused) au.play().catch(() => {}); else au.pause(); }
+      if (c === "toggle") { if ((!au.src || waking || au.error) && cur()) { api.wake(); load(); } else if (au.paused) au.play().catch(() => {}); else au.pause(); }
       else if (c === "next") { if (pos + 1 < order.length) { pos++; load(); } else if (rep && order.length) { pos = 0; load(); } }
-      else if (c === "prev") { if (au.currentTime > 3 || pos === 0) au.currentTime = 0; else { pos--; load(); } }
+      else if (c === "prev") { if (au.currentTime > 3 || pos === 0) au.currentTime = 0; else { pos--; load(true, -1); } }
       else if (c.indexOf("seek:") === 0) au.currentTime = Number(c.slice(5)) / 1000;
       else if (c.indexOf("shuffle:") === 0) { const on = c.slice(8) === "on"; if (on !== shuf) { const now = order[pos]; shuf = on; if (shuf) { const rest = order.filter((x) => x !== now); for (let k = rest.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [rest[k], rest[j]] = [rest[j], rest[k]]; } order = [now].concat(rest); pos = 0; } else { order = q.map((_, k) => k); pos = now; } keep(); } }
       else if (c.indexOf("repeat:") === 0) { rep = c.slice(7) === "on"; keep(); }
@@ -10692,7 +10716,7 @@ function podMixReady(genre) {                               // a shuffled list f
 async function podMix(genre) {                              // 29 Dec: Shuffle all, or one genre. A fresh 300 songs each time. No server = the saved albums
   if (podMixing) return; if (MP.wake) MP.wake();
   const k = genre || "", h = podMixQ[k];
-  if (h && Date.now() - h.at < 36e5 && navigator.onLine) { delete podMixQ[k]; podMixAsk[k] = 0; podPlay(h.q, 0, true); setTimeout(() => podMixReady(k), 4000); return; }
+  if (h && Date.now() - h.at < 36e5 && !srvDown()) { delete podMixQ[k]; podMixAsk[k] = 0; podPlay(h.q, 0, true); setTimeout(() => podMixReady(k), 4000); return; }
   podMixing = true; podRender();
   let q = [], saved = false;
   try {
@@ -10823,7 +10847,7 @@ function podNow() {
       return '<div class="mp-song' + (on ? " on" : "") + '"><div class="mp-sl" data-a="podnowal" data-arg="' + i + '"><b>' + (on ? "▶ " : "") + esc((i + 1) + ".  " + x.title) + "</b></div></div>"; }).join("")
     : '<div class="mp-msg">' + (podNowAl.err ? esc(podNowAl.err) : "Loading the album…") + "</div>";
   return '<div class="mp-now" id="podnow"><div class="mp-nowmain"><div class="mp-nowtop"><span data-a="podnowclose">⌄</span><small>' + ((st.at || 0) + 1) + " of " + (st.n || 0) + '</small><span data-a="podaddnow">＋</span></div>' +
-    '<div class="mp-nowart">' + podImg(cv) + '</div><div class="mp-nowtxt"><b>' + esc(t.title) + "</b><span>" + esc(t.artist) + (t.album ? " · " + esc(t.album) : "") + "</span></div>" +
+    '<div class="mp-nowart">' + podImg(cv) + '</div><div class="mp-nowtxt"><b>' + esc(t.title) + "</b><span>" + (st.note ? esc(st.note) : esc(t.artist) + (t.album ? " · " + esc(t.album) : "")) + "</span></div>" +
     '<div class="mp-prog" id="podprog"><i id="podfill" style="width:' + pct + '%"></i></div><div class="mp-times"><span id="podpos">' + podTime(st.pos) + '</span><span id="podleft">-' + podTime((st.dur || 0) - (st.pos || 0)) + "</span></div>" +
     '<div class="mp-ctl"><span data-a="podcmd" data-arg="prev">⏮</span><span class="big" data-a="podcmd" data-arg="toggle">' + (st.playing ? "❚❚" : "▶") + '</span><span data-a="podcmd" data-arg="next">⏭</span></div>' +
     '<div class="mp-ctl2"><span data-a="podshufnow" class="' + (st.shuffle ? "on" : "") + '">' + (TD() ? "Shuffle" : "🔀") + '</span><span data-a="podheart" class="' + (hearted ? "on" : "") + '">' + (TD() ? (hearted ? "♥ Liked" : "♡ Like") : hearted ? "♥" : "♡") + '</span><span data-a="podrep" class="' + (st.repeat ? "on" : "") + '">' + (TD() ? "Repeat" : "🔁") + '</span></div>' + "</div>" +
@@ -10862,7 +10886,7 @@ function winPod() {
   const tabs = [["albums", "Albums"], ["genres", "Genres"], ["artists", "Artists"], ["playlists", "Playlists"]].concat(POD_MORE.filter((x) => x[0] === tab));   // what he picked from ⋯ shows while he's in it
   const top = '<div class="mp-top"><span class="mp-x" data-a="podclose" aria-label="Close">✕</span><div class="mp-tabs">' + tabs.map((x) => '<span class="' + (tab === x[0] ? "on" : "") + '" data-a="podtab" data-arg="' + x[0] + '">' + x[1] + "</span>").join("") + '</div><span class="mp-x" data-a="podtab" data-arg="search" aria-label="Search">⌕</span><span class="mp-x mp-more1" data-a="podmore" aria-label="More">⋯</span></div>';
   const back = podNav.length > 1 ? '<div class="mp-back" data-a="podback">‹ Back</div>' : "";
-  const mini = t ? '<div class="mp-mini" data-a="podnowopen">' + podImg(t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : t.cover || (!MPN ? webCover(podDir(t.path)) : ""), "xs") + "<div><b>" + esc(t.title) + "</b><span>" + esc(t.artist) + '</span></div><span class="mp-pp" data-a="podcmd" data-arg="toggle">' + ((podSt || {}).playing ? "❚❚" : "▶") + "</span></div>" : "";
+  const mini = t ? '<div class="mp-mini" data-a="podnowopen">' + podImg(t.coverFile && MPN ? podCover({ coverFile: t.coverFile }) : t.cover || (!MPN ? webCover(podDir(t.path)) : ""), "xs") + "<div><b>" + esc(t.title) + "</b><span>" + esc((podSt || {}).note || t.artist) + '</span></div><span class="mp-pp" data-a="podcmd" data-arg="toggle">' + ((podSt || {}).playing ? "❚❚" : "▶") + "</span></div>" : "";
   return '<div class="mp' + (t ? " hasmini" : "") + '">' + top + '<div class="mp-body" id="podscr">' + back + podScreen() + "</div>" + mini + (podNowOpen ? podNow() : "") + (podSheet ? podSheetHtml() : "") + "</div>";
 }
 function clockTick() {                                       // with a camera in the screen: time on its left, battery on its right
@@ -10939,7 +10963,7 @@ window.fmShellMusic = (json) => {                         // the player changed 
   const old = podSt; podSt = n; gmini();
   if (MPN && (!old || !old.track || !n.track || old.track.path !== n.track.path || old.playing !== n.playing)) { clearTimeout(playsSync.t); playsSync.t = setTimeout(playsSync, 1500); kvSoon(800); }
   const top = stack[stack.length - 1]; if (!top || top.kind !== "ipod") return;
-  const same = old && old.track && n.track && old.track.path === n.track.path && old.playing === n.playing && old.shuffle === n.shuffle && old.repeat === n.repeat;
+  const same = old && old.track && n.track && old.track.path === n.track.path && old.playing === n.playing && old.shuffle === n.shuffle && old.repeat === n.repeat && (old.note || "") === (n.note || "");
   if (same && $("podfill")) {                              // just the clock moved: no full redraw
     $("podfill").style.width = (n.dur ? Math.min(100, (n.pos / n.dur) * 100) : 0) + "%";
     $("podpos").textContent = podTime(n.pos); $("podleft").textContent = "-" + podTime((n.dur || 0) - (n.pos || 0));
@@ -13260,7 +13284,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("5a00cb2037") ? "app 5a00cb2037" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("cb5ef3d40b") ? "app cb5ef3d40b" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
