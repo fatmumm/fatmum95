@@ -497,6 +497,10 @@ const BLANK = () => ({
 function newSection(){ return { heading:"", body:"", urls:"", caption:"", linkText:"", linkUrl:"",
                                 layout:"gallery", pets:{}, recs:[], shop:[] }; }
 
+/* The quiet line under the last pet. On unless he unticks it, and his own words win. */
+const PET_LINE = "Got a pet? [Put them in here](https://www.fatmum.co.uk/pages/pet) and I might draw them next. If you want yours done for definite, I do them for \u00a335.";
+function petLine(sec){ return sec.petline === false ? "" : (sec.petlinetext == null ? PET_LINE : String(sec.petlinetext)).trim(); }
+
 /* The kinds offered in the dropdown. "other" swaps in a box so you can write
    your own — nothing here is a fixed list you have to live inside. */
 const REC_KINDS = ["song","album","film","tv","video","book","essay","article",
@@ -887,6 +891,9 @@ function buildEmail(s){
 
         row(card, (i === 0 && block ? "4px" : "18px") + " " + padX + "px 0");
       });
+      const quiet = petLine(sec);
+      if (quiet) row('<p style="margin:0;text-align:center;font-family:' + BODY + ';font-size:14px;line-height:1.55;color:' + ink + ';">' +
+        inlineMarkup(esc(quiet), accent).replace(/\n/g, "<br>") + "</p>", "16px " + padX + "px 0");
     } else if (urls.length === 1){
       /* one scan — just show it, full width, nothing to swipe */
       row(
@@ -1356,12 +1363,21 @@ function drawPets(fs, i){
       '<input type="text" data-add="pet" list="pets-dl-' + i + '" placeholder="2 — pick whose pet it is">' +
       '<button data-add="go">+ add this pet</button>' +
     "</div>" +
+    '<div class="checkline"><input type="checkbox" id="petline-' + i + '" data-pline="on"' + (sec.petline === false ? "" : " checked") + '>' +
+      '<label for="petline-' + i + '" style="margin:0">a quiet line under the last pet, so people can put theirs in</label></div>' +
+    '<textarea data-pline="text" rows="3" aria-label="Words for the quiet line"' + (sec.petline === false ? " hidden" : "") + ">" + esc(sec.petlinetext == null ? PET_LINE : sec.petlinetext) + "</textarea>" +
     '<p class="hint">Name and bio are yours to edit — type straight over them, or write a ' +
     'story from scratch for a stray that never came through the form.<br>' +
     'Or name your scans after the owner\'s email before running <b>prep</b> and they arrive ' +
     'filled in.</p>';
 
   box.oninput = (e) => {
+    const pl = e.target.dataset.pline;
+    if (pl){
+      if (pl === "on"){ sec.petline = e.target.checked; box.querySelector('[data-pline="text"]').hidden = !e.target.checked; }
+      else sec.petlinetext = e.target.value;
+      update(); return;
+    }
     const f = e.target.dataset.p;
     if (!f) return;
     const row = e.target.closest(".petrow");
