@@ -498,7 +498,7 @@ function newSection(){ return { heading:"", body:"", urls:"", caption:"", linkTe
                                 layout:"gallery", pets:{}, recs:[], shop:[] }; }
 
 /* The quiet line under the last pet. On unless he unticks it, and his own words win. */
-const PET_LINE = "Got a pet? [Put them in here](https://www.fatmum.co.uk/pages/pet) and I might draw them next. If you want yours done for definite, I do them for \u00a335.";
+const PET_LINE = "Put ur lovely pet in [here](https://www.fatmum.co.uk/pages/pet) for it to be drawn badly for free. I pick them at random each month. There are 170+ submissions.\nIf you want yours done for definite and not wait up to 14 years for a bad portrait, skip the queue for \u00a335 [here](https://www.fatmum.co.uk/products/pet-portrait)";
 function petLine(sec){ return sec.petline === false ? "" : (sec.petlinetext == null ? PET_LINE : String(sec.petlinetext)).trim(); }
 
 /* The kinds offered in the dropdown. "other" swaps in a box so you can write
