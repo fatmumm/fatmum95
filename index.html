@@ -13284,7 +13284,7 @@ function t3Card() {                            // the home screen card
     (rows.length ? rows.map((x) => '<div data-a="tick" data-arg="' + esc(String(x.id != null ? x.id : x.cid)) + '" style="padding:var(--s1) var(--s2);cursor:pointer' + (x.done ? ';text-decoration:line-through;opacity:.55' : "") + '">' + (x.done ? "✓ " : "○ ") + esc(tName(x.title)) + "</div>").join("") + (rows.every((x) => x.done) ? '<div style="padding:var(--s1) var(--s2)" class="dim">All done. Nice one.</div>' : "") : '<div style="padding:var(--s1) var(--s2)" class="dim">All clear. Nice one.</div>') +
     (LK() ? lkMail(wait) : "") + (rShowHome() ? rCard(false) : "") + "</div>";
 }
-const APPV = /^[0-9a-f]{10}$/.test("cb5ef3d40b") ? "app cb5ef3d40b" : "";   // which version this phone is running, stamped in when it's published
+const APPV = /^[0-9a-f]{10}$/.test("46faaeeec4") ? "app 46faaeeec4" : "";   // which version this phone is running, stamped in when it's published
 function eisUrgent(x, iso) { const k = String(x.id != null ? x.id : x.cid); return k in EISURG ? EISURG[k] : !!(x.due && x.due <= addDays(iso, 2)); }
 function winEis() {                             // the Eisenhower Matrix: pick today's 3 from four boxes
   const v = todoView(); if (!v) return '<div class="card sunk">Your to-dos show up here once your Mac has synced.</div>';
@@ -13346,6 +13346,7 @@ function winTodo() {
   h += '<div class="h">' + t3.jobE + " Today: " + esc(t3.jobL) + "</div>" +
     (t3.picks.length ? '<div class="lv sunk">' + t3.picks.map((x) => taskRow(x, v)).join("") + "</div>" : '<div class="dim">All clear. Nice one.</div>') +
     '<button class="btn raised wide" data-a="open" data-arg="eis" style="margin-top:var(--s2)">🎯 Choose my 3</button>';
+  h += miHtml(v);
   h += '<details class="td-rest" style="margin-top:var(--s3)"' + (tdRestOpen ? " open" : "") + '><summary class="h" style="cursor:pointer">Everything else (' + t3.rest.length + ")</summary>";
   h += sec("Overdue", over.filter((x) => !t3.picks.includes(x))) + sec("Today", now.filter((x) => !t3.picks.includes(x)));
   if (v.habits.length) { const dn = habits.filter((hb) => (hb.log || []).includes(iso)).length;
@@ -13353,6 +13354,42 @@ function winTodo() {
   h += sec("Coming up", soon.filter((x) => !t3.picks.includes(x))) + sec("No date", inbox.filter((x) => !t3.picks.includes(x))) + "</details>" + sec("Done today", doneT);
   h += '<div class="dim" style="margin-top:var(--s3)">From your Mac ' + esc(ago(v.made)) + ". Ticks here reach todo next time the Mac is on.</div>";
   return h;
+}
+// ── 🏁 Milestones (2 Jan 2027): the big things to hit, in the To-do window. Kept in a hidden note like the levels, so every device has them ──
+const MI_META = "nmeta_miles", MI_SEED = [{ id: "stick", n: "Make a painting with a stick" }, { id: "zine1", n: "Turn the sketchbook into a zine", w: "Zine 1" }];
+let miDoneOpen = false;
+document.addEventListener("toggle", (e) => { const d = e.target; if (d.classList && d.classList.contains("mi-rest")) miDoneOpen = d.open; }, true);
+function miList() { const m = NOTES[MI_META]; let o = null; try { o = m && JSON.parse(((m.blocks || [])[1] || {}).text || "null"); } catch (e) {} return o && Array.isArray(o.l) ? o.l : JSON.parse(JSON.stringify(MI_SEED)); }
+function miSave(l) {
+  const m = NOTES[MI_META] || { id: MI_META, kind: "note", folder: "__meta", title: "", body: "", items: [], photos: [], pinned: false, binned: false, created: Date.now(), updated: Date.now() };
+  m.folder = "__meta"; m.blocks = [{ t: "title", text: "milestones" }, { t: "p", text: JSON.stringify({ l: l }) }]; noteTouch(m, true);
+}
+const miReady = () => !!(nState.last || NOTES[MI_META]) || (toast("⚠ Still getting your notes. Try again in a moment."), false);   // a new phone can't write over the list before it has it
+function miHtml(v) {
+  const l = miList(), open = l.filter((x) => !x.done), done = l.filter((x) => x.done).sort((a, b) => b.done.localeCompare(a.done));
+  const row = (x) => {
+    const t = !x.done && x.w ? v.tasks.filter((k) => !k.done && String(k.title || "").includes(x.w + ":")).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"))[0] : null;
+    const sub = x.done ? "Hit " + niceDay(x.done) : t ? "Next: " + String(t.title).split(x.w + ":").pop().trim() + (t.due ? " · " + niceDay(t.due) : "") : "";
+    return '<div class="task' + (x.done ? " done" : "") + '"><button class="circ' + (x.done ? " done" : "") + '" data-a="mitick" data-arg="' + esc(x.id) + '" aria-label="' + (x.done ? "Not done yet" : "Done") + ": " + esc(x.n) + '"></button><div style="flex:1;min-width:0" data-a="miedit" data-arg="' + esc(x.id) + '" role="button" tabindex="0"><div class="tt">' + esc(x.n) + "</div>" + (sub ? '<div class="dim">' + esc(sub) + "</div>" : "") + "</div></div>";
+  };
+  return '<div class="h">Milestones</div>' + (open.length ? '<div class="lv sunk">' + open.map(row).join("") + "</div>" : '<div class="dim">' + (done.length ? "All of them hit." : "Nothing to aim at yet.") + "</div>") +
+    '<div class="link" data-a="miadd" role="button" tabindex="0" style="padding:var(--s2) 0">+ Add a milestone</div>' +
+    (done.length ? '<details class="mi-rest"' + (miDoneOpen ? " open" : "") + '><summary class="dim" style="cursor:pointer">Hit (' + done.length + ')</summary><div class="lv sunk">' + done.map(row).join("") + "</div></details>" : "");
+}
+function miAction(a, arg) {
+  if (a !== "mitick" && a !== "miadd" && a !== "miedit") return false;
+  if (!miReady()) return true;
+  const find = (l) => l.find((x) => x.id === arg), x = find(miList()); if (a !== "miadd" && !x) return true;
+  if (a === "mitick") {
+    const l = miList(), y = find(l), hit = !y.done; if (hit) y.done = todayISO(); else delete y.done; miSave(l);
+    if (hit) { fitBeep([523, 659, 784, 1047]); try { navigator.vibrate && navigator.vibrate([100, 60, 300]); } catch (e) {} dialog('<div style="text-align:center"><b>' + esc(y.n) + "</b><br>You actually did it.</div>", [["Get in", null, 1]], "", { title: "Milestone hit" }); }
+    return true;
+  }
+  const save = () => { const t = $("miv").value.trim(); if (!t) { $("miv").focus(); return false; } const l = miList(), y = x && find(l); if (y) y.n = t; else l.push({ id: "m" + Date.now().toString(36), n: t }); miSave(l); };
+  dialog('<label class="field" for="miv">What do you want to hit?</label><input class="inp" id="miv" maxlength="120" autocomplete="off" enterkeyhint="done" value="' + esc(x ? x.n : "") + '">',
+    [["Save", save, 1]].concat(x ? [["Delete", () => dialog("Delete “" + esc(x.n) + "”?", [["Delete", () => { miSave(miList().filter((y) => y.id !== arg)); }, 1], ["Keep it"]], "", { title: "Milestone" })]] : [], [["Cancel"]]), "", { title: x ? "Milestone" : "New milestone" });
+  $("miv").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); if (save() !== false) closeDialog(); } };
+  setTimeout(() => { const e = $("miv"); if (e) e.focus(); }, 30); return true;
 }
 function todoAddForm(p) {          // the add box: what, which day, how important. "add" in the To-do window, "qa" on the MF home
   const iso = todayISO();
@@ -14451,6 +14488,7 @@ document.addEventListener("click", async (e) => {
   if (goAction(a, arg)) return;
   if (fitAction(a, arg)) return;
   if (lvAction(a, arg)) return;
+  if (miAction(a, arg)) return;
   if (a === "wxre") { wxLoad(true); return; }
   if (calmAction(a, arg)) return;
   if (a === "menu") { menuOpen = !menuOpen; startOpen = ""; render(); }
